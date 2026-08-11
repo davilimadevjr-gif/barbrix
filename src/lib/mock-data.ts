@@ -70,12 +70,11 @@ export interface Cliente {
   gasto_total: number;
 }
 
-const FOTOS = [
-  "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=400&q=80",
-  "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=400&q=80",
-  "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80",
-  "https://images.unsplash.com/photo-1521119989659-a83eee488004?w=400&q=80",
-];
+const F0 = "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=400&q=80";
+const F1 = "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=400&q=80";
+const F2 = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80";
+const F3 = "https://images.unsplash.com/photo-1521119989659-a83eee488004?w=400&q=80";
+const FOTOS = [F0, F1, F2, F3];
 
 export const barbearias: Barbearia[] = [
   {
@@ -109,41 +108,41 @@ export const barbeiros: Barbeiro[] = [
     id: "brb_1_b1",
     barbearia_id: "brb_1",
     nome: "Rafa Mendes",
-    foto: FOTOS[0],
+    foto: F0,
     especialidades: ["Degradê", "Navalhado"],
     avaliacao: 4.9,
     horarios: "Seg a Sáb · 09h–19h",
-    portfolio: [FOTOS[1], FOTOS[2]],
+    portfolio: [F1, F2],
   },
   {
     id: "brb_1_b2",
     barbearia_id: "brb_1",
     nome: "Léo Costa",
-    foto: FOTOS[1],
+    foto: F1,
     especialidades: ["Barba", "Toalha quente"],
     avaliacao: 4.8,
     horarios: "Ter a Sáb · 10h–20h",
-    portfolio: [FOTOS[3], FOTOS[0]],
+    portfolio: [F3, F0],
   },
   {
     id: "brb_1_b3",
     barbearia_id: "brb_1",
     nome: "Duda Alves",
-    foto: FOTOS[2],
+    foto: F2,
     especialidades: ["Corte social", "Infantil"],
     avaliacao: 5.0,
     horarios: "Seg a Sex · 08h–17h",
-    portfolio: [FOTOS[2], FOTOS[1]],
+    portfolio: [F2, F1],
   },
   {
     id: "brb_2_b1",
     barbearia_id: "brb_2",
     nome: "Caio Real",
-    foto: FOTOS[3],
+    foto: F3,
     especialidades: ["Barboterapia"],
     avaliacao: 4.7,
     horarios: "Seg a Sáb · 09h–18h",
-    portfolio: [FOTOS[0], FOTOS[3]],
+    portfolio: [F0, F3],
   },
 ];
 
