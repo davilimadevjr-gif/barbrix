@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarDays, Package, TrendingUp, Users } from "lucide-react";
 import { PageHeader } from "@/components/painel/page-header";
+import { StatusBadge } from "@/components/painel/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -113,19 +114,5 @@ function Dashboard() {
         </div>
       </div>
     </>
-  );
-}
-
-export function StatusBadge({ status }: { status: string }) {
-  const map: Record<string, string> = {
-    confirmado: "bg-success/15 text-foreground",
-    pendente: "bg-warning/20 text-foreground",
-    concluido: "bg-muted text-muted-foreground",
-    cancelado: "bg-destructive/10 text-destructive",
-  };
-  return (
-    <span className={`rounded-full px-2.5 py-1 text-xs capitalize ${map[status] ?? "bg-muted"}`}>
-      {status}
-    </span>
   );
 }
