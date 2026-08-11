@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
+import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
+import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,16 +36,30 @@ const PainelIndexRoute = PainelIndexRouteImport.update({
   path: '/',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelAgendaRoute = PainelAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelEquipeRoute = PainelEquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => PainelRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
+  '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/equipe': typeof PainelEquipeRoute
   '/painel/': typeof PainelIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
+  '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/equipe': typeof PainelEquipeRoute
   '/painel': typeof PainelIndexRoute
 }
 export interface FileRoutesById {
@@ -51,14 +67,29 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
+  '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/equipe': typeof PainelEquipeRoute
   '/painel/': typeof PainelIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/onboarding' | '/painel' | '/painel/'
+  fullPaths:
+    | '/'
+    | '/onboarding'
+    | '/painel'
+    | '/painel/agenda'
+    | '/painel/equipe'
+    | '/painel/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/onboarding' | '/painel'
-  id: '__root__' | '/' | '/onboarding' | '/painel' | '/painel/'
+  to: '/' | '/onboarding' | '/painel/agenda' | '/painel/equipe' | '/painel'
+  id:
+    | '__root__'
+    | '/'
+    | '/onboarding'
+    | '/painel'
+    | '/painel/agenda'
+    | '/painel/equipe'
+    | '/painel/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -97,14 +128,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelIndexRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/agenda': {
+      id: '/painel/agenda'
+      path: '/agenda'
+      fullPath: '/painel/agenda'
+      preLoaderRoute: typeof PainelAgendaRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/equipe': {
+      id: '/painel/equipe'
+      path: '/equipe'
+      fullPath: '/painel/equipe'
+      preLoaderRoute: typeof PainelEquipeRouteImport
+      parentRoute: typeof PainelRoute
+    }
   }
 }
 
 interface PainelRouteChildren {
+  PainelAgendaRoute: typeof PainelAgendaRoute
+  PainelEquipeRoute: typeof PainelEquipeRoute
   PainelIndexRoute: typeof PainelIndexRoute
 }
 
 const PainelRouteChildren: PainelRouteChildren = {
+  PainelAgendaRoute: PainelAgendaRoute,
+  PainelEquipeRoute: PainelEquipeRoute,
   PainelIndexRoute: PainelIndexRoute,
 }
 
