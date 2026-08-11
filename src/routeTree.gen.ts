@@ -14,8 +14,10 @@ import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
+import { Route as PainelAssinaturaRouteImport } from './routes/painel.assinatura'
 import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
 import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
+import { Route as PainelPersonalizacaoRouteImport } from './routes/painel.personalizacao'
 import { Route as PainelProdutosRouteImport } from './routes/painel.produtos'
 import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
 
@@ -44,6 +46,11 @@ const PainelAgendaRoute = PainelAgendaRouteImport.update({
   path: '/agenda',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelAssinaturaRoute = PainelAssinaturaRouteImport.update({
+  id: '/assinatura',
+  path: '/assinatura',
+  getParentRoute: () => PainelRoute,
+} as any)
 const PainelClientesRoute = PainelClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
@@ -52,6 +59,11 @@ const PainelClientesRoute = PainelClientesRouteImport.update({
 const PainelEquipeRoute = PainelEquipeRouteImport.update({
   id: '/equipe',
   path: '/equipe',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelPersonalizacaoRoute = PainelPersonalizacaoRouteImport.update({
+  id: '/personalizacao',
+  path: '/personalizacao',
   getParentRoute: () => PainelRoute,
 } as any)
 const PainelProdutosRoute = PainelProdutosRouteImport.update({
@@ -70,8 +82,10 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
   '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/equipe': typeof PainelEquipeRoute
+  '/painel/personalizacao': typeof PainelPersonalizacaoRoute
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
   '/painel/': typeof PainelIndexRoute
@@ -80,8 +94,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
   '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/equipe': typeof PainelEquipeRoute
+  '/painel/personalizacao': typeof PainelPersonalizacaoRoute
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
   '/painel': typeof PainelIndexRoute
@@ -92,8 +108,10 @@ export interface FileRoutesById {
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
   '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/equipe': typeof PainelEquipeRoute
+  '/painel/personalizacao': typeof PainelPersonalizacaoRoute
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
   '/painel/': typeof PainelIndexRoute
@@ -105,8 +123,10 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/painel'
     | '/painel/agenda'
+    | '/painel/assinatura'
     | '/painel/clientes'
     | '/painel/equipe'
+    | '/painel/personalizacao'
     | '/painel/produtos'
     | '/painel/servicos'
     | '/painel/'
@@ -115,8 +135,10 @@ export interface FileRouteTypes {
     | '/'
     | '/onboarding'
     | '/painel/agenda'
+    | '/painel/assinatura'
     | '/painel/clientes'
     | '/painel/equipe'
+    | '/painel/personalizacao'
     | '/painel/produtos'
     | '/painel/servicos'
     | '/painel'
@@ -126,8 +148,10 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/painel'
     | '/painel/agenda'
+    | '/painel/assinatura'
     | '/painel/clientes'
     | '/painel/equipe'
+    | '/painel/personalizacao'
     | '/painel/produtos'
     | '/painel/servicos'
     | '/painel/'
@@ -176,6 +200,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelAgendaRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/assinatura': {
+      id: '/painel/assinatura'
+      path: '/assinatura'
+      fullPath: '/painel/assinatura'
+      preLoaderRoute: typeof PainelAssinaturaRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/clientes': {
       id: '/painel/clientes'
       path: '/clientes'
@@ -188,6 +219,13 @@ declare module '@tanstack/react-router' {
       path: '/equipe'
       fullPath: '/painel/equipe'
       preLoaderRoute: typeof PainelEquipeRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/personalizacao': {
+      id: '/painel/personalizacao'
+      path: '/personalizacao'
+      fullPath: '/painel/personalizacao'
+      preLoaderRoute: typeof PainelPersonalizacaoRouteImport
       parentRoute: typeof PainelRoute
     }
     '/painel/produtos': {
@@ -209,8 +247,10 @@ declare module '@tanstack/react-router' {
 
 interface PainelRouteChildren {
   PainelAgendaRoute: typeof PainelAgendaRoute
+  PainelAssinaturaRoute: typeof PainelAssinaturaRoute
   PainelClientesRoute: typeof PainelClientesRoute
   PainelEquipeRoute: typeof PainelEquipeRoute
+  PainelPersonalizacaoRoute: typeof PainelPersonalizacaoRoute
   PainelProdutosRoute: typeof PainelProdutosRoute
   PainelServicosRoute: typeof PainelServicosRoute
   PainelIndexRoute: typeof PainelIndexRoute
@@ -218,8 +258,10 @@ interface PainelRouteChildren {
 
 const PainelRouteChildren: PainelRouteChildren = {
   PainelAgendaRoute: PainelAgendaRoute,
+  PainelAssinaturaRoute: PainelAssinaturaRoute,
   PainelClientesRoute: PainelClientesRoute,
   PainelEquipeRoute: PainelEquipeRoute,
+  PainelPersonalizacaoRoute: PainelPersonalizacaoRoute,
   PainelProdutosRoute: PainelProdutosRoute,
   PainelServicosRoute: PainelServicosRoute,
   PainelIndexRoute: PainelIndexRoute,
