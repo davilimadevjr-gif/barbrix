@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PainelRouteImport } from './routes/painel'
+import { Route as BSlugRouteImport } from './routes/b.$slug'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
 import { Route as PainelAssinaturaRouteImport } from './routes/painel.assinatura'
@@ -20,6 +21,7 @@ import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
 import { Route as PainelPersonalizacaoRouteImport } from './routes/painel.personalizacao'
 import { Route as PainelProdutosRouteImport } from './routes/painel.produtos'
 import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
+import { Route as BSlugPerfilRouteImport } from './routes/b.$slug.perfil'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,6 +36,11 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const PainelRoute = PainelRouteImport.update({
   id: '/painel',
   path: '/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BSlugRoute = BSlugRouteImport.update({
+  id: '/b/$slug',
+  path: '/b/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PainelIndexRoute = PainelIndexRouteImport.update({
@@ -76,11 +83,17 @@ const PainelServicosRoute = PainelServicosRouteImport.update({
   path: '/servicos',
   getParentRoute: () => PainelRoute,
 } as any)
+const BSlugPerfilRoute = BSlugPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => BSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
+  '/b/$slug': typeof BSlugRouteWithChildren
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
@@ -89,10 +102,12 @@ export interface FileRoutesByFullPath {
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
   '/painel/': typeof PainelIndexRoute
+  '/b/$slug/perfil': typeof BSlugPerfilRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
+  '/b/$slug': typeof BSlugRouteWithChildren
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
@@ -101,12 +116,14 @@ export interface FileRoutesByTo {
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
   '/painel': typeof PainelIndexRoute
+  '/b/$slug/perfil': typeof BSlugPerfilRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
+  '/b/$slug': typeof BSlugRouteWithChildren
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
@@ -115,6 +132,7 @@ export interface FileRoutesById {
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
   '/painel/': typeof PainelIndexRoute
+  '/b/$slug/perfil': typeof BSlugPerfilRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -122,6 +140,7 @@ export interface FileRouteTypes {
     | '/'
     | '/onboarding'
     | '/painel'
+    | '/b/$slug'
     | '/painel/agenda'
     | '/painel/assinatura'
     | '/painel/clientes'
@@ -130,10 +149,12 @@ export interface FileRouteTypes {
     | '/painel/produtos'
     | '/painel/servicos'
     | '/painel/'
+    | '/b/$slug/perfil'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/onboarding'
+    | '/b/$slug'
     | '/painel/agenda'
     | '/painel/assinatura'
     | '/painel/clientes'
@@ -142,11 +163,13 @@ export interface FileRouteTypes {
     | '/painel/produtos'
     | '/painel/servicos'
     | '/painel'
+    | '/b/$slug/perfil'
   id:
     | '__root__'
     | '/'
     | '/onboarding'
     | '/painel'
+    | '/b/$slug'
     | '/painel/agenda'
     | '/painel/assinatura'
     | '/painel/clientes'
@@ -155,12 +178,14 @@ export interface FileRouteTypes {
     | '/painel/produtos'
     | '/painel/servicos'
     | '/painel/'
+    | '/b/$slug/perfil'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   OnboardingRoute: typeof OnboardingRoute
   PainelRoute: typeof PainelRouteWithChildren
+  BSlugRoute: typeof BSlugRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -184,6 +209,13 @@ declare module '@tanstack/react-router' {
       path: '/painel'
       fullPath: '/painel'
       preLoaderRoute: typeof PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/b/$slug': {
+      id: '/b/$slug'
+      path: '/b/$slug'
+      fullPath: '/b/$slug'
+      preLoaderRoute: typeof BSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/painel/': {
@@ -242,6 +274,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelServicosRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/b/$slug/perfil': {
+      id: '/b/$slug/perfil'
+      path: '/perfil'
+      fullPath: '/b/$slug/perfil'
+      preLoaderRoute: typeof BSlugPerfilRouteImport
+      parentRoute: typeof BSlugRoute
+    }
   }
 }
 
@@ -270,10 +309,21 @@ const PainelRouteChildren: PainelRouteChildren = {
 const PainelRouteWithChildren =
   PainelRoute._addFileChildren(PainelRouteChildren)
 
+interface BSlugRouteChildren {
+  BSlugPerfilRoute: typeof BSlugPerfilRoute
+}
+
+const BSlugRouteChildren: BSlugRouteChildren = {
+  BSlugPerfilRoute: BSlugPerfilRoute,
+}
+
+const BSlugRouteWithChildren = BSlugRoute._addFileChildren(BSlugRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   OnboardingRoute: OnboardingRoute,
   PainelRoute: PainelRouteWithChildren,
+  BSlugRoute: BSlugRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
