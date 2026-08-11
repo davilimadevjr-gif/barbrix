@@ -74,7 +74,6 @@ const F0 = "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=400&q
 const F1 = "https://images.unsplash.com/photo-1519345182560-3f2917c472ef?w=400&q=80";
 const F2 = "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80";
 const F3 = "https://images.unsplash.com/photo-1521119989659-a83eee488004?w=400&q=80";
-const FOTOS = [F0, F1, F2, F3];
 
 export const barbearias: Barbearia[] = [
   {
