@@ -1,0 +1,118 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarDays, Package, TrendingUp, Users } from "lucide-react";
+import { PageHeader } from "@/components/painel/page-header";
+import { StatusBadge } from "@/components/painel/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Progress } from "@/components/ui/progress";
+import { brl } from "@/lib/mock-data";
+import { useTenant } from "@/lib/tenant";
+
+export const Route = createFileRoute("/painel/")({
+  head: () => ({
+    meta: [
+      { title: "Dashboard da barbearia — Barbrix" },
+      {
+        name: "description",
+        content: "Resumo do dia: agendamentos, faturamento estimado e produtos vendidos.",
+      },
+      { property: "og:title", content: "Dashboard da barbearia — Barbrix" },
+      { property: "og:description", content: "Resumo do dia da sua barbearia." },
+    ],
+  }),
+  component: Dashboard,
+});
+
+function Dashboard() {
+  const { agendamentos, servicos, barbeiros, produtos } = useTenant();
+  const ativos = agendamentos.filter((a) => a.status !== "cancelado");
+  const faturamento = ativos.reduce((s, a) => s + a.total, 0);
+  const comProduto = ativos.filter((a) => a.produto_id).length;
+  const ocupacao = Math.round((ativos.length / 16) * 100);
+
+  const cards = [
+    { label: "Agendamentos hoje", valor: String(ativos.length), icon: CalendarDays },
+    { label: "Faturamento estimado", valor: brl(faturamento), icon: TrendingUp },
+    { label: "Produtos vendidos", valor: String(comProduto), icon: Package },
+    { label: "Barbeiros ativos", valor: String(barbeiros.length), icon: Users },
+  ];
+
+  return (
+    <>
+      <PageHeader
+        titulo="Bom dia, Rafa 👋"
+        sub="Aqui está o resumo do dia da sua barbearia."
+        acao={
+          <Button asChild className="rounded-full">
+            <Link to="/painel/agenda">Abrir agenda</Link>
+          </Button>
+        }
+      />
+
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((c) => (
+          <div
+            key={c.label}
+            className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
+          >
+            <div className="flex items-center justify-between text-muted-foreground">
+              <span className="text-sm">{c.label}</span>
+              <c.icon className="h-4 w-4" />
+            </div>
+            <p className="mt-3 font-display text-2xl font-bold">{c.valor}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-6 grid gap-5 lg:grid-cols-3">
+        <div className="rounded-2xl border border-border bg-card p-6 lg:col-span-2">
+          <h2 className="font-display text-lg font-semibold">Próximos horários</h2>
+          <ul className="mt-4 divide-y divide-border">
+            {agendamentos.slice(0, 5).map((a) => {
+              const s = servicos.find((x) => x.id === a.servico_id);
+              const b = barbeiros.find((x) => x.id === a.barbeiro_id);
+              return (
+                <li key={a.id} className="flex items-center gap-4 py-3">
+                  <span className="w-14 font-display font-semibold">
+                    {a.data_hora.slice(11)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium">{a.cliente}</p>
+                    <p className="truncate text-xs text-muted-foreground">
+                      {s?.nome} · {b?.nome}
+                    </p>
+                  </div>
+                  <StatusBadge status={a.status} />
+                  <span className="hidden w-20 text-right text-sm sm:block">{brl(a.total)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+
+        <div className="space-y-5">
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h2 className="font-display text-lg font-semibold">Ocupação de hoje</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {ocupacao > 70 ? "Quase lotado" : "Tranquilo"} · {ocupacao}% dos horários
+            </p>
+            <Progress value={ocupacao} className="mt-4" />
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6">
+            <h2 className="font-display text-lg font-semibold">Estoque baixo</h2>
+            <ul className="mt-3 space-y-3">
+              {produtos
+                .filter((p) => p.estoque <= 12)
+                .map((p) => (
+                  <li key={p.id} className="flex items-center justify-between text-sm">
+                    <span className="truncate pr-3">{p.nome}</span>
+                    <Badge variant="outline">{p.estoque} un.</Badge>
+                  </li>
+                ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}

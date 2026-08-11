@@ -1,24 +1,345 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  CalendarCheck,
+  Check,
+  Gauge,
+  Scissors,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Store,
+  Trophy,
+  Users,
+} from "lucide-react";
+import heroImg from "@/assets/hero-barbearia.jpg";
+import { Button } from "@/components/ui/button";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: "Barbrix — Agenda + loja de produtos para barbearias" },
+      {
+        name: "description",
+        content:
+          "Sistema de agendamento multi-tenant para barbearias: agenda online, vitrine dos barbeiros e loja de produtos no mesmo fluxo. A partir de R$50/mês.",
+      },
+      { property: "og:title", content: "Barbrix — Agenda + loja para barbearias" },
+      {
+        property: "og:description",
+        content:
+          "Agenda online, vitrine dos barbeiros e loja de produtos no mesmo fluxo.",
+      },
+    ],
+  }),
+  component: Landing,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const diferenciais = [
+  {
+    icon: ShoppingBag,
+    titulo: "Loja dentro do agendamento",
+    texto:
+      "O cliente marca o corte e já leva a pomada que o barbeiro usa. Venda no mesmo fluxo, não numa aba esquecida.",
+  },
+  {
+    icon: Users,
+    titulo: "Vitrine do barbeiro",
+    texto:
+      "Cada profissional tem mini perfil com foto, especialidade, avaliação e portfólio antes/depois.",
+  },
+  {
+    icon: Gauge,
+    titulo: "Status da agenda em tempo real",
+    texto:
+      "\"Hoje está tranquilo\" ou \"quase lotado\": o cliente sente urgência e agenda na hora.",
+  },
+  {
+    icon: Sparkles,
+    titulo: "Combo inteligente",
+    texto: "Sugestão automática de serviço + produto com preço especial.",
+  },
+  {
+    icon: Trophy,
+    titulo: "Fidelidade visual",
+    texto: "\"Faltam 2 cortes para 1 grátis\" direto na tela, sem app separado.",
+  },
+  {
+    icon: Store,
+    titulo: "Marca própria",
+    texto: "Logo, banner e cor de destaque da barbearia em uma página só dela.",
+  },
+];
+
+const planos = [
+  {
+    nome: "Mensal",
+    preco: "R$50",
+    destaque: true,
+    itens: [
+      "Agenda ilimitada",
+      "Página pública com sua marca",
+      "Até 5 barbeiros",
+      "Loja de produtos integrada",
+      "Suporte por WhatsApp",
+    ],
+  },
+  {
+    nome: "Pro",
+    preco: "R$120",
+    destaque: false,
+    itens: [
+      "Tudo do Mensal",
+      "Barbeiros ilimitados",
+      "Relatórios de faturamento",
+      "Comissão automática por produto",
+      "Multi-unidades",
+    ],
+  },
+  {
+    nome: "Sob medida",
+    preco: "Falar",
+    destaque: false,
+    itens: ["Rede de barbearias", "Domínio próprio", "Onboarding assistido", "SLA dedicado"],
+  },
+];
+
+const depoimentos = [
+  {
+    nome: "Rafael M.",
+    barbearia: "Navalha & Co.",
+    texto:
+      "Em 2 meses a venda de pomada subiu 40%. O cliente compra na hora de marcar o horário.",
+  },
+  {
+    nome: "Caio R.",
+    barbearia: "Studio Barba Real",
+    texto: "Parei de responder WhatsApp o dia todo. A agenda se organiza sozinha.",
+  },
+  {
+    nome: "Duda A.",
+    barbearia: "Corte Alto",
+    texto: "Meus clientes escolhem por barbeiro. O perfil com portfólio fez diferença.",
+  },
+];
+
+function Landing() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background font-sans text-foreground">
+      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <Scissors className="h-4 w-4" />
+            </span>
+            <span className="font-display text-lg font-bold tracking-tight">Barbrix</span>
+          </Link>
+          <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
+            <a href="#diferenciais" className="hover:text-foreground">Diferenciais</a>
+            <a href="#planos" className="hover:text-foreground">Planos</a>
+            <a href="#faq" className="hover:text-foreground">FAQ</a>
+            <Link to="/b/$slug" params={{ slug: "navalha-co" }} className="hover:text-foreground">
+              Ver demo
+            </Link>
+          </nav>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/painel">Entrar</Link>
+            </Button>
+            <Button asChild size="sm" className="rounded-full">
+              <Link to="/onboarding">Começar agora</Link>
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 md:grid-cols-2 md:py-24">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-brand-soft px-3 py-1 text-xs font-medium">
+            <Sparkles className="h-3.5 w-3.5" /> Agenda + loja no mesmo fluxo
+          </span>
+          <h1 className="mt-5 font-display text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
+            A sua barbearia com agenda online e loja própria.
+          </h1>
+          <p className="mt-5 max-w-lg text-base text-muted-foreground md:text-lg">
+            Página exclusiva com a sua marca, vitrine dos barbeiros e venda de produtos
+            dentro do agendamento. Tudo por R$50 por mês.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild size="lg" className="rounded-full">
+              <Link to="/onboarding">
+                Criar minha barbearia <ArrowRight className="ml-1 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline" className="rounded-full">
+              <Link to="/b/$slug" params={{ slug: "navalha-co" }}>Ver página de exemplo</Link>
+            </Button>
+          </div>
+          <div className="mt-8 flex items-center gap-6 text-sm text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <Star className="h-4 w-4 fill-brand text-brand" /> 4.9 de 320 barbearias
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CalendarCheck className="h-4 w-4" /> Sem fidelidade
+            </span>
+          </div>
+        </div>
+        <div className="relative">
+          <img
+            src={heroImg}
+            alt="Interior claro e moderno de uma barbearia"
+            width={1400}
+            height={1000}
+            className="w-full rounded-3xl object-cover shadow-[var(--shadow-soft)]"
+          />
+          <div className="absolute -bottom-5 left-5 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-lift)]">
+            <p className="text-xs text-muted-foreground">Hoje</p>
+            <p className="font-display text-lg font-bold">12 agendamentos</p>
+            <p className="text-xs text-success">+ R$ 380 em produtos</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="diferenciais" className="border-y border-border/60 bg-card/60 py-16 md:py-24">
+        <div className="mx-auto max-w-6xl px-5">
+          <h2 className="max-w-xl font-display text-3xl font-bold tracking-tight md:text-4xl">
+            Não é só marcar horário.
+          </h2>
+          <p className="mt-3 max-w-xl text-muted-foreground">
+            Os sistemas de hoje parecem planilha. O Barbrix parece a sua marca — e vende
+            por você.
+          </p>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {diferenciais.map((d) => (
+              <div
+                key={d.titulo}
+                className="rounded-2xl border border-border bg-background p-6 shadow-[var(--shadow-soft)] transition-transform hover:-translate-y-1"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-soft text-accent-foreground">
+                  <d.icon className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 font-display text-lg font-semibold">{d.titulo}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{d.texto}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="planos" className="py-16 md:py-24">
+        <div className="mx-auto max-w-6xl px-5">
+          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Planos</h2>
+          <p className="mt-3 text-muted-foreground">Cancele quando quiser. Sem taxa de setup.</p>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            {planos.map((p) => (
+              <div
+                key={p.nome}
+                className={`rounded-3xl border p-7 ${
+                  p.destaque
+                    ? "border-brand bg-card shadow-[var(--shadow-lift)]"
+                    : "border-border bg-card/60"
+                }`}
+              >
+                {p.destaque && (
+                  <span className="rounded-full bg-brand px-3 py-1 text-xs font-semibold text-brand-foreground">
+                    Mais escolhido
+                  </span>
+                )}
+                <h3 className="mt-4 font-display text-xl font-semibold">{p.nome}</h3>
+                <p className="mt-2 font-display text-4xl font-bold">
+                  {p.preco}
+                  {p.preco !== "Falar" && (
+                    <span className="text-base font-medium text-muted-foreground">/mês</span>
+                  )}
+                </p>
+                <ul className="mt-6 space-y-2.5 text-sm">
+                  {p.itens.map((i) => (
+                    <li key={i} className="flex gap-2">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {i}
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  asChild
+                  className="mt-7 w-full rounded-full"
+                  variant={p.destaque ? "default" : "outline"}
+                >
+                  <Link to="/onboarding">Começar agora</Link>
+                </Button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="border-y border-border/60 bg-card/60 py-16">
+        <div className="mx-auto grid max-w-6xl gap-5 px-5 md:grid-cols-3">
+          {depoimentos.map((d) => (
+            <figure key={d.nome} className="rounded-2xl border border-border bg-background p-6">
+              <div className="flex gap-0.5">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star key={i} className="h-4 w-4 fill-brand text-brand" />
+                ))}
+              </div>
+              <blockquote className="mt-3 text-sm">"{d.texto}"</blockquote>
+              <figcaption className="mt-4 text-xs text-muted-foreground">
+                {d.nome} · {d.barbearia}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section id="faq" className="py-16 md:py-24">
+        <div className="mx-auto max-w-3xl px-5">
+          <h2 className="font-display text-3xl font-bold tracking-tight">Perguntas frequentes</h2>
+          <Accordion type="single" collapsible className="mt-8">
+            <AccordionItem value="1">
+              <AccordionTrigger>Preciso instalar algum aplicativo?</AccordionTrigger>
+              <AccordionContent>
+                Não. Sua barbearia recebe um link próprio e o cliente agenda pelo navegador do
+                celular.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="2">
+              <AccordionTrigger>Posso vender produtos pelo sistema?</AccordionTrigger>
+              <AccordionContent>
+                Sim. A loja é integrada ao fluxo de agendamento e o cliente pode retirar na
+                barbearia ou anexar ao próximo horário.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="3">
+              <AccordionTrigger>Cada barbearia tem sua própria página?</AccordionTrigger>
+              <AccordionContent>
+                Sim. Cada assinante tem seu endereço, logo, banner e cor de destaque próprios.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="4">
+              <AccordionTrigger>Como funciona a cobrança?</AccordionTrigger>
+              <AccordionContent>
+                Assinatura mensal no cartão, cancelável a qualquer momento pelo painel.
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+      </section>
+
+      <footer className="border-t border-border/60 bg-card/60">
+        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-2 text-foreground">
+            <Scissors className="h-4 w-4" />
+            <span className="font-display font-bold">Barbrix</span>
+          </div>
+          <p>contato@barbrix.com.br · (85) 99999-0000</p>
+          <Link to="/admin" className="hover:text-foreground">Área interna</Link>
+        </div>
+      </footer>
     </div>
   );
 }

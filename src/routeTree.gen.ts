@@ -10,33 +10,217 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdminRouteImport } from './routes/admin'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as PainelRouteImport } from './routes/painel'
+import { Route as BSlugRouteImport } from './routes/b.$slug'
+import { Route as PainelIndexRouteImport } from './routes/painel.index'
+import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
+import { Route as PainelAssinaturaRouteImport } from './routes/painel.assinatura'
+import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
+import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
+import { Route as PainelPersonalizacaoRouteImport } from './routes/painel.personalizacao'
+import { Route as PainelProdutosRouteImport } from './routes/painel.produtos'
+import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
+import { Route as BSlugIndexRouteImport } from './routes/b.$slug.index'
+import { Route as BSlugLojaRouteImport } from './routes/b.$slug.loja'
+import { Route as BSlugPerfilRouteImport } from './routes/b.$slug.perfil'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelRoute = PainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BSlugRoute = BSlugRouteImport.update({
+  id: '/b/$slug',
+  path: '/b/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PainelIndexRoute = PainelIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelAgendaRoute = PainelAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelAssinaturaRoute = PainelAssinaturaRouteImport.update({
+  id: '/assinatura',
+  path: '/assinatura',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelClientesRoute = PainelClientesRouteImport.update({
+  id: '/clientes',
+  path: '/clientes',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelEquipeRoute = PainelEquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelPersonalizacaoRoute = PainelPersonalizacaoRouteImport.update({
+  id: '/personalizacao',
+  path: '/personalizacao',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelProdutosRoute = PainelProdutosRouteImport.update({
+  id: '/produtos',
+  path: '/produtos',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelServicosRoute = PainelServicosRouteImport.update({
+  id: '/servicos',
+  path: '/servicos',
+  getParentRoute: () => PainelRoute,
+} as any)
+const BSlugIndexRoute = BSlugIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => BSlugRoute,
+} as any)
+const BSlugLojaRoute = BSlugLojaRouteImport.update({
+  id: '/loja',
+  path: '/loja',
+  getParentRoute: () => BSlugRoute,
+} as any)
+const BSlugPerfilRoute = BSlugPerfilRouteImport.update({
+  id: '/perfil',
+  path: '/perfil',
+  getParentRoute: () => BSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/onboarding': typeof OnboardingRoute
+  '/painel': typeof PainelRouteWithChildren
+  '/b/$slug': typeof BSlugRouteWithChildren
+  '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/assinatura': typeof PainelAssinaturaRoute
+  '/painel/clientes': typeof PainelClientesRoute
+  '/painel/equipe': typeof PainelEquipeRoute
+  '/painel/personalizacao': typeof PainelPersonalizacaoRoute
+  '/painel/produtos': typeof PainelProdutosRoute
+  '/painel/servicos': typeof PainelServicosRoute
+  '/painel/': typeof PainelIndexRoute
+  '/b/$slug/loja': typeof BSlugLojaRoute
+  '/b/$slug/perfil': typeof BSlugPerfilRoute
+  '/b/$slug/': typeof BSlugIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/onboarding': typeof OnboardingRoute
+  '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/assinatura': typeof PainelAssinaturaRoute
+  '/painel/clientes': typeof PainelClientesRoute
+  '/painel/equipe': typeof PainelEquipeRoute
+  '/painel/personalizacao': typeof PainelPersonalizacaoRoute
+  '/painel/produtos': typeof PainelProdutosRoute
+  '/painel/servicos': typeof PainelServicosRoute
+  '/painel': typeof PainelIndexRoute
+  '/b/$slug/loja': typeof BSlugLojaRoute
+  '/b/$slug/perfil': typeof BSlugPerfilRoute
+  '/b/$slug': typeof BSlugIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/admin': typeof AdminRoute
+  '/onboarding': typeof OnboardingRoute
+  '/painel': typeof PainelRouteWithChildren
+  '/b/$slug': typeof BSlugRouteWithChildren
+  '/painel/agenda': typeof PainelAgendaRoute
+  '/painel/assinatura': typeof PainelAssinaturaRoute
+  '/painel/clientes': typeof PainelClientesRoute
+  '/painel/equipe': typeof PainelEquipeRoute
+  '/painel/personalizacao': typeof PainelPersonalizacaoRoute
+  '/painel/produtos': typeof PainelProdutosRoute
+  '/painel/servicos': typeof PainelServicosRoute
+  '/painel/': typeof PainelIndexRoute
+  '/b/$slug/loja': typeof BSlugLojaRoute
+  '/b/$slug/perfil': typeof BSlugPerfilRoute
+  '/b/$slug/': typeof BSlugIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/onboarding'
+    | '/painel'
+    | '/b/$slug'
+    | '/painel/agenda'
+    | '/painel/assinatura'
+    | '/painel/clientes'
+    | '/painel/equipe'
+    | '/painel/personalizacao'
+    | '/painel/produtos'
+    | '/painel/servicos'
+    | '/painel/'
+    | '/b/$slug/loja'
+    | '/b/$slug/perfil'
+    | '/b/$slug/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/admin'
+    | '/onboarding'
+    | '/painel/agenda'
+    | '/painel/assinatura'
+    | '/painel/clientes'
+    | '/painel/equipe'
+    | '/painel/personalizacao'
+    | '/painel/produtos'
+    | '/painel/servicos'
+    | '/painel'
+    | '/b/$slug/loja'
+    | '/b/$slug/perfil'
+    | '/b/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/onboarding'
+    | '/painel'
+    | '/b/$slug'
+    | '/painel/agenda'
+    | '/painel/assinatura'
+    | '/painel/clientes'
+    | '/painel/equipe'
+    | '/painel/personalizacao'
+    | '/painel/produtos'
+    | '/painel/servicos'
+    | '/painel/'
+    | '/b/$slug/loja'
+    | '/b/$slug/perfil'
+    | '/b/$slug/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdminRoute: typeof AdminRoute
+  OnboardingRoute: typeof OnboardingRoute
+  PainelRoute: typeof PainelRouteWithChildren
+  BSlugRoute: typeof BSlugRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -48,22 +232,160 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel': {
+      id: '/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/b/$slug': {
+      id: '/b/$slug'
+      path: '/b/$slug'
+      fullPath: '/b/$slug'
+      preLoaderRoute: typeof BSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/painel/': {
+      id: '/painel/'
+      path: '/'
+      fullPath: '/painel/'
+      preLoaderRoute: typeof PainelIndexRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/agenda': {
+      id: '/painel/agenda'
+      path: '/agenda'
+      fullPath: '/painel/agenda'
+      preLoaderRoute: typeof PainelAgendaRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/assinatura': {
+      id: '/painel/assinatura'
+      path: '/assinatura'
+      fullPath: '/painel/assinatura'
+      preLoaderRoute: typeof PainelAssinaturaRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/clientes': {
+      id: '/painel/clientes'
+      path: '/clientes'
+      fullPath: '/painel/clientes'
+      preLoaderRoute: typeof PainelClientesRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/equipe': {
+      id: '/painel/equipe'
+      path: '/equipe'
+      fullPath: '/painel/equipe'
+      preLoaderRoute: typeof PainelEquipeRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/personalizacao': {
+      id: '/painel/personalizacao'
+      path: '/personalizacao'
+      fullPath: '/painel/personalizacao'
+      preLoaderRoute: typeof PainelPersonalizacaoRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/produtos': {
+      id: '/painel/produtos'
+      path: '/produtos'
+      fullPath: '/painel/produtos'
+      preLoaderRoute: typeof PainelProdutosRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/servicos': {
+      id: '/painel/servicos'
+      path: '/servicos'
+      fullPath: '/painel/servicos'
+      preLoaderRoute: typeof PainelServicosRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/b/$slug/': {
+      id: '/b/$slug/'
+      path: '/'
+      fullPath: '/b/$slug/'
+      preLoaderRoute: typeof BSlugIndexRouteImport
+      parentRoute: typeof BSlugRoute
+    }
+    '/b/$slug/loja': {
+      id: '/b/$slug/loja'
+      path: '/loja'
+      fullPath: '/b/$slug/loja'
+      preLoaderRoute: typeof BSlugLojaRouteImport
+      parentRoute: typeof BSlugRoute
+    }
+    '/b/$slug/perfil': {
+      id: '/b/$slug/perfil'
+      path: '/perfil'
+      fullPath: '/b/$slug/perfil'
+      preLoaderRoute: typeof BSlugPerfilRouteImport
+      parentRoute: typeof BSlugRoute
+    }
   }
 }
 
+interface PainelRouteChildren {
+  PainelAgendaRoute: typeof PainelAgendaRoute
+  PainelAssinaturaRoute: typeof PainelAssinaturaRoute
+  PainelClientesRoute: typeof PainelClientesRoute
+  PainelEquipeRoute: typeof PainelEquipeRoute
+  PainelPersonalizacaoRoute: typeof PainelPersonalizacaoRoute
+  PainelProdutosRoute: typeof PainelProdutosRoute
+  PainelServicosRoute: typeof PainelServicosRoute
+  PainelIndexRoute: typeof PainelIndexRoute
+}
+
+const PainelRouteChildren: PainelRouteChildren = {
+  PainelAgendaRoute: PainelAgendaRoute,
+  PainelAssinaturaRoute: PainelAssinaturaRoute,
+  PainelClientesRoute: PainelClientesRoute,
+  PainelEquipeRoute: PainelEquipeRoute,
+  PainelPersonalizacaoRoute: PainelPersonalizacaoRoute,
+  PainelProdutosRoute: PainelProdutosRoute,
+  PainelServicosRoute: PainelServicosRoute,
+  PainelIndexRoute: PainelIndexRoute,
+}
+
+const PainelRouteWithChildren =
+  PainelRoute._addFileChildren(PainelRouteChildren)
+
+interface BSlugRouteChildren {
+  BSlugLojaRoute: typeof BSlugLojaRoute
+  BSlugPerfilRoute: typeof BSlugPerfilRoute
+  BSlugIndexRoute: typeof BSlugIndexRoute
+}
+
+const BSlugRouteChildren: BSlugRouteChildren = {
+  BSlugLojaRoute: BSlugLojaRoute,
+  BSlugPerfilRoute: BSlugPerfilRoute,
+  BSlugIndexRoute: BSlugIndexRoute,
+}
+
+const BSlugRouteWithChildren = BSlugRoute._addFileChildren(BSlugRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdminRoute: AdminRoute,
+  OnboardingRoute: OnboardingRoute,
+  PainelRoute: PainelRouteWithChildren,
+  BSlugRoute: BSlugRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

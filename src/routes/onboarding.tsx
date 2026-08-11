@@ -1,0 +1,306 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
+import { ArrowLeft, ArrowRight, Check, PartyPopper, Plus, Scissors, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { brl } from "@/lib/mock-data";
+
+export const Route = createFileRoute("/onboarding")({
+  head: () => ({
+    meta: [
+      { title: "Criar minha barbearia — Barbrix" },
+      {
+        name: "description",
+        content:
+          "Cadastre sua barbearia, equipe, serviços e produtos em poucos minutos e ative sua página de agendamento.",
+      },
+      { property: "og:title", content: "Criar minha barbearia — Barbrix" },
+      {
+        property: "og:description",
+        content: "Cadastro guiado da barbearia, equipe, serviços e produtos.",
+      },
+    ],
+  }),
+  component: Onboarding,
+});
+
+const passos = ["Barbearia", "Equipe", "Serviços", "Produtos", "Pronto"];
+
+interface Linha {
+  a: string;
+  b: string;
+  c: string;
+}
+
+function Onboarding() {
+  const navigate = useNavigate();
+  const [passo, setPasso] = useState(0);
+  const [nome, setNome] = useState("");
+  const [slug, setSlug] = useState("");
+  const [cor, setCor] = useState("oklch(0.74 0.17 55)");
+  const [equipe, setEquipe] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
+  const [servicos, setServicos] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
+  const [produtos, setProdutos] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
+
+  const cores = [
+    "oklch(0.74 0.17 55)",
+    "oklch(0.66 0.15 250)",
+    "oklch(0.68 0.14 155)",
+    "oklch(0.62 0.2 20)",
+    "oklch(0.55 0.13 300)",
+  ];
+
+  return (
+    <div
+      className="min-h-screen bg-background font-sans"
+      style={{ ["--brand" as string]: cor }}
+    >
+      <header className="border-b border-border/60">
+        <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
+          <Link to="/" className="flex items-center gap-2 font-display font-bold">
+            <Scissors className="h-4 w-4" /> Barbrix
+          </Link>
+          <span className="text-sm text-muted-foreground">
+            Passo {Math.min(passo + 1, passos.length)} de {passos.length}
+          </span>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-3xl px-5 py-10">
+        <div className="mb-8 flex gap-2">
+          {passos.map((p, i) => (
+            <div key={p} className="flex-1">
+              <div
+                className={`h-1.5 rounded-full ${i <= passo ? "bg-brand" : "bg-muted"}`}
+              />
+              <p className="mt-2 hidden text-xs text-muted-foreground sm:block">{p}</p>
+            </div>
+          ))}
+        </div>
+
+        {passo === 0 && (
+          <Section titulo="Dados da barbearia" sub="Isso vira a identidade da sua página pública.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Campo label="Nome da barbearia">
+                <Input
+                  value={nome}
+                  placeholder="Navalha & Co."
+                  onChange={(e) => {
+                    setNome(e.target.value);
+                    setSlug(
+                      e.target.value
+                        .toLowerCase()
+                        .normalize("NFD")
+                        .replace(/[^a-z0-9\s]/g, "")
+                        .trim()
+                        .replace(/\s+/g, "-"),
+                    );
+                  }}
+                />
+              </Campo>
+              <Campo label="Endereço do link">
+                <div className="flex items-center gap-1 rounded-xl border border-input bg-card px-3">
+                  <span className="text-sm text-muted-foreground">barbrix.com/b/</span>
+                  <Input
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    className="border-0 px-0 shadow-none focus-visible:ring-0"
+                    placeholder="minha-barbearia"
+                  />
+                </div>
+              </Campo>
+              <Campo label="WhatsApp">
+                <Input placeholder="(85) 99999-0000" />
+              </Campo>
+              <Campo label="Endereço">
+                <Input placeholder="Rua, número — cidade" />
+              </Campo>
+              <Campo label="Logo (upload simulado)">
+                <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                  Arraste uma imagem quadrada
+                </div>
+              </Campo>
+              <Campo label="Banner (upload simulado)">
+                <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+                  Arraste uma imagem 16:9
+                </div>
+              </Campo>
+            </div>
+            <div className="mt-6">
+              <Label className="text-sm">Cor de destaque</Label>
+              <div className="mt-2 flex gap-3">
+                {cores.map((c) => (
+                  <button
+                    key={c}
+                    onClick={() => setCor(c)}
+                    aria-label={`Cor ${c}`}
+                    className={`h-9 w-9 rounded-full border-2 ${
+                      cor === c ? "border-foreground" : "border-transparent"
+                    }`}
+                    style={{ background: c }}
+                  />
+                ))}
+              </div>
+            </div>
+          </Section>
+        )}
+
+        {passo === 1 && (
+          <Section titulo="Equipe" sub="Adicione os barbeiros. Cada um ganha um perfil na vitrine.">
+            <Repetidor
+              linhas={equipe}
+              setLinhas={setEquipe}
+              labels={["Nome", "Especialidades", "Horário"]}
+              placeholders={["Rafa Mendes", "Degradê, navalhado", "Seg a Sáb · 09h–19h"]}
+            />
+          </Section>
+        )}
+
+        {passo === 2 && (
+          <Section titulo="Serviços" sub="Nome, duração em minutos e preço.">
+            <Repetidor
+              linhas={servicos}
+              setLinhas={setServicos}
+              labels={["Serviço", "Duração (min)", "Preço (R$)"]}
+              placeholders={["Corte masculino", "40", "55"]}
+            />
+          </Section>
+        )}
+
+        {passo === 3 && (
+          <Section titulo="Produtos" sub="O que você vende junto com o serviço.">
+            <Repetidor
+              linhas={produtos}
+              setLinhas={setProdutos}
+              labels={["Produto", "Preço (R$)", "Estoque"]}
+              placeholders={["Pomada modeladora", "49", "20"]}
+            />
+          </Section>
+        )}
+
+        {passo === 4 && (
+          <div className="rounded-3xl border border-border bg-card p-10 text-center shadow-[var(--shadow-soft)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-soft">
+              <PartyPopper className="h-6 w-6" />
+            </span>
+            <h2 className="mt-5 font-display text-2xl font-bold">
+              {nome || "Sua barbearia"} está no ar!
+            </h2>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Plano Mensal ativado · {brl(50)}/mês (cobrança simulada nesta fase)
+            </p>
+            <p className="mt-4 rounded-xl bg-muted px-4 py-3 font-mono text-sm">
+              barbrix.com/b/{slug || "minha-barbearia"}
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Button className="rounded-full" onClick={() => navigate({ to: "/painel" })}>
+                Ir para o painel <ArrowRight className="ml-1 h-4 w-4" />
+              </Button>
+              <Button asChild variant="outline" className="rounded-full">
+                <Link to="/b/$slug" params={{ slug: "navalha-co" }}>Ver página pública</Link>
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {passo < 4 && (
+          <div className="mt-8 flex justify-between">
+            <Button
+              variant="ghost"
+              disabled={passo === 0}
+              onClick={() => setPasso((p) => p - 1)}
+            >
+              <ArrowLeft className="mr-1 h-4 w-4" /> Voltar
+            </Button>
+            <Button className="rounded-full" onClick={() => setPasso((p) => p + 1)}>
+              {passo === 3 ? "Finalizar" : "Continuar"}
+              {passo === 3 ? (
+                <Check className="ml-1 h-4 w-4" />
+              ) : (
+                <ArrowRight className="ml-1 h-4 w-4" />
+              )}
+            </Button>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function Section({
+  titulo,
+  sub,
+  children,
+}: {
+  titulo: string;
+  sub: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-soft)]">
+      <h1 className="font-display text-2xl font-bold tracking-tight">{titulo}</h1>
+      <p className="mt-1 mb-6 text-sm text-muted-foreground">{sub}</p>
+      {children}
+    </div>
+  );
+}
+
+function Campo({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <Label className="text-sm">{label}</Label>
+      {children}
+    </div>
+  );
+}
+
+function Repetidor({
+  linhas,
+  setLinhas,
+  labels,
+  placeholders,
+}: {
+  linhas: Linha[];
+  setLinhas: (l: Linha[]) => void;
+  labels: string[];
+  placeholders: string[];
+}) {
+  const set = (i: number, k: keyof Linha, v: string) =>
+    setLinhas(linhas.map((l, idx) => (idx === i ? { ...l, [k]: v } : l)));
+
+  return (
+    <div className="space-y-4">
+      {linhas.map((l, i) => (
+        <div key={i} className="flex items-end gap-3">
+          <div className="grid flex-1 gap-3 sm:grid-cols-3">
+            {(["a", "b", "c"] as const).map((k, ki) => (
+              <Campo key={k} label={labels[ki] ?? ""}>
+                <Input
+                  value={l[k]}
+                  placeholder={placeholders[ki]}
+                  onChange={(e) => set(i, k, e.target.value)}
+                />
+              </Campo>
+            ))}
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Remover"
+            onClick={() => setLinhas(linhas.filter((_, idx) => idx !== i))}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      ))}
+      <Button
+        variant="outline"
+        className="rounded-full"
+        onClick={() => setLinhas([...linhas, { a: "", b: "", c: "" }])}
+      >
+        <Plus className="mr-1 h-4 w-4" /> Adicionar
+      </Button>
+    </div>
+  );
+}
