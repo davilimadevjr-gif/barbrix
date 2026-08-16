@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Pencil, Plus, Star } from "lucide-react";
+import { useState } from "react";
+import { Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
+import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useTenant } from "@/lib/tenant";
+import type { Barbeiro } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/painel/equipe")({
   head: () => ({
@@ -21,33 +25,50 @@ export const Route = createFileRoute("/painel/equipe")({
   component: Equipe,
 });
 
+const FOTO_PADRAO =
+  "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=400&q=80";
+
 function Equipe() {
-  const { barbeiros } = useTenant();
+  const { barbeiros, salvarBarbeiro, removerBarbeiro } = useTenant();
+  const [editando, setEditando] = useState<Barbeiro | null>(null);
+  const [aberto, setAberto] = useState(false);
+  const [excluir, setExcluir] = useState<Barbeiro | null>(null);
+
+  const abrir = (b: Barbeiro | null) => {
+    setEditando(b);
+    setAberto(true);
+  };
+
   return (
     <>
       <PageHeader
         titulo="Equipe"
-        sub="Cada barbeiro aparece na vitrine da página pública."
+        sub={`${barbeiros.length} barbeiros na vitrine da página pública.`}
         acao={
-          <Button className="rounded-full" onClick={() => toast.success("Barbeiro adicionado (mock)")}>
+          <Button className="rounded-full" onClick={() => abrir(null)}>
             <Plus className="mr-1.5 h-4 w-4" /> Adicionar barbeiro
           </Button>
         }
       />
+      {barbeiros.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          Nenhum barbeiro cadastrado ainda.
+        </p>
+      )}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {barbeiros.map((b) => (
           <div
             key={b.id}
             className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
           >
-            <div className="flex items-center gap-4">
+            <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
               <img
                 src={b.foto}
                 alt={b.nome}
                 loading="lazy"
                 width={64}
                 height={64}
-                className="h-16 w-16 rounded-2xl object-cover"
+                className="h-16 w-16 shrink-0 rounded-2xl object-cover"
               />
               <div className="min-w-0">
                 <p className="truncate font-display font-semibold">{b.nome}</p>
@@ -58,20 +79,95 @@ function Equipe() {
             </div>
             <div className="mt-4 flex flex-wrap gap-1.5">
               {b.especialidades.map((e) => (
-                <Badge key={e} variant="secondary">{e}</Badge>
+                <Badge key={e} variant="secondary">
+                  {e}
+                </Badge>
               ))}
             </div>
             <p className="mt-3 text-sm text-muted-foreground">{b.horarios}</p>
-            <Button
-              variant="outline"
-              className="mt-4 w-full rounded-full"
-              onClick={() => toast("Editar barbeiro (mock)")}
-            >
-              <Pencil className="mr-1.5 h-4 w-4" /> Editar
-            </Button>
+            <div className="mt-4 flex gap-2">
+              <Button variant="outline" className="flex-1 rounded-full" onClick={() => abrir(b)}>
+                <Pencil className="mr-1.5 h-4 w-4" /> Editar
+              </Button>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={`Excluir ${b.nome}`}
+                onClick={() => setExcluir(b)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
           </div>
         ))}
       </div>
+
+      <FormDialog
+        open={aberto}
+        onOpenChange={setAberto}
+        titulo={editando ? "Editar barbeiro" : "Adicionar barbeiro"}
+        descricao="Esses dados aparecem na página pública da barbearia."
+        onSubmit={(f) => {
+          salvarBarbeiro({
+            id: editando?.id,
+            nome: String(f.get("nome") ?? "").trim() || "Sem nome",
+            foto: String(f.get("foto") ?? "") || FOTO_PADRAO,
+            especialidades: String(f.get("especialidades") ?? "")
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean),
+            avaliacao: Number(f.get("avaliacao") ?? 5) || 5,
+            horarios: String(f.get("horarios") ?? ""),
+            portfolio: editando?.portfolio ?? [],
+          });
+          setAberto(false);
+          toast.success(editando ? "Barbeiro atualizado" : "Barbeiro adicionado");
+        }}
+      >
+        <Campo label="Nome">
+          <Input name="nome" defaultValue={editando?.nome} required />
+        </Campo>
+        <Campo label="Foto (URL)">
+          <Input name="foto" defaultValue={editando?.foto ?? FOTO_PADRAO} />
+        </Campo>
+        <Campo label="Especialidades (separadas por vírgula)">
+          <Input
+            name="especialidades"
+            defaultValue={editando?.especialidades.join(", ")}
+            placeholder="Degradê, Barba"
+          />
+        </Campo>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo label="Avaliação">
+            <Input
+              name="avaliacao"
+              type="number"
+              step="0.1"
+              min="0"
+              max="5"
+              defaultValue={editando?.avaliacao ?? 5}
+            />
+          </Campo>
+          <Campo label="Horários">
+            <Input
+              name="horarios"
+              defaultValue={editando?.horarios ?? "Seg a Sáb · 09h–19h"}
+            />
+          </Campo>
+        </div>
+      </FormDialog>
+
+      <ConfirmDialog
+        open={!!excluir}
+        onOpenChange={(v) => !v && setExcluir(null)}
+        titulo="Excluir barbeiro?"
+        descricao={`${excluir?.nome} sai da vitrine pública e da agenda.`}
+        onConfirm={() => {
+          if (excluir) removerBarbeiro(excluir.id);
+          setExcluir(null);
+          toast.success("Barbeiro excluído");
+        }}
+      />
     </>
   );
 }

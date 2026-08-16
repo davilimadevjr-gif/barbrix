@@ -37,7 +37,7 @@ export const Route = createFileRoute("/b/$slug/")({
 });
 
 function Agendar() {
-  const { barbeiros, servicos, produtos } = useTenant();
+  const { barbeiros, servicos, produtos, criarAgendamento } = useTenant();
   const [barbeiro, setBarbeiro] = useState<string>("qualquer");
   const [servico, setServico] = useState<string | null>(null);
   const [produto, setProduto] = useState<string | null>(null);
@@ -275,7 +275,19 @@ function Agendar() {
           className="mt-5 w-full rounded-full"
           size="lg"
           disabled={!srv || !hora || !nome}
-          onClick={() => setConfirmado(true)}
+          onClick={() => {
+            criarAgendamento({
+              cliente: nome,
+              barbeiro_id:
+                barbeiro === "qualquer" ? barbeiros[0]?.id ?? "" : barbeiro,
+              servico_id: srv!.id,
+              ...(prd ? { produto_id: prd.id } : {}),
+              data_hora: `2026-08-12T${hora}`,
+              status: "pendente",
+              total,
+            });
+            setConfirmado(true);
+          }}
         >
           Confirmar agendamento
         </Button>

@@ -1,10 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Pencil, Plus } from "lucide-react";
+import { useState } from "react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
+import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { brl } from "@/lib/mock-data";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { brl, type Produto } from "@/lib/mock-data";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/produtos")({
@@ -22,15 +26,27 @@ export const Route = createFileRoute("/painel/produtos")({
   component: Produtos,
 });
 
+const FOTO_PADRAO =
+  "https://images.unsplash.com/photo-1585232004423-244e0e6904e3?w=600&q=80";
+
 function Produtos() {
-  const { produtos } = useTenant();
+  const { produtos, servicos, salvarProduto, removerProduto } = useTenant();
+  const [editando, setEditando] = useState<Produto | null>(null);
+  const [aberto, setAberto] = useState(false);
+  const [excluir, setExcluir] = useState<Produto | null>(null);
+
+  const abrir = (p: Produto | null) => {
+    setEditando(p);
+    setAberto(true);
+  };
+
   return (
     <>
       <PageHeader
         titulo="Produtos"
-        sub="Itens vendidos dentro do fluxo de agendamento."
+        sub="Itens vendidos dentro do fluxo de agendamento e na loja."
         acao={
-          <Button className="rounded-full" onClick={() => toast.success("Produto criado (mock)")}>
+          <Button className="rounded-full" onClick={() => abrir(null)}>
             <Plus className="mr-1.5 h-4 w-4" /> Novo produto
           </Button>
         }
@@ -52,7 +68,7 @@ function Produtos() {
             <div className="p-5">
               <p className="font-display font-semibold">{p.nome}</p>
               <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.descricao}</p>
-              <div className="mt-3 flex items-center justify-between">
+              <div className="mt-3 flex items-center justify-between gap-2">
                 <span className="font-display text-lg font-bold">{brl(p.preco)}</span>
                 <Badge variant={p.estoque <= 5 ? "destructive" : "secondary"}>
                   {p.estoque} em estoque
@@ -61,17 +77,106 @@ function Produtos() {
               <p className="mt-2 text-xs text-muted-foreground">
                 Comissão do barbeiro: {p.comissao_barbeiro}%
               </p>
-              <Button
-                variant="outline"
-                className="mt-4 w-full rounded-full"
-                onClick={() => toast("Editar produto (mock)")}
-              >
-                <Pencil className="mr-1.5 h-4 w-4" /> Editar
-              </Button>
+              <div className="mt-4 flex gap-2">
+                <Button variant="outline" className="flex-1 rounded-full" onClick={() => abrir(p)}>
+                  <Pencil className="mr-1.5 h-4 w-4" /> Editar
+                </Button>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label={`Excluir ${p.nome}`}
+                  onClick={() => setExcluir(p)}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
             </div>
           </div>
         ))}
+        {produtos.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground sm:col-span-2 xl:col-span-3">
+            Nenhum produto na loja.
+          </p>
+        )}
       </div>
+
+      <FormDialog
+        open={aberto}
+        onOpenChange={setAberto}
+        titulo={editando ? "Editar produto" : "Novo produto"}
+        onSubmit={(f) => {
+          salvarProduto({
+            id: editando?.id,
+            nome: String(f.get("nome") ?? "").trim() || "Novo produto",
+            foto: String(f.get("foto") ?? "") || FOTO_PADRAO,
+            descricao: String(f.get("descricao") ?? ""),
+            preco: Number(f.get("preco") ?? 0),
+            estoque: Number(f.get("estoque") ?? 0),
+            comissao_barbeiro: Number(f.get("comissao") ?? 0),
+            servicos_relacionados: f.getAll("servicos").map(String),
+          });
+          setAberto(false);
+          toast.success(editando ? "Produto atualizado" : "Produto criado");
+        }}
+      >
+        <Campo label="Nome">
+          <Input name="nome" defaultValue={editando?.nome} required />
+        </Campo>
+        <Campo label="Foto (URL)">
+          <Input name="foto" defaultValue={editando?.foto ?? FOTO_PADRAO} />
+        </Campo>
+        <Campo label="Descrição">
+          <Textarea name="descricao" rows={2} defaultValue={editando?.descricao} />
+        </Campo>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <Campo label="Preço (R$)">
+            <Input name="preco" type="number" min="0" defaultValue={editando?.preco ?? 49} />
+          </Campo>
+          <Campo label="Estoque">
+            <Input name="estoque" type="number" min="0" defaultValue={editando?.estoque ?? 10} />
+          </Campo>
+          <Campo label="Comissão (%)">
+            <Input
+              name="comissao"
+              type="number"
+              min="0"
+              max="100"
+              defaultValue={editando?.comissao_barbeiro ?? 10}
+            />
+          </Campo>
+        </div>
+        <Campo label="Sugerir junto com os serviços">
+          <div className="flex flex-wrap gap-3 rounded-xl border border-border p-3">
+            {servicos.map((s) => (
+              <label key={s.id} className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="servicos"
+                  value={s.id}
+                  defaultChecked={editando?.servicos_relacionados.includes(s.id)}
+                  className="h-4 w-4 accent-[var(--brand)]"
+                />
+                {s.nome}
+              </label>
+            ))}
+            {servicos.length === 0 && (
+              <span className="text-sm text-muted-foreground">Cadastre serviços antes.</span>
+            )}
+          </div>
+        </Campo>
+      </FormDialog>
+
+      <ConfirmDialog
+        open={!!excluir}
+        onOpenChange={(v) => !v && setExcluir(null)}
+        titulo="Excluir produto?"
+        descricao={`${excluir?.nome} sai da loja e das sugestões de combo.`}
+        onConfirm={() => {
+          if (excluir) removerProduto(excluir.id);
+          setExcluir(null);
+          toast.success("Produto excluído");
+        }}
+      />
     </>
   );
 }
