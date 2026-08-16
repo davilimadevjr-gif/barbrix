@@ -1,8 +1,9 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ImagePlus, Star } from "lucide-react";
+import { ExternalLink, ImagePlus, Star } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
+import { Campo } from "@/components/painel/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,7 +15,8 @@ export const Route = createFileRoute("/painel/personalizacao")({
       { title: "Personalização — Barbrix" },
       {
         name: "description",
-        content: "Ajuste logo, banner e cor de destaque e veja o resultado ao vivo na página pública.",
+        content:
+          "Ajuste logo, banner e cor de destaque e veja o resultado ao vivo na página pública.",
       },
       { property: "og:title", content: "Personalização — Barbrix" },
       { property: "og:description", content: "Logo, banner e cor de destaque da barbearia." },
@@ -32,43 +34,83 @@ const cores = [
 ];
 
 function Personalizacao() {
-  const { barbearia, barbeiros } = useTenant();
-  const [cor, setCor] = useState(barbearia.cor_destaque);
-  const [nome, setNome] = useState(barbearia.nome);
+  const { barbearia, barbeiros, salvarBarbearia } = useTenant();
+  const [form, setForm] = useState({
+    nome: barbearia.nome,
+    slug: barbearia.slug,
+    logo: barbearia.logo,
+    banner: barbearia.banner,
+    endereco: barbearia.endereco,
+    whatsapp: barbearia.whatsapp,
+    cor_destaque: barbearia.cor_destaque,
+  });
+
+  const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
   return (
-    <div style={{ ["--brand" as string]: cor }}>
+    <div style={{ ["--brand" as string]: form.cor_destaque }}>
       <PageHeader
         titulo="Personalização"
         sub="O que você mudar aqui aparece na sua página pública."
         acao={
-          <Button className="rounded-full" onClick={() => toast.success("Personalização salva (mock)")}>
-            Salvar alterações
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" className="rounded-full" asChild>
+              <Link to="/b/$slug" params={{ slug: barbearia.slug }}>
+                <ExternalLink className="mr-1.5 h-4 w-4" /> Ver página pública
+              </Link>
+            </Button>
+            <Button
+              className="rounded-full"
+              onClick={() => {
+                salvarBarbearia({
+                  ...form,
+                  slug: form.slug
+                    .toLowerCase()
+                    .normalize("NFD")
+                    .replace(/[\u0300-\u036f]/g, "")
+                    .replace(/[^a-z0-9]+/g, "-")
+                    .replace(/^-|-$/g, ""),
+                });
+                toast.success("Personalização salva");
+              }}
+            >
+              Salvar alterações
+            </Button>
+          </div>
         }
       />
       <div className="grid gap-6 lg:grid-cols-2">
-        <div className="space-y-6 rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
-          <div className="space-y-1.5">
-            <Label>Nome exibido</Label>
-            <Input value={nome} onChange={(e) => setNome(e.target.value)} />
-          </div>
-          <div className="space-y-1.5">
-            <Label>Link público</Label>
-            <Input defaultValue={`barbrix.com/b/${barbearia.slug}`} />
+        <div className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+          <Campo label="Nome exibido">
+            <Input value={form.nome} onChange={(e) => set("nome", e.target.value)} />
+          </Campo>
+          <Campo label="Link público">
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-muted-foreground">barbrix.com/b/</span>
+              <Input value={form.slug} onChange={(e) => set("slug", e.target.value)} />
+            </div>
+          </Campo>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo label="Endereço">
+              <Input value={form.endereco} onChange={(e) => set("endereco", e.target.value)} />
+            </Campo>
+            <Campo label="WhatsApp">
+              <Input value={form.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} />
+            </Campo>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
+            <Campo label="Logo (iniciais)">
+              <Input
+                maxLength={3}
+                value={form.logo}
+                onChange={(e) => set("logo", e.target.value.toUpperCase())}
+              />
+            </Campo>
             <div className="space-y-1.5">
-              <Label>Logo</Label>
-              <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-                <ImagePlus className="h-4 w-4" /> Enviar
-              </div>
-            </div>
-            <div className="space-y-1.5">
-              <Label>Banner</Label>
-              <div className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
-                <ImagePlus className="h-4 w-4" /> Enviar
-              </div>
+              <Label className="flex items-center gap-1.5">
+                <ImagePlus className="h-4 w-4" /> Banner (URL)
+              </Label>
+              <Input value={form.banner} onChange={(e) => set("banner", e.target.value)} />
             </div>
           </div>
           <div>
@@ -78,9 +120,9 @@ function Personalizacao() {
                 <button
                   key={c}
                   aria-label={`Cor ${c}`}
-                  onClick={() => setCor(c)}
+                  onClick={() => set("cor_destaque", c)}
                   className={`h-9 w-9 rounded-full border-2 ${
-                    cor === c ? "border-foreground" : "border-transparent"
+                    form.cor_destaque === c ? "border-foreground" : "border-transparent"
                   }`}
                   style={{ background: c }}
                 />
@@ -92,16 +134,21 @@ function Personalizacao() {
         <div className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
           <p className="mb-3 px-2 text-sm text-muted-foreground">Pré-visualização ao vivo</p>
           <div className="overflow-hidden rounded-2xl border border-border">
-            <div className="h-24 w-full" style={{ background: "var(--gradient-brand)" }} />
-            <div className="-mt-8 px-5 pb-5">
+            <img
+              src={form.banner}
+              alt="Banner da barbearia"
+              loading="lazy"
+              className="h-24 w-full object-cover"
+            />
+            <div className="relative z-10 -mt-8 px-5 pb-5">
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand font-display text-lg font-bold text-brand-foreground ring-4 ring-card">
-                {barbearia.logo}
+                {form.logo}
               </span>
-              <h3 className="mt-3 font-display text-xl font-bold">{nome}</h3>
-              <p className="text-sm text-muted-foreground">{barbearia.endereco}</p>
+              <h3 className="mt-3 font-display text-xl font-bold">{form.nome}</h3>
+              <p className="text-sm text-muted-foreground">{form.endereco}</p>
               <div className="mt-4 flex gap-3">
                 {barbeiros.slice(0, 3).map((b) => (
-                  <div key={b.id} className="flex-1 rounded-xl border border-border p-2 text-center">
+                  <div key={b.id} className="min-w-0 flex-1 rounded-xl border border-border p-2 text-center">
                     <img
                       src={b.foto}
                       alt={b.nome}

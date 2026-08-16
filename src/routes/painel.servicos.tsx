@@ -1,10 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
 import { Clock, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
+import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { brl } from "@/lib/mock-data";
+import { Input } from "@/components/ui/input";
+import { brl, type Servico } from "@/lib/mock-data";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/servicos")({
@@ -23,14 +26,23 @@ export const Route = createFileRoute("/painel/servicos")({
 });
 
 function Servicos() {
-  const { servicos } = useTenant();
+  const { servicos, salvarServico, removerServico } = useTenant();
+  const [editando, setEditando] = useState<Servico | null>(null);
+  const [aberto, setAberto] = useState(false);
+  const [excluir, setExcluir] = useState<Servico | null>(null);
+
+  const abrir = (s: Servico | null) => {
+    setEditando(s);
+    setAberto(true);
+  };
+
   return (
     <>
       <PageHeader
         titulo="Serviços"
-        sub="O que sua barbearia oferece."
+        sub={`${servicos.length} serviços disponíveis para agendamento.`}
         acao={
-          <Button className="rounded-full" onClick={() => toast.success("Serviço criado (mock)")}>
+          <Button className="rounded-full" onClick={() => abrir(null)}>
             <Plus className="mr-1.5 h-4 w-4" /> Novo serviço
           </Button>
         }
@@ -42,7 +54,7 @@ function Servicos() {
             className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
           >
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <p className="font-display font-semibold">{s.nome}</p>
                 <Badge variant="secondary">{s.categoria}</Badge>
               </div>
@@ -52,16 +64,70 @@ function Servicos() {
             </div>
             <p className="font-display text-lg font-bold">{brl(s.preco)}</p>
             <div className="flex gap-1">
-              <Button size="icon" variant="ghost" aria-label="Editar" onClick={() => toast("Editar (mock)")}>
+              <Button size="icon" variant="ghost" aria-label="Editar" onClick={() => abrir(s)}>
                 <Pencil className="h-4 w-4" />
               </Button>
-              <Button size="icon" variant="ghost" aria-label="Excluir" onClick={() => toast("Excluído (mock)")}>
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label="Excluir"
+                onClick={() => setExcluir(s)}
+              >
                 <Trash2 className="h-4 w-4" />
               </Button>
             </div>
           </div>
         ))}
+        {servicos.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+            Nenhum serviço cadastrado.
+          </p>
+        )}
       </div>
+
+      <FormDialog
+        open={aberto}
+        onOpenChange={setAberto}
+        titulo={editando ? "Editar serviço" : "Novo serviço"}
+        onSubmit={(f) => {
+          salvarServico({
+            id: editando?.id,
+            nome: String(f.get("nome") ?? "").trim() || "Novo serviço",
+            categoria: String(f.get("categoria") ?? "") || "Geral",
+            duracao: Number(f.get("duracao") ?? 30),
+            preco: Number(f.get("preco") ?? 0),
+          });
+          setAberto(false);
+          toast.success(editando ? "Serviço atualizado" : "Serviço criado");
+        }}
+      >
+        <Campo label="Nome">
+          <Input name="nome" defaultValue={editando?.nome} required />
+        </Campo>
+        <Campo label="Categoria">
+          <Input name="categoria" defaultValue={editando?.categoria ?? "Cabelo"} />
+        </Campo>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo label="Duração (min)">
+            <Input name="duracao" type="number" min="5" step="5" defaultValue={editando?.duracao ?? 40} />
+          </Campo>
+          <Campo label="Preço (R$)">
+            <Input name="preco" type="number" min="0" step="1" defaultValue={editando?.preco ?? 50} />
+          </Campo>
+        </div>
+      </FormDialog>
+
+      <ConfirmDialog
+        open={!!excluir}
+        onOpenChange={(v) => !v && setExcluir(null)}
+        titulo="Excluir serviço?"
+        descricao={`${excluir?.nome} deixa de aparecer no agendamento.`}
+        onConfirm={() => {
+          if (excluir) removerServico(excluir.id);
+          setExcluir(null);
+          toast.success("Serviço excluído");
+        }}
+      />
     </>
   );
 }

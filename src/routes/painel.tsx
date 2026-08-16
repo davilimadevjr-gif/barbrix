@@ -59,7 +59,7 @@ function PainelLayout() {
               </Link>
             ))}
           </nav>
-          <div className="hidden px-3 md:block">
+          <div className="px-3 pb-3 md:pb-0">
             <Link
               to="/b/$slug"
               params={{ slug: barbearia.slug }}
