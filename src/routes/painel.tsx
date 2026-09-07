@@ -1,8 +1,11 @@
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays,
   CreditCard,
   LayoutDashboard,
+  LogOut,
   Package,
   Palette,
   Scissors,
@@ -10,10 +13,12 @@ import {
   UserSquare2,
   ExternalLink,
 } from "lucide-react";
-import { barbearias } from "@/lib/mock-data";
+import { supabase } from "@/integrations/supabase/client";
+import { useMinhaBarbearia, useSessao } from "@/lib/auth";
 import { TenantProvider } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel")({
+  ssr: false,
   component: PainelLayout,
 });
 
@@ -29,13 +34,40 @@ const nav = [
 ] as const;
 
 function PainelLayout() {
-  // Mock de sessão: barbearia logada. Na Fase 2 vem da auth + Supabase.
-  const barbearia = barbearias[0]!;
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user, carregando } = useSessao();
+  const { data: barbearia, isPending } = useMinhaBarbearia(user?.id);
+
+  useEffect(() => {
+    if (!carregando && !user) navigate({ to: "/auth", replace: true });
+  }, [carregando, user, navigate]);
+
+  useEffect(() => {
+    if (user && !isPending && barbearia === null) {
+      navigate({ to: "/onboarding", replace: true });
+    }
+  }, [user, isPending, barbearia, navigate]);
+
+  const sair = async () => {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    navigate({ to: "/auth", replace: true });
+  };
+
+  if (carregando || !user || isPending || !barbearia) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background font-sans text-sm text-muted-foreground">
+        Carregando seu painel…
+      </div>
+    );
+  }
 
   return (
     <TenantProvider barbearia={barbearia}>
       <div className="min-h-screen bg-background font-sans text-foreground md:flex">
-        <aside className="border-b border-border/60 bg-card md:min-h-screen md:w-64 md:border-r md:border-b-0">
+        <aside className="border-b border-border/60 bg-card md:flex md:min-h-screen md:w-64 md:flex-col md:border-r md:border-b-0">
           <div className="flex items-center gap-3 px-5 py-5">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand font-display font-bold text-brand-foreground">
               {barbearia.logo}
@@ -59,7 +91,7 @@ function PainelLayout() {
               </Link>
             ))}
           </nav>
-          <div className="px-3 pb-3 md:pb-0">
+          <div className="px-3 pb-3 md:mt-auto md:pb-5">
             <Link
               to="/b/$slug"
               params={{ slug: barbearia.slug }}
@@ -67,6 +99,13 @@ function PainelLayout() {
             >
               <ExternalLink className="h-4 w-4" /> Ver página pública
             </Link>
+            <button
+              type="button"
+              onClick={sair}
+              className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-muted-foreground hover:bg-muted"
+            >
+              <LogOut className="h-4 w-4" /> Sair
+            </button>
           </div>
         </aside>
         <main className="flex-1 px-5 py-7 md:px-9">

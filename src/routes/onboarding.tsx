@@ -1,10 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, PartyPopper, Plus, Scissors, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { brl } from "@/lib/mock-data";
+import { supabase } from "@/integrations/supabase/client";
+import { useSessao } from "@/lib/auth";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
@@ -35,13 +38,88 @@ interface Linha {
 
 function Onboarding() {
   const navigate = useNavigate();
+  const { user, carregando } = useSessao();
   const [passo, setPasso] = useState(0);
   const [nome, setNome] = useState("");
   const [slug, setSlug] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [endereco, setEndereco] = useState("");
   const [cor, setCor] = useState("oklch(0.74 0.17 55)");
   const [equipe, setEquipe] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
   const [servicos, setServicos] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
   const [produtos, setProdutos] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
+  const [salvando, setSalvando] = useState(false);
+
+  useEffect(() => {
+    if (!carregando && !user) navigate({ to: "/auth", replace: true });
+  }, [carregando, user, navigate]);
+
+  const finalizar = async () => {
+    if (!user) return;
+    if (!nome.trim() || !slug.trim()) {
+      toast.error("Informe o nome e o endereço do link da barbearia.");
+      setPasso(0);
+      return;
+    }
+    setSalvando(true);
+    try {
+      const { data: criada, error } = await supabase
+        .from("barbearias")
+        .insert({
+          owner_id: user.id,
+          nome: nome.trim(),
+          slug: slug.trim(),
+          logo: nome.trim().slice(0, 2).toUpperCase(),
+          banner:
+            "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1600&q=80",
+          cor_destaque: cor,
+          endereco: endereco.trim(),
+          whatsapp: whatsapp.trim(),
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+
+      const bid = criada.id;
+      const barbeiros = equipe
+        .filter((l) => l.a.trim())
+        .map((l) => ({
+          barbearia_id: bid,
+          nome: l.a.trim(),
+          especialidades: l.b ? l.b.split(",").map((s) => s.trim()).filter(Boolean) : [],
+          horarios: l.c.trim(),
+        }));
+      const servicosNovos = servicos
+        .filter((l) => l.a.trim())
+        .map((l) => ({
+          barbearia_id: bid,
+          nome: l.a.trim(),
+          duracao: Number(l.b) || 30,
+          preco: Number(l.c) || 0,
+        }));
+      const produtosNovos = produtos
+        .filter((l) => l.a.trim())
+        .map((l) => ({
+          barbearia_id: bid,
+          nome: l.a.trim(),
+          preco: Number(l.b) || 0,
+          estoque: Number(l.c) || 0,
+        }));
+
+      if (barbeiros.length) await supabase.from("barbeiros").insert(barbeiros);
+      if (servicosNovos.length) await supabase.from("servicos").insert(servicosNovos);
+      if (produtosNovos.length) await supabase.from("produtos").insert(produtosNovos);
+
+      setPasso(4);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Não foi possível salvar";
+      toast.error(
+        msg.includes("duplicate") ? "Esse endereço de link já está em uso." : msg,
+      );
+    } finally {
+      setSalvando(false);
+    }
+  };
 
   const cores = [
     "oklch(0.74 0.17 55)",
@@ -111,10 +189,18 @@ function Onboarding() {
                 </div>
               </Campo>
               <Campo label="WhatsApp">
-                <Input placeholder="(85) 99999-0000" />
+                <Input
+                  placeholder="(85) 99999-0000"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                />
               </Campo>
               <Campo label="Endereço">
-                <Input placeholder="Rua, número — cidade" />
+                <Input
+                  placeholder="Rua, número — cidade"
+                  value={endereco}
+                  onChange={(e) => setEndereco(e.target.value)}
+                />
               </Campo>
               <Campo label="Logo (upload simulado)">
                 <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
@@ -198,7 +284,9 @@ function Onboarding() {
                 Ir para o painel <ArrowRight className="ml-1 h-4 w-4" />
               </Button>
               <Button asChild variant="outline" className="rounded-full">
-                <Link to="/b/$slug" params={{ slug: "navalha-co" }}>Ver página pública</Link>
+                <Link to="/b/$slug" params={{ slug: slug || "navalha-co" }}>
+                  Ver página pública
+                </Link>
               </Button>
             </div>
           </div>
@@ -213,8 +301,12 @@ function Onboarding() {
             >
               <ArrowLeft className="mr-1 h-4 w-4" /> Voltar
             </Button>
-            <Button className="rounded-full" onClick={() => setPasso((p) => p + 1)}>
-              {passo === 3 ? "Finalizar" : "Continuar"}
+            <Button
+              className="rounded-full"
+              disabled={salvando}
+              onClick={() => (passo === 3 ? finalizar() : setPasso((p) => p + 1))}
+            >
+              {passo === 3 ? (salvando ? "Salvando…" : "Finalizar") : "Continuar"}
               {passo === 3 ? (
                 <Check className="ml-1 h-4 w-4" />
               ) : (

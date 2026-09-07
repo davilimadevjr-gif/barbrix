@@ -150,7 +150,7 @@ function Landing() {
           </nav>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">
-              <Link to="/painel">Entrar</Link>
+              <Link to="/auth">Entrar</Link>
             </Button>
             <Button asChild size="sm" className="rounded-full">
               <Link to="/onboarding">Começar agora</Link>
