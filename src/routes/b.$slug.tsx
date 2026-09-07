@@ -1,14 +1,25 @@
 import { createFileRoute, Link, Outlet, notFound } from "@tanstack/react-router";
 import { MapPin, Phone } from "lucide-react";
-import { getBarbeariaBySlug } from "@/lib/mock-data";
+import type { Barbearia } from "@/lib/mock-data";
+import { getBarbeariaPublica } from "@/lib/publico.functions";
 import { TenantProvider, useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/b/$slug")({
-  loader: ({ params }) => {
-    const barbearia = getBarbeariaBySlug(params.slug);
+  loader: async ({ params }) => {
+    const barbearia = await getBarbeariaPublica({ data: { slug: params.slug } });
     if (!barbearia) throw notFound();
-    return { barbearia };
+    return { barbearia: barbearia as Barbearia };
   },
+  errorComponent: () => (
+    <div className="flex min-h-screen items-center justify-center px-6 text-center font-sans text-sm text-muted-foreground">
+      Não conseguimos carregar esta barbearia agora. Tente novamente em instantes.
+    </div>
+  ),
+  notFoundComponent: () => (
+    <div className="flex min-h-screen items-center justify-center px-6 text-center font-sans text-sm text-muted-foreground">
+      Barbearia não encontrada.
+    </div>
+  ),
   component: TenantLayout,
 });
 
