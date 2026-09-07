@@ -79,14 +79,15 @@ function PainelLayout() {
     <TenantProvider barbearia={barbearia}>
       <div className="min-h-screen bg-background font-sans text-foreground md:flex">
         <aside className="border-b border-border/60 bg-card md:flex md:min-h-screen md:w-64 md:flex-col md:border-r md:border-b-0">
-          <div className="flex items-center gap-3 px-5 py-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand font-display font-bold text-brand-foreground">
+          <div className="flex items-center gap-3 px-4 py-4 md:px-5 md:py-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand font-display font-bold text-brand-foreground">
               {barbearia.logo}
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate font-display font-semibold">{barbearia.nome}</p>
               <p className="truncate text-xs text-muted-foreground">/b/{barbearia.slug}</p>
             </div>
+            <Notificacoes />
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
             {nav.map((n) => (
