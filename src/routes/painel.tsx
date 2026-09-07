@@ -56,6 +56,10 @@ function PainelLayout() {
     }
   }, [user, isPending, barbearia, navigate]);
 
+  useEffect(() => {
+    registrarServiceWorker().catch(() => {});
+  }, []);
+
   const sair = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
