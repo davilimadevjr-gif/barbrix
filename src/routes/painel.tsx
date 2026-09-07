@@ -120,9 +120,10 @@ function PainelLayout() {
             </button>
           </div>
         </aside>
-        <main className="flex-1 px-5 py-7 md:px-9">
+        <main className="flex-1 px-4 py-6 pb-24 md:px-9 md:py-7 md:pb-9">
           <Outlet />
         </main>
+        <InstalarApp />
       </div>
     </TenantProvider>
   );
