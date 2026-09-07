@@ -40,7 +40,9 @@ function PainelLayout() {
   const { data: barbearia, isPending } = useMinhaBarbearia(user?.id);
 
   useEffect(() => {
-    if (!carregando && !user) navigate({ to: "/auth", replace: true });
+    if (!carregando && !user) {
+      navigate({ to: "/auth", search: { modo: undefined }, replace: true });
+    }
   }, [carregando, user, navigate]);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ function PainelLayout() {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
-    navigate({ to: "/auth", replace: true });
+    navigate({ to: "/auth", search: { modo: undefined }, replace: true });
   };
 
   if (carregando || !user || isPending || !barbearia) {

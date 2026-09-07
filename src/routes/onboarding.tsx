@@ -51,7 +51,9 @@ function Onboarding() {
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    if (!carregando && !user) navigate({ to: "/auth", replace: true });
+    if (!carregando && !user) {
+      navigate({ to: "/auth", search: { modo: "criar" }, replace: true });
+    }
   }, [carregando, user, navigate]);
 
   const finalizar = async () => {

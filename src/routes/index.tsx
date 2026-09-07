@@ -36,6 +36,8 @@ export const Route = createFileRoute("/")({
         content:
           "Agenda online, vitrine dos barbeiros e loja de produtos no mesmo fluxo.",
       },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Landing,
@@ -150,10 +152,10 @@ function Landing() {
           </nav>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">
-              <Link to="/auth">Entrar</Link>
+              <Link to="/auth" search={{ modo: undefined }}>Entrar</Link>
             </Button>
             <Button asChild size="sm" className="rounded-full">
-              <Link to="/onboarding">Começar agora</Link>
+              <Link to="/auth" search={{ modo: "criar" }}>Começar agora</Link>
             </Button>
           </div>
         </div>
@@ -173,7 +175,7 @@ function Landing() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" className="rounded-full">
-              <Link to="/onboarding">
+              <Link to="/auth" search={{ modo: "criar" }}>
                 Criar minha barbearia <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
@@ -270,7 +272,7 @@ function Landing() {
                   className="mt-7 w-full rounded-full"
                   variant={p.destaque ? "default" : "outline"}
                 >
-                  <Link to="/onboarding">Começar agora</Link>
+                  <Link to="/auth" search={{ modo: "criar" }}>Começar agora</Link>
                 </Button>
               </div>
             ))}
