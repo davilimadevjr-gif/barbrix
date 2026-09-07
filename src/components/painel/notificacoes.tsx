@@ -1,0 +1,204 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Bell, BellRing, Check } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { supabase } from "@/integrations/supabase/client";
+import { chavePublicaPush } from "@/lib/push.functions";
+import { useTenant } from "@/lib/tenant";
+import { brl, dataBR } from "@/lib/tipos";
+import { registrarServiceWorker } from "@/lib/pwa";
+
+function apitar() {
+  try {
+    const ctx = new (window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + 0.03);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.5);
+  } catch {
+    // som é um extra; silêncio não quebra nada
+  }
+}
+
+function paraUint8(base64: string) {
+  const pad = "=".repeat((4 - (base64.length % 4)) % 4);
+  const bin = atob((base64 + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from([...bin].map((c) => c.charCodeAt(0)));
+}
+
+export function Notificacoes() {
+  const { barbearia, agendamentos, servicos, marcarLidos } = useTenant();
+  const [aberto, setAberto] = useState(false);
+  const jaVistos = useRef<Set<string>>(new Set());
+  const iniciado = useRef(false);
+
+  const naoLidos = useMemo(
+    () =>
+      agendamentos
+        .filter((a) => !a.lido && a.status !== "cancelado")
+        .sort((a, b) => (a.created_at ?? "") < (b.created_at ?? "") ? 1 : -1),
+    [agendamentos],
+  );
+
+  // Aviso instantâneo quando um cliente agenda.
+  useEffect(() => {
+    const canal = supabase
+      .channel(`avisos-${barbearia.id}`)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "agendamentos",
+          filter: `barbearia_id=eq.${barbearia.id}`,
+        },
+        (payload) => {
+          const novo = payload.new as { id: string; cliente: string; data_hora: string };
+          if (jaVistos.current.has(novo.id)) return;
+          jaVistos.current.add(novo.id);
+          apitar();
+          toast.success("Novo agendamento!", {
+            description: `${novo.cliente} · ${dataBR(novo.data_hora)} às ${novo.data_hora.slice(11, 16)}`,
+          });
+        },
+      )
+      .subscribe();
+    return () => {
+      supabase.removeChannel(canal);
+    };
+  }, [barbearia.id]);
+
+  // Inscreve o aparelho para receber aviso mesmo com o app fechado.
+  useEffect(() => {
+    if (iniciado.current) return;
+    iniciado.current = true;
+    (async () => {
+      try {
+        if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+        if (Notification.permission !== "granted") return;
+        const reg = await registrarServiceWorker();
+        if (!reg) return;
+        const { chave } = await chavePublicaPush();
+        if (!chave) return;
+        const inscricao =
+          (await reg.pushManager.getSubscription()) ??
+          (await reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: paraUint8(chave),
+          }));
+        const json = inscricao.toJSON();
+        await supabase.from("push_inscricoes").upsert(
+          {
+            barbearia_id: barbearia.id,
+            endpoint: inscricao.endpoint,
+            p256dh: json.keys?.["p256dh"] ?? "",
+            auth: json.keys?.["auth"] ?? "",
+          } as never,
+          { onConflict: "endpoint" },
+        );
+      } catch {
+        // sem push é só o aviso dentro do app
+      }
+    })();
+  }, [barbearia.id]);
+
+  const ativarPush = async () => {
+    if (!("Notification" in window)) {
+      toast.error("Este aparelho não suporta avisos.");
+      return;
+    }
+    if (window.top !== window.self) {
+      toast("Abra o app em uma aba própria para ativar os avisos.");
+      return;
+    }
+    const permissao = await Notification.requestPermission();
+    if (permissao !== "granted") {
+      toast.error("Avisos bloqueados nas configurações do navegador.");
+      return;
+    }
+    iniciado.current = false;
+    toast.success("Avisos ativados neste aparelho.");
+    location.reload();
+  };
+
+  return (
+    <Popover open={aberto} onOpenChange={setAberto}>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label="Notificações"
+          className="relative flex h-11 w-11 items-center justify-center rounded-xl hover:bg-muted"
+        >
+          {naoLidos.length > 0 ? (
+            <BellRing className="h-5 w-5 text-brand" />
+          ) : (
+            <Bell className="h-5 w-5" />
+          )}
+          {naoLidos.length > 0 && (
+            <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-semibold text-brand-foreground">
+              {naoLidos.length}
+            </span>
+          )}
+        </button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-80 p-0">
+        <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-3">
+          <p className="font-display font-semibold">Novos agendamentos</p>
+          {naoLidos.length > 0 && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="rounded-full"
+              onClick={() => marcarLidos(naoLidos.map((a) => a.id))}
+            >
+              <Check className="mr-1 h-3.5 w-3.5" /> Marcar lidos
+            </Button>
+          )}
+        </div>
+        <ul className="max-h-72 divide-y divide-border overflow-y-auto">
+          {naoLidos.length === 0 && (
+            <li className="px-4 py-6 text-center text-sm text-muted-foreground">
+              Nada de novo por aqui.
+            </li>
+          )}
+          {naoLidos.map((a) => (
+            <li key={a.id} className="flex items-start gap-3 px-4 py-3">
+              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium">{a.cliente}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {dataBR(a.data_hora)} às {a.data_hora.slice(11, 16)} ·{" "}
+                  {servicos.find((s) => s.id === a.servico_id)?.nome ?? "Serviço"} · {brl(a.total)}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => marcarLidos([a.id])}
+              >
+                ok
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="border-t border-border p-3">
+          <Button variant="outline" className="min-h-11 w-full rounded-full" onClick={ativarPush}>
+            Receber avisos no celular
+          </Button>
+        </div>
+      </PopoverContent>
+    </Popover>
+  );
+}
