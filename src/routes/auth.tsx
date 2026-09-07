@@ -10,6 +10,9 @@ import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
+  validateSearch: (search: Record<string, unknown>) => ({
+    modo: search.modo === "criar" ? ("criar" as const) : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Entrar — Barbrix" },
@@ -19,6 +22,8 @@ export const Route = createFileRoute("/auth")({
       },
       { property: "og:title", content: "Entrar — Barbrix" },
       { property: "og:description", content: "Acesse o painel da sua barbearia." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Auth,
@@ -26,7 +31,8 @@ export const Route = createFileRoute("/auth")({
 
 function Auth() {
   const navigate = useNavigate();
-  const [modo, setModo] = useState<"entrar" | "criar">("entrar");
+  const { modo: modoBusca } = Route.useSearch();
+  const modo: "entrar" | "criar" = modoBusca === "criar" ? "criar" : "entrar";
   const [nome, setNome] = useState("");
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
@@ -37,10 +43,6 @@ function Auth() {
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: "/painel", replace: true });
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, s) => {
-      if (s) navigate({ to: "/painel", replace: true });
-    });
-    return () => sub.subscription.unsubscribe();
   }, [navigate]);
 
   const enviar = async (e: React.FormEvent) => {
@@ -52,7 +54,7 @@ function Auth() {
           email,
           password: senha,
           options: {
-            emailRedirectTo: window.location.origin + "/painel",
+            emailRedirectTo: window.location.origin + "/auth",
             data: { nome },
           },
         });
@@ -61,12 +63,22 @@ function Auth() {
           setConfirme(true);
           return;
         }
+        await navigate({ to: "/painel", replace: true });
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password: senha });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password: senha });
         if (error) throw error;
+        if (!data.session) throw new Error("Não foi possível iniciar sua sessão.");
+        await navigate({ to: "/painel", replace: true });
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Não foi possível continuar");
+      const mensagem = err instanceof Error ? err.message : "";
+      if (mensagem.toLowerCase().includes("invalid login credentials")) {
+        toast.error("E-mail ou senha incorretos. Se sua conta é do Google, use o botão do Google.");
+      } else if (mensagem.toLowerCase().includes("email not confirmed")) {
+        toast.error("Confirme seu e-mail antes de entrar.");
+      } else {
+        toast.error(mensagem || "Não foi possível continuar");
+      }
     } finally {
       setEnviando(false);
     }
@@ -74,7 +86,7 @@ function Auth() {
 
   const google = async () => {
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+      redirect_uri: `${window.location.origin}/auth`,
     });
     if (result.error) {
       toast.error("Não foi possível entrar com o Google");
@@ -136,6 +148,7 @@ function Auth() {
                   <Input
                     id="email"
                     type="email"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
@@ -146,6 +159,7 @@ function Auth() {
                   <Input
                     id="senha"
                     type="password"
+                    autoComplete={modo === "entrar" ? "current-password" : "new-password"}
                     minLength={6}
                     value={senha}
                     onChange={(e) => setSenha(e.target.value)}
@@ -159,7 +173,13 @@ function Auth() {
 
               <button
                 type="button"
-                onClick={() => setModo(modo === "entrar" ? "criar" : "entrar")}
+                onClick={() =>
+                  navigate({
+                    to: "/auth",
+                    search: modo === "entrar" ? { modo: "criar" } : {},
+                    replace: true,
+                  })
+                }
                 className="mt-5 w-full text-center text-sm text-muted-foreground hover:text-foreground"
               >
                 {modo === "entrar"
