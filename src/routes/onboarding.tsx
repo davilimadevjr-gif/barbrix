@@ -189,10 +189,18 @@ function Onboarding() {
                 </div>
               </Campo>
               <Campo label="WhatsApp">
-                <Input placeholder="(85) 99999-0000" />
+                <Input
+                  placeholder="(85) 99999-0000"
+                  value={whatsapp}
+                  onChange={(e) => setWhatsapp(e.target.value)}
+                />
               </Campo>
               <Campo label="Endereço">
-                <Input placeholder="Rua, número — cidade" />
+                <Input
+                  placeholder="Rua, número — cidade"
+                  value={endereco}
+                  onChange={(e) => setEndereco(e.target.value)}
+                />
               </Campo>
               <Campo label="Logo (upload simulado)">
                 <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
