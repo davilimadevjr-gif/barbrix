@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Gift, Package, Scissors } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { brl } from "@/lib/mock-data";
+import { brl } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/b/$slug/perfil")({

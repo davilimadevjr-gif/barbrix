@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays,
+  Clock,
   CreditCard,
   LayoutDashboard,
   LogOut,
@@ -16,6 +17,9 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useMinhaBarbearia, useSessao } from "@/lib/auth";
 import { TenantProvider } from "@/lib/tenant";
+import { Notificacoes } from "@/components/painel/notificacoes";
+import { InstalarApp } from "@/components/instalar-app";
+import { registrarServiceWorker } from "@/lib/pwa";
 
 export const Route = createFileRoute("/painel")({
   ssr: false,
@@ -25,6 +29,7 @@ export const Route = createFileRoute("/painel")({
 const nav = [
   { to: "/painel", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/painel/agenda", label: "Agenda", icon: CalendarDays },
+  { to: "/painel/horarios", label: "Horários", icon: Clock },
   { to: "/painel/equipe", label: "Equipe", icon: Users },
   { to: "/painel/servicos", label: "Serviços", icon: Scissors },
   { to: "/painel/produtos", label: "Produtos", icon: Package },
@@ -51,6 +56,10 @@ function PainelLayout() {
     }
   }, [user, isPending, barbearia, navigate]);
 
+  useEffect(() => {
+    registrarServiceWorker().catch(() => {});
+  }, []);
+
   const sair = async () => {
     await queryClient.cancelQueries();
     queryClient.clear();
@@ -70,14 +79,15 @@ function PainelLayout() {
     <TenantProvider barbearia={barbearia}>
       <div className="min-h-screen bg-background font-sans text-foreground md:flex">
         <aside className="border-b border-border/60 bg-card md:flex md:min-h-screen md:w-64 md:flex-col md:border-r md:border-b-0">
-          <div className="flex items-center gap-3 px-5 py-5">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand font-display font-bold text-brand-foreground">
+          <div className="flex items-center gap-3 px-4 py-4 md:px-5 md:py-5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand font-display font-bold text-brand-foreground">
               {barbearia.logo}
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <p className="truncate font-display font-semibold">{barbearia.nome}</p>
               <p className="truncate text-xs text-muted-foreground">/b/{barbearia.slug}</p>
             </div>
+            <Notificacoes />
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
             {nav.map((n) => (
@@ -110,9 +120,10 @@ function PainelLayout() {
             </button>
           </div>
         </aside>
-        <main className="flex-1 px-5 py-7 md:px-9">
+        <main className="flex-1 px-4 py-6 pb-24 md:px-9 md:py-7 md:pb-9">
           <Outlet />
         </main>
+        <InstalarApp />
       </div>
     </TenantProvider>
   );

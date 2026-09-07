@@ -7,7 +7,7 @@ import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialo
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { brl, type Servico } from "@/lib/mock-data";
+import { brl, type Servico } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/servicos")({

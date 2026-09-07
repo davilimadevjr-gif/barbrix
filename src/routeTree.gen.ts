@@ -20,6 +20,7 @@ import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
 import { Route as PainelAssinaturaRouteImport } from './routes/painel.assinatura'
 import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
 import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
+import { Route as PainelHorariosRouteImport } from './routes/painel.horarios'
 import { Route as PainelPersonalizacaoRouteImport } from './routes/painel.personalizacao'
 import { Route as PainelProdutosRouteImport } from './routes/painel.produtos'
 import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
@@ -82,6 +83,11 @@ const PainelEquipeRoute = PainelEquipeRouteImport.update({
   path: '/equipe',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelHorariosRoute = PainelHorariosRouteImport.update({
+  id: '/horarios',
+  path: '/horarios',
+  getParentRoute: () => PainelRoute,
+} as any)
 const PainelPersonalizacaoRoute = PainelPersonalizacaoRouteImport.update({
   id: '/personalizacao',
   path: '/personalizacao',
@@ -124,6 +130,7 @@ export interface FileRoutesByFullPath {
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/equipe': typeof PainelEquipeRoute
+  '/painel/horarios': typeof PainelHorariosRoute
   '/painel/personalizacao': typeof PainelPersonalizacaoRoute
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
@@ -141,6 +148,7 @@ export interface FileRoutesByTo {
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/equipe': typeof PainelEquipeRoute
+  '/painel/horarios': typeof PainelHorariosRoute
   '/painel/personalizacao': typeof PainelPersonalizacaoRoute
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
@@ -161,6 +169,7 @@ export interface FileRoutesById {
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/equipe': typeof PainelEquipeRoute
+  '/painel/horarios': typeof PainelHorariosRoute
   '/painel/personalizacao': typeof PainelPersonalizacaoRoute
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
@@ -182,6 +191,7 @@ export interface FileRouteTypes {
     | '/painel/assinatura'
     | '/painel/clientes'
     | '/painel/equipe'
+    | '/painel/horarios'
     | '/painel/personalizacao'
     | '/painel/produtos'
     | '/painel/servicos'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/painel/assinatura'
     | '/painel/clientes'
     | '/painel/equipe'
+    | '/painel/horarios'
     | '/painel/personalizacao'
     | '/painel/produtos'
     | '/painel/servicos'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/painel/assinatura'
     | '/painel/clientes'
     | '/painel/equipe'
+    | '/painel/horarios'
     | '/painel/personalizacao'
     | '/painel/produtos'
     | '/painel/servicos'
@@ -315,6 +327,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelEquipeRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/horarios': {
+      id: '/painel/horarios'
+      path: '/horarios'
+      fullPath: '/painel/horarios'
+      preLoaderRoute: typeof PainelHorariosRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/personalizacao': {
       id: '/painel/personalizacao'
       path: '/personalizacao'
@@ -365,6 +384,7 @@ interface PainelRouteChildren {
   PainelAssinaturaRoute: typeof PainelAssinaturaRoute
   PainelClientesRoute: typeof PainelClientesRoute
   PainelEquipeRoute: typeof PainelEquipeRoute
+  PainelHorariosRoute: typeof PainelHorariosRoute
   PainelPersonalizacaoRoute: typeof PainelPersonalizacaoRoute
   PainelProdutosRoute: typeof PainelProdutosRoute
   PainelServicosRoute: typeof PainelServicosRoute
@@ -376,6 +396,7 @@ const PainelRouteChildren: PainelRouteChildren = {
   PainelAssinaturaRoute: PainelAssinaturaRoute,
   PainelClientesRoute: PainelClientesRoute,
   PainelEquipeRoute: PainelEquipeRoute,
+  PainelHorariosRoute: PainelHorariosRoute,
   PainelPersonalizacaoRoute: PainelPersonalizacaoRoute,
   PainelProdutosRoute: PainelProdutosRoute,
   PainelServicosRoute: PainelServicosRoute,

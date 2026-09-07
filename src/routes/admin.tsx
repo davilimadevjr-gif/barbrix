@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Building2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessao } from "@/lib/auth";
-import { brl } from "@/lib/mock-data";
+import { brl } from "@/lib/tipos";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,

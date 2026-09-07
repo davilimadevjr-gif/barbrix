@@ -23,6 +23,7 @@ export type Database = {
           created_at: string
           data_hora: string
           id: string
+          lido: boolean
           produto_id: string | null
           servico_id: string | null
           status: string
@@ -36,6 +37,7 @@ export type Database = {
           created_at?: string
           data_hora: string
           id?: string
+          lido?: boolean
           produto_id?: string | null
           servico_id?: string | null
           status?: string
@@ -49,6 +51,7 @@ export type Database = {
           created_at?: string
           data_hora?: string
           id?: string
+          lido?: boolean
           produto_id?: string | null
           servico_id?: string | null
           status?: string
@@ -171,6 +174,41 @@ export type Database = {
           },
         ]
       }
+      bloqueios: {
+        Row: {
+          barbearia_id: string
+          created_at: string
+          data: string
+          hora: string | null
+          id: string
+          motivo: string
+        }
+        Insert: {
+          barbearia_id: string
+          created_at?: string
+          data: string
+          hora?: string | null
+          id?: string
+          motivo?: string
+        }
+        Update: {
+          barbearia_id?: string
+          created_at?: string
+          data?: string
+          hora?: string | null
+          id?: string
+          motivo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bloqueios_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clientes: {
         Row: {
           barbearia_id: string
@@ -205,6 +243,50 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "clientes_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      horarios: {
+        Row: {
+          ativo: boolean
+          barbearia_id: string
+          created_at: string
+          dia_semana: number
+          fim: string
+          id: string
+          inicio: string
+          intervalo: number
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          barbearia_id: string
+          created_at?: string
+          dia_semana: number
+          fim?: string
+          id?: string
+          inicio?: string
+          intervalo?: number
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          barbearia_id?: string
+          created_at?: string
+          dia_semana?: number
+          fim?: string
+          id?: string
+          inicio?: string
+          intervalo?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "horarios_barbearia_id_fkey"
             columns: ["barbearia_id"]
             isOneToOne: false
             referencedRelation: "barbearias"
@@ -280,6 +362,41 @@ export type Database = {
         }
         Relationships: []
       }
+      push_inscricoes: {
+        Row: {
+          auth: string
+          barbearia_id: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+        }
+        Insert: {
+          auth?: string
+          barbearia_id: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh?: string
+        }
+        Update: {
+          auth?: string
+          barbearia_id?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_inscricoes_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       servicos: {
         Row: {
           barbearia_id: string
@@ -347,6 +464,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      horarios_ocupados: {
+        Args: { _barbearia_id: string; _data: string }
+        Returns: string[]
       }
       owns_barbearia: { Args: { _barbearia_id: string }; Returns: boolean }
     }

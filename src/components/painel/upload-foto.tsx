@@ -1,0 +1,89 @@
+import { useRef, useState } from "react";
+import { ImagePlus, Loader2, Upload } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { enviarFoto } from "@/lib/upload";
+
+/**
+ * Campo de foto com upload real: o admin escolhe o arquivo do aparelho e o link
+ * gerado fica guardado no input escondido (usado pelo formulário).
+ */
+export function UploadFoto({
+  name,
+  valor,
+  pasta,
+  label = "Foto",
+  formato = "quadrada",
+  onChange,
+}: {
+  name?: string;
+  valor?: string;
+  pasta: string;
+  label?: string;
+  formato?: "quadrada" | "larga";
+  onChange?: (url: string) => void;
+}) {
+  const [url, setUrl] = useState(valor ?? "");
+  const [enviando, setEnviando] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  const selecionar = async (arquivo: File | undefined) => {
+    if (!arquivo) return;
+    setEnviando(true);
+    try {
+      const link = await enviarFoto(arquivo, pasta);
+      setUrl(link);
+      onChange?.(link);
+      toast.success("Foto enviada");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível enviar a foto");
+    } finally {
+      setEnviando(false);
+    }
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <label className="flex items-center gap-1.5 text-sm font-medium">
+        <ImagePlus className="h-4 w-4" /> {label}
+      </label>
+      <div className="flex items-center gap-3">
+        <div
+          className={`shrink-0 overflow-hidden rounded-xl border border-border bg-muted ${
+            formato === "larga" ? "h-16 w-28" : "h-16 w-16"
+          }`}
+        >
+          {url ? (
+            <img src={url} alt={label} className="h-full w-full object-cover" />
+          ) : (
+            <span className="flex h-full w-full items-center justify-center text-xs text-muted-foreground">
+              sem foto
+            </span>
+          )}
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="min-h-11 rounded-full"
+          disabled={enviando}
+          onClick={() => input.current?.click()}
+        >
+          {enviando ? (
+            <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+          ) : (
+            <Upload className="mr-1.5 h-4 w-4" />
+          )}
+          {url ? "Trocar foto" : "Escolher foto"}
+        </Button>
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        className="hidden"
+        onChange={(e) => selecionar(e.target.files?.[0])}
+      />
+      {name && <input type="hidden" name={name} value={url} />}
+    </div>
+  );
+}

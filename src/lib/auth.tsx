@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
-import type { Barbearia } from "./mock-data";
+import type { Barbearia } from "./tipos";
 
 export function useSessao() {
   const [session, setSession] = useState<Session | null>(null);

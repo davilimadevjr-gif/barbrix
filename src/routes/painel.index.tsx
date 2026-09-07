@@ -5,7 +5,8 @@ import { StatusBadge } from "@/components/painel/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { brl } from "@/lib/mock-data";
+import { brl, dataBR, hojeISO } from "@/lib/tipos";
+import { slotsDoDia } from "@/lib/agenda";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/")({
@@ -24,11 +25,17 @@ export const Route = createFileRoute("/painel/")({
 });
 
 function Dashboard() {
-  const { agendamentos, servicos, barbeiros, produtos } = useTenant();
-  const ativos = agendamentos.filter((a) => a.status !== "cancelado");
+  const { agendamentos, servicos, barbeiros, produtos, horarios, bloqueios, barbearia } =
+    useTenant();
+  const hoje = hojeISO();
+  const doDia = agendamentos.filter((a) => a.data_hora.slice(0, 10) === hoje);
+  const ativos = doDia.filter((a) => a.status !== "cancelado");
   const faturamento = ativos.reduce((s, a) => s + a.total, 0);
   const comProduto = ativos.filter((a) => a.produto_id).length;
-  const ocupacao = Math.round((ativos.length / 16) * 100);
+  const slots = slotsDoDia({ dataISO: hoje, horarios, bloqueios, agendamentos });
+  const ocupacao = slots.length ? Math.round((ativos.length / slots.length) * 100) : 0;
+  const proximos = [...doDia].sort((a, b) => a.data_hora.localeCompare(b.data_hora)).slice(0, 5);
+  const estoqueBaixo = [...produtos].sort((a, b) => a.estoque - b.estoque).slice(0, 4);
 
   const cards = [
     { label: "Agendamentos hoje", valor: String(ativos.length), icon: CalendarDays },
@@ -40,10 +47,10 @@ function Dashboard() {
   return (
     <>
       <PageHeader
-        titulo="Bom dia, Rafa 👋"
-        sub="Aqui está o resumo do dia da sua barbearia."
+        titulo={barbearia.nome}
+        sub={`Resumo de ${dataBR(hoje)}.`}
         acao={
-          <Button asChild className="rounded-full">
+          <Button asChild className="min-h-11 rounded-full">
             <Link to="/painel/agenda">Abrir agenda</Link>
           </Button>
         }
@@ -67,8 +74,13 @@ function Dashboard() {
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
         <div className="rounded-2xl border border-border bg-card p-6 lg:col-span-2">
           <h2 className="font-display text-lg font-semibold">Próximos horários</h2>
+          {proximos.length === 0 && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Nenhum agendamento para hoje ainda.
+            </p>
+          )}
           <ul className="mt-4 divide-y divide-border">
-            {agendamentos.slice(0, 5).map((a) => {
+            {proximos.map((a) => {
               const s = servicos.find((x) => x.id === a.servico_id);
               const b = barbeiros.find((x) => x.id === a.barbeiro_id);
               return (
@@ -99,16 +111,17 @@ function Dashboard() {
             <Progress value={ocupacao} className="mt-4" />
           </div>
           <div className="rounded-2xl border border-border bg-card p-6">
-            <h2 className="font-display text-lg font-semibold">Estoque baixo</h2>
+            <h2 className="font-display text-lg font-semibold">Estoque</h2>
+            {estoqueBaixo.length === 0 && (
+              <p className="mt-2 text-sm text-muted-foreground">Nenhum produto cadastrado.</p>
+            )}
             <ul className="mt-3 space-y-3">
-              {produtos
-                .filter((p) => p.estoque <= 12)
-                .map((p) => (
-                  <li key={p.id} className="flex items-center justify-between text-sm">
-                    <span className="truncate pr-3">{p.nome}</span>
-                    <Badge variant="outline">{p.estoque} un.</Badge>
-                  </li>
-                ))}
+              {estoqueBaixo.map((p) => (
+                <li key={p.id} className="flex items-center justify-between text-sm">
+                  <span className="truncate pr-3">{p.nome}</span>
+                  <Badge variant="outline">{p.estoque} un.</Badge>
+                </li>
+              ))}
             </ul>
           </div>
         </div>

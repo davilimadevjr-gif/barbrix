@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { brl } from "@/lib/mock-data";
+import { brl } from "@/lib/tipos";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessao } from "@/lib/auth";
 
@@ -72,8 +72,7 @@ function Onboarding() {
           nome: nome.trim(),
           slug: slug.trim(),
           logo: nome.trim().slice(0, 2).toUpperCase(),
-          banner:
-            "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1600&q=80",
+          banner: "",
           cor_destaque: cor,
           endereco: endereco.trim(),
           whatsapp: whatsapp.trim(),
@@ -83,6 +82,16 @@ function Onboarding() {
       if (error) throw error;
 
       const bid = criada.id;
+      // Grade inicial de atendimento (editável em Horários): seg a sáb, 09h–19h.
+      const horariosPadrao = [1, 2, 3, 4, 5, 6].map((dia_semana) => ({
+        barbearia_id: bid,
+        dia_semana,
+        inicio: "09:00",
+        fim: "19:00",
+        intervalo: 30,
+        ativo: true,
+      }));
+      await supabase.from("horarios").insert(horariosPadrao);
       const barbeiros = equipe
         .filter((l) => l.a.trim())
         .map((l) => ({

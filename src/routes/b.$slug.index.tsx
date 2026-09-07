@@ -1,21 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import {
-  CalendarPlus,
-  Check,
-  CheckCircle2,
-  Clock,
-  Flame,
-  Sparkles,
-  Star,
-} from "lucide-react";
+import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Check, CheckCircle2, Clock, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { brl, horariosDisponiveis } from "@/lib/mock-data";
-import { useTenant } from "@/lib/tenant";
+import { supabase } from "@/integrations/supabase/client";
+import { avisarNovoAgendamento } from "@/lib/push.functions";
+import { brl, dataBR, DIAS_SEMANA } from "@/lib/tipos";
+import { proximosDias, slotsDoDia, diaDaSemana } from "@/lib/agenda";
+import { ERRO_HORARIO_OCUPADO, useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/b/$slug/")({
   head: ({ params }) => ({
@@ -37,22 +33,78 @@ export const Route = createFileRoute("/b/$slug/")({
 });
 
 function Agendar() {
-  const { barbeiros, servicos, produtos, criarAgendamento } = useTenant();
+  const { barbearia, barbeiros, servicos, produtos, horarios, bloqueios } = useTenant();
+  const dias = useMemo(() => proximosDias(14), []);
+  const [dia, setDia] = useState(dias[0]!);
   const [barbeiro, setBarbeiro] = useState<string>("qualquer");
   const [servico, setServico] = useState<string | null>(null);
   const [produto, setProduto] = useState<string | null>(null);
   const [hora, setHora] = useState<string | null>(null);
   const [nome, setNome] = useState("");
   const [zap, setZap] = useState("");
-  const [confirmado, setConfirmado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [confirmado, setConfirmado] = useState<{ dia: string; hora: string } | null>(null);
 
+  const { data: ocupados = [], refetch } = useQuery({
+    queryKey: ["ocupados", barbearia.id, dia],
+    queryFn: async () => {
+      const { data } = await supabase.rpc("horarios_ocupados", {
+        _barbearia_id: barbearia.id,
+        _data: dia,
+      });
+      return (data ?? []) as string[];
+    },
+  });
+
+  const slots = useMemo(
+    () =>
+      slotsDoDia({
+        dataISO: dia,
+        horarios,
+        bloqueios,
+        agendamentos: ocupados.map((h) => ({
+          data_hora: `${dia}T${h}`,
+          status: "confirmado",
+        })) as never,
+      }),
+    [dia, horarios, bloqueios, ocupados],
+  );
+
+  const livres = slots.filter((s) => !s.ocupado && !s.bloqueado && !s.passado).length;
   const srv = servicos.find((s) => s.id === servico);
   const prd = produtos.find((p) => p.id === produto);
   const sugeridos = servico
     ? produtos.filter((p) => p.servicos_relacionados.includes(servico))
     : [];
-  const total = (srv?.preco ?? 0) + (prd ? prd.preco - 10 : 0);
-  const ocupacao = 62;
+  const total = (srv?.preco ?? 0) + (prd ? Math.max(0, prd.preco - 10) : 0);
+
+  const confirmar = async () => {
+    if (!srv || !hora) return;
+    setEnviando(true);
+    try {
+      const { error } = await supabase.from("agendamentos").insert({
+        barbearia_id: barbearia.id,
+        cliente: nome.trim(),
+        cliente_whatsapp: zap.trim(),
+        barbeiro_id: barbeiro === "qualquer" ? barbeiros[0]?.id ?? null : barbeiro,
+        servico_id: srv.id,
+        produto_id: prd?.id ?? null,
+        data_hora: `${dia}T${hora}`,
+        status: "pendente",
+        total,
+      } as never);
+      if (error) {
+        await refetch();
+        setHora(null);
+        toast.error(error.code === "23505" ? ERRO_HORARIO_OCUPADO : error.message);
+        return;
+      }
+      avisarNovoAgendamento({ data: { barbearia_id: barbearia.id } }).catch(() => {});
+      setConfirmado({ dia, hora });
+    } finally {
+      setEnviando(false);
+    }
+  };
 
   if (confirmado) {
     return (
@@ -62,40 +114,40 @@ function Agendar() {
         </span>
         <h2 className="mt-5 font-display text-2xl font-bold">Horário confirmado!</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          {nome}, te esperamos quarta-feira às {hora}.
+          {nome}, te esperamos {DIAS_SEMANA[diaDaSemana(confirmado.dia)]}, {dataBR(confirmado.dia)}{" "}
+          às {confirmado.hora}.
         </p>
         <div className="mt-6 space-y-2 rounded-2xl bg-muted p-5 text-left text-sm">
           <Linha k="Serviço" v={srv?.nome ?? "—"} />
           <Linha
             k="Barbeiro"
-            v={barbeiro === "qualquer" ? "Qualquer disponível" : barbeiros.find((b) => b.id === barbeiro)?.nome ?? "—"}
+            v={
+              barbeiro === "qualquer"
+                ? "Qualquer disponível"
+                : barbeiros.find((b) => b.id === barbeiro)?.nome ?? "—"
+            }
           />
-          <Linha k="Horário" v={`Qua 12/08 · ${hora}`} />
+          <Linha k="Horário" v={`${dataBR(confirmado.dia)} · ${confirmado.hora}`} />
           {prd && <Linha k="Produto" v={prd.nome} />}
           <Linha k="Total" v={brl(total)} />
         </div>
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Button className="rounded-full" onClick={() => toast.success("Evento adicionado (mock)")}>
-            <CalendarPlus className="mr-1.5 h-4 w-4" /> Adicionar ao calendário
-          </Button>
-          <Button variant="outline" className="rounded-full" onClick={() => setConfirmado(false)}>
-            Novo agendamento
-          </Button>
-        </div>
+        <Button
+          variant="outline"
+          className="mt-6 min-h-11 rounded-full"
+          onClick={() => {
+            setConfirmado(null);
+            setHora(null);
+            refetch();
+          }}
+        >
+          Novo agendamento
+        </Button>
       </div>
     );
   }
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center gap-2 rounded-2xl border border-border bg-card p-4 text-sm">
-        <Flame className="h-4 w-4 text-brand" />
-        <span className="font-medium">
-          {ocupacao > 70 ? "Hoje está quase lotado" : "Hoje está tranquilo"}
-        </span>
-        <span className="text-muted-foreground">· {ocupacao}% da agenda ocupada</span>
-      </div>
-
       <section>
         <Titulo n={1} texto="Escolha o barbeiro" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -119,43 +171,37 @@ function Agendar() {
                 barbeiro === b.id ? "border-brand bg-brand-soft" : "border-border bg-card"
               }`}
             >
-              <img
-                src={b.foto}
-                alt={b.nome}
-                loading="lazy"
-                width={48}
-                height={48}
-                className="h-12 w-12 rounded-full object-cover"
-              />
+              {b.foto ? (
+                <img
+                  src={b.foto}
+                  alt={b.nome}
+                  loading="lazy"
+                  width={48}
+                  height={48}
+                  className="h-12 w-12 rounded-full object-cover"
+                />
+              ) : (
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-sm font-semibold">
+                  {b.nome.slice(0, 1)}
+                </span>
+              )}
               <p className="mt-2 truncate text-sm font-medium">{b.nome}</p>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Star className="h-3 w-3 fill-brand text-brand" /> {b.avaliacao} ·{" "}
-                {b.especialidades[0]}
+                <Star className="h-3 w-3 fill-brand text-brand" /> {b.avaliacao}
+                {b.especialidades[0] ? ` · ${b.especialidades[0]}` : ""}
               </p>
             </button>
           ))}
         </div>
-        {barbeiro !== "qualquer" && (
-          <div className="mt-3 flex gap-2 overflow-x-auto">
-            {barbeiros
-              .find((b) => b.id === barbeiro)
-              ?.portfolio.map((f) => (
-                <img
-                  key={f}
-                  src={f}
-                  alt="Trabalho do barbeiro"
-                  loading="lazy"
-                  width={120}
-                  height={120}
-                  className="h-24 w-24 shrink-0 rounded-xl object-cover"
-                />
-              ))}
-          </div>
-        )}
       </section>
 
       <section>
         <Titulo n={2} texto="Escolha o serviço" />
+        {servicos.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            Esta barbearia ainda não cadastrou serviços.
+          </p>
+        )}
         <div className="space-y-3">
           {servicos.map((s) => (
             <button
@@ -190,19 +236,21 @@ function Agendar() {
                   produto === p.id ? "border-brand bg-brand-soft" : "border-border bg-card"
                 }`}
               >
-                <img
-                  src={p.foto}
-                  alt={p.nome}
-                  loading="lazy"
-                  width={64}
-                  height={64}
-                  className="h-16 w-16 rounded-xl object-cover"
-                />
+                {p.foto && (
+                  <img
+                    src={p.foto}
+                    alt={p.nome}
+                    loading="lazy"
+                    width={64}
+                    height={64}
+                    className="h-16 w-16 rounded-xl object-cover"
+                  />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium">{p.nome}</p>
                   <p className="truncate text-xs text-muted-foreground">{p.descricao}</p>
                   <p className="mt-1 text-sm">
-                    <span className="font-semibold">{brl(p.preco - 10)}</span>{" "}
+                    <span className="font-semibold">{brl(Math.max(0, p.preco - 10))}</span>{" "}
                     <span className="text-xs text-muted-foreground line-through">
                       {brl(p.preco)}
                     </span>
@@ -216,34 +264,59 @@ function Agendar() {
       )}
 
       <section>
-        <Titulo n={sugeridos.length > 0 ? 4 : 3} texto="Escolha o horário" />
-        <p className="mb-3 text-sm text-muted-foreground">Quarta-feira, 12 de agosto</p>
-        <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
-          {horariosDisponiveis.map((h) => (
+        <Titulo n={sugeridos.length > 0 ? 4 : 3} texto="Escolha o dia e o horário" />
+        <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+          {dias.map((d) => (
             <button
-              key={h.hora}
-              onClick={() => setHora(h.hora)}
-              className={`rounded-xl border px-2 py-2.5 text-sm transition-colors ${
-                hora === h.hora ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card"
+              key={d}
+              onClick={() => {
+                setDia(d);
+                setHora(null);
+              }}
+              className={`min-w-16 shrink-0 rounded-2xl border px-3 py-2.5 text-center transition-colors ${
+                dia === d ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card"
               }`}
             >
-              {h.hora}
-              <span
-                className={`mx-auto mt-1 block h-1 w-6 rounded-full ${
-                  h.ocupacao === "livre" ? "bg-success" : "bg-warning"
-                }`}
-              />
+              <span className="block text-[11px] uppercase">
+                {DIAS_SEMANA[diaDaSemana(d)]?.slice(0, 3)}
+              </span>
+              <span className="block font-display text-base font-semibold">{d.slice(8, 10)}</span>
             </button>
           ))}
         </div>
-        <p className="mt-3 flex gap-4 text-xs text-muted-foreground">
-          <span className="flex items-center gap-1.5">
-            <span className="h-1 w-4 rounded-full bg-success" /> tranquilo
-          </span>
-          <span className="flex items-center gap-1.5">
-            <span className="h-1 w-4 rounded-full bg-warning" /> quase cheio
-          </span>
+        <p className="mb-3 mt-2 text-sm text-muted-foreground">
+          {dataBR(dia)} · {livres} horários livres
         </p>
+        {slots.length === 0 ? (
+          <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+            Sem atendimento neste dia. Escolha outra data.
+          </p>
+        ) : (
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {slots.map((s) => {
+              const indisponivel = s.ocupado || s.bloqueado || s.passado;
+              return (
+                <button
+                  key={s.hora}
+                  disabled={indisponivel}
+                  onClick={() => setHora(s.hora)}
+                  className={`min-h-11 rounded-xl border px-2 py-2.5 text-sm transition-colors ${
+                    hora === s.hora
+                      ? "border-brand bg-brand text-brand-foreground"
+                      : indisponivel
+                        ? "cursor-not-allowed border-border bg-muted text-muted-foreground line-through opacity-60"
+                        : "border-border bg-card"
+                  }`}
+                >
+                  {s.hora}
+                  <span className="block text-[10px]">
+                    {s.ocupado ? "reservado" : s.bloqueado ? "fechado" : s.passado ? "—" : "livre"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </section>
 
       <section className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
@@ -252,10 +325,14 @@ function Agendar() {
           <Linha k="Serviço" v={srv ? `${srv.nome} · ${brl(srv.preco)}` : "Selecione"} />
           <Linha
             k="Barbeiro"
-            v={barbeiro === "qualquer" ? "Qualquer disponível" : barbeiros.find((b) => b.id === barbeiro)?.nome ?? "—"}
+            v={
+              barbeiro === "qualquer"
+                ? "Qualquer disponível"
+                : barbeiros.find((b) => b.id === barbeiro)?.nome ?? "—"
+            }
           />
-          <Linha k="Horário" v={hora ?? "Selecione"} />
-          {prd && <Linha k="Produto" v={`${prd.nome} · ${brl(prd.preco - 10)}`} />}
+          <Linha k="Horário" v={hora ? `${dataBR(dia)} · ${hora}` : "Selecione"} />
+          {prd && <Linha k="Produto" v={`${prd.nome} · ${brl(Math.max(0, prd.preco - 10))}`} />}
           <div className="flex justify-between border-t border-border pt-3 font-display text-lg font-bold">
             <span>Total</span>
             <span>{brl(total)}</span>
@@ -264,32 +341,31 @@ function Agendar() {
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label>Seu nome</Label>
-            <Input value={nome} onChange={(e) => setNome(e.target.value)} placeholder="João Pedro" />
+            <Input
+              className="min-h-11"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              placeholder="João Pedro"
+            />
           </div>
           <div className="space-y-1.5">
             <Label>WhatsApp</Label>
-            <Input value={zap} onChange={(e) => setZap(e.target.value)} placeholder="(85) 99999-0000" />
+            <Input
+              className="min-h-11"
+              inputMode="tel"
+              value={zap}
+              onChange={(e) => setZap(e.target.value)}
+              placeholder="(85) 99999-0000"
+            />
           </div>
         </div>
         <Button
-          className="mt-5 w-full rounded-full"
+          className="mt-5 min-h-12 w-full rounded-full"
           size="lg"
-          disabled={!srv || !hora || !nome}
-          onClick={() => {
-            criarAgendamento({
-              cliente: nome,
-              barbeiro_id:
-                barbeiro === "qualquer" ? barbeiros[0]?.id ?? "" : barbeiro,
-              servico_id: srv!.id,
-              ...(prd ? { produto_id: prd.id } : {}),
-              data_hora: `2026-08-12T${hora}`,
-              status: "pendente",
-              total,
-            });
-            setConfirmado(true);
-          }}
+          disabled={!srv || !hora || !nome.trim() || enviando}
+          onClick={confirmar}
         >
-          Confirmar agendamento
+          {enviando ? "Confirmando…" : "Confirmar agendamento"}
         </Button>
         <p className="mt-2 text-center text-xs text-muted-foreground">
           Sem cadastro. Você recebe a confirmação no WhatsApp.
