@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useTenant } from "@/lib/tenant";
-import type { Barbeiro } from "@/lib/mock-data";
+import type { Barbeiro } from "@/lib/tipos";
 
 export const Route = createFileRoute("/painel/equipe")({
   head: () => ({

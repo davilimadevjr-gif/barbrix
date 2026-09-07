@@ -8,7 +8,7 @@ import { Campo, FormDialog } from "@/components/painel/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { brl } from "@/lib/mock-data";
+import { brl } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/agenda")({

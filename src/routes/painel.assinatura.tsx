@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { brl, type Plano } from "@/lib/mock-data";
+import { brl, type Plano } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/assinatura")({

@@ -5,7 +5,7 @@ import { StatusBadge } from "@/components/painel/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { brl } from "@/lib/mock-data";
+import { brl } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/")({

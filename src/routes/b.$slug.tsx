@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, notFound } from "@tanstack/react-router";
 import { MapPin, Phone } from "lucide-react";
-import type { Barbearia } from "@/lib/mock-data";
+import type { Barbearia } from "@/lib/tipos";
 import { getBarbeariaPublica } from "@/lib/publico.functions";
 import { TenantProvider, useTenant } from "@/lib/tenant";
 

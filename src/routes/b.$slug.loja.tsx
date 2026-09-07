@@ -4,7 +4,7 @@ import { Minus, Plus, ShoppingBag, Store } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { brl } from "@/lib/mock-data";
+import { brl } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/b/$slug/loja")({
