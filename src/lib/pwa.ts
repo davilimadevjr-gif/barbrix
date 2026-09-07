@@ -4,6 +4,7 @@ function contextoBloqueado() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return true;
   const h = location.hostname;
   return (
+    !import.meta.env.PROD ||
     window.top !== window.self ||
     new URLSearchParams(location.search).has("sw") ||
     h.startsWith("id-preview--") ||
