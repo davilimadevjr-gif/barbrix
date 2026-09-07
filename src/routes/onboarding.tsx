@@ -284,7 +284,9 @@ function Onboarding() {
                 Ir para o painel <ArrowRight className="ml-1 h-4 w-4" />
               </Button>
               <Button asChild variant="outline" className="rounded-full">
-                <Link to="/b/$slug" params={{ slug: "navalha-co" }}>Ver página pública</Link>
+                <Link to="/b/$slug" params={{ slug: slug || "navalha-co" }}>
+                  Ver página pública
+                </Link>
               </Button>
             </div>
           </div>
@@ -299,8 +301,12 @@ function Onboarding() {
             >
               <ArrowLeft className="mr-1 h-4 w-4" /> Voltar
             </Button>
-            <Button className="rounded-full" onClick={() => setPasso((p) => p + 1)}>
-              {passo === 3 ? "Finalizar" : "Continuar"}
+            <Button
+              className="rounded-full"
+              disabled={salvando}
+              onClick={() => (passo === 3 ? finalizar() : setPasso((p) => p + 1))}
+            >
+              {passo === 3 ? (salvando ? "Salvando…" : "Finalizar") : "Continuar"}
               {passo === 3 ? (
                 <Check className="ml-1 h-4 w-4" />
               ) : (
