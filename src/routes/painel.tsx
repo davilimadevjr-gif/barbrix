@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays,
+  Clock,
   CreditCard,
   LayoutDashboard,
   LogOut,
@@ -16,6 +17,9 @@ import {
 import { supabase } from "@/integrations/supabase/client";
 import { useMinhaBarbearia, useSessao } from "@/lib/auth";
 import { TenantProvider } from "@/lib/tenant";
+import { Notificacoes } from "@/components/painel/notificacoes";
+import { InstalarApp } from "@/components/instalar-app";
+import { registrarServiceWorker } from "@/lib/pwa";
 
 export const Route = createFileRoute("/painel")({
   ssr: false,
@@ -25,6 +29,7 @@ export const Route = createFileRoute("/painel")({
 const nav = [
   { to: "/painel", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/painel/agenda", label: "Agenda", icon: CalendarDays },
+  { to: "/painel/horarios", label: "Horários", icon: Clock },
   { to: "/painel/equipe", label: "Equipe", icon: Users },
   { to: "/painel/servicos", label: "Serviços", icon: Scissors },
   { to: "/painel/produtos", label: "Produtos", icon: Package },
