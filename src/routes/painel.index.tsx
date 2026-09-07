@@ -74,8 +74,13 @@ function Dashboard() {
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
         <div className="rounded-2xl border border-border bg-card p-6 lg:col-span-2">
           <h2 className="font-display text-lg font-semibold">Próximos horários</h2>
+          {proximos.length === 0 && (
+            <p className="mt-3 text-sm text-muted-foreground">
+              Nenhum agendamento para hoje ainda.
+            </p>
+          )}
           <ul className="mt-4 divide-y divide-border">
-            {agendamentos.slice(0, 5).map((a) => {
+            {proximos.map((a) => {
               const s = servicos.find((x) => x.id === a.servico_id);
               const b = barbeiros.find((x) => x.id === a.barbeiro_id);
               return (
