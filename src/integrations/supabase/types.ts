@@ -14,16 +14,344 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      agendamentos: {
+        Row: {
+          barbearia_id: string
+          barbeiro_id: string | null
+          cliente: string
+          cliente_whatsapp: string
+          created_at: string
+          data_hora: string
+          id: string
+          produto_id: string | null
+          servico_id: string | null
+          status: string
+          total: number
+        }
+        Insert: {
+          barbearia_id: string
+          barbeiro_id?: string | null
+          cliente: string
+          cliente_whatsapp?: string
+          created_at?: string
+          data_hora: string
+          id?: string
+          produto_id?: string | null
+          servico_id?: string | null
+          status?: string
+          total?: number
+        }
+        Update: {
+          barbearia_id?: string
+          barbeiro_id?: string | null
+          cliente?: string
+          cliente_whatsapp?: string
+          created_at?: string
+          data_hora?: string
+          id?: string
+          produto_id?: string | null
+          servico_id?: string | null
+          status?: string
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agendamentos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agendamentos_barbeiro_id_fkey"
+            columns: ["barbeiro_id"]
+            isOneToOne: false
+            referencedRelation: "barbeiros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agendamentos_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agendamentos_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      barbearias: {
+        Row: {
+          banner: string
+          cor_destaque: string
+          created_at: string
+          endereco: string
+          id: string
+          logo: string
+          nome: string
+          owner_id: string | null
+          plano: string
+          slug: string
+          whatsapp: string
+        }
+        Insert: {
+          banner?: string
+          cor_destaque?: string
+          created_at?: string
+          endereco?: string
+          id?: string
+          logo?: string
+          nome: string
+          owner_id?: string | null
+          plano?: string
+          slug: string
+          whatsapp?: string
+        }
+        Update: {
+          banner?: string
+          cor_destaque?: string
+          created_at?: string
+          endereco?: string
+          id?: string
+          logo?: string
+          nome?: string
+          owner_id?: string | null
+          plano?: string
+          slug?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
+      barbeiros: {
+        Row: {
+          avaliacao: number
+          barbearia_id: string
+          created_at: string
+          especialidades: string[]
+          foto: string
+          horarios: string
+          id: string
+          nome: string
+          portfolio: string[]
+        }
+        Insert: {
+          avaliacao?: number
+          barbearia_id: string
+          created_at?: string
+          especialidades?: string[]
+          foto?: string
+          horarios?: string
+          id?: string
+          nome: string
+          portfolio?: string[]
+        }
+        Update: {
+          avaliacao?: number
+          barbearia_id?: string
+          created_at?: string
+          especialidades?: string[]
+          foto?: string
+          horarios?: string
+          id?: string
+          nome?: string
+          portfolio?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barbeiros_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clientes: {
+        Row: {
+          barbearia_id: string
+          created_at: string
+          gasto_total: number
+          id: string
+          nome: string
+          ultimo_corte: string
+          visitas: number
+          whatsapp: string
+        }
+        Insert: {
+          barbearia_id: string
+          created_at?: string
+          gasto_total?: number
+          id?: string
+          nome: string
+          ultimo_corte?: string
+          visitas?: number
+          whatsapp?: string
+        }
+        Update: {
+          barbearia_id?: string
+          created_at?: string
+          gasto_total?: number
+          id?: string
+          nome?: string
+          ultimo_corte?: string
+          visitas?: number
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clientes_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      produtos: {
+        Row: {
+          barbearia_id: string
+          comissao_barbeiro: number
+          created_at: string
+          descricao: string
+          estoque: number
+          foto: string
+          id: string
+          nome: string
+          preco: number
+          servicos_relacionados: string[]
+        }
+        Insert: {
+          barbearia_id: string
+          comissao_barbeiro?: number
+          created_at?: string
+          descricao?: string
+          estoque?: number
+          foto?: string
+          id?: string
+          nome: string
+          preco?: number
+          servicos_relacionados?: string[]
+        }
+        Update: {
+          barbearia_id?: string
+          comissao_barbeiro?: number
+          created_at?: string
+          descricao?: string
+          estoque?: number
+          foto?: string
+          id?: string
+          nome?: string
+          preco?: number
+          servicos_relacionados?: string[]
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produtos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          nome: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id: string
+          nome?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          nome?: string
+        }
+        Relationships: []
+      }
+      servicos: {
+        Row: {
+          barbearia_id: string
+          categoria: string
+          created_at: string
+          duracao: number
+          id: string
+          nome: string
+          preco: number
+        }
+        Insert: {
+          barbearia_id: string
+          categoria?: string
+          created_at?: string
+          duracao?: number
+          id?: string
+          nome: string
+          preco?: number
+        }
+        Update: {
+          barbearia_id?: string
+          categoria?: string
+          created_at?: string
+          duracao?: number
+          id?: string
+          nome?: string
+          preco?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servicos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      owns_barbearia: { Args: { _barbearia_id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "dono"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +478,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "dono"],
+    },
   },
 } as const
