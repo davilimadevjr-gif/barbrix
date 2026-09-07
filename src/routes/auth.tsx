@@ -37,7 +37,7 @@ function Auth() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [confirme, setConfirme] = useState(false);
+  
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -59,10 +59,7 @@ function Auth() {
           },
         });
         if (error) throw error;
-        if (!data.session) {
-          setConfirme(true);
-          return;
-        }
+        if (!data.session) throw new Error("Não foi possível iniciar sua sessão.");
         await navigate({ to: "/painel", replace: true });
       } else {
         const { data, error } = await supabase.auth.signInWithPassword({ email, password: senha });
@@ -104,15 +101,7 @@ function Auth() {
         </Link>
 
         <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-soft)]">
-          {confirme ? (
-            <div className="text-center">
-              <h1 className="font-display text-xl font-bold">Confirme seu e-mail</h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                Enviamos um link para <strong>{email}</strong>. Abra o e-mail para ativar sua
-                conta e entrar no painel.
-              </p>
-            </div>
-          ) : (
+          {(
             <>
               <h1 className="font-display text-2xl font-bold tracking-tight">
                 {modo === "entrar" ? "Entrar no painel" : "Criar minha conta"}
