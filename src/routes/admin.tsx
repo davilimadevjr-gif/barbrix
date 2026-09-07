@@ -1,8 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Building2 } from "lucide-react";
-import { barbearias, brl } from "@/lib/mock-data";
+import { supabase } from "@/integrations/supabase/client";
+import { useSessao } from "@/lib/auth";
+import { brl } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/admin")({
+  ssr: false,
   head: () => ({
     meta: [
       { title: "Super Admin — Barbrix" },
@@ -16,15 +21,71 @@ export const Route = createFileRoute("/admin")({
 });
 
 function Admin() {
+  const navigate = useNavigate();
+  const { user, carregando } = useSessao();
+
+  useEffect(() => {
+    if (!carregando && !user) navigate({ to: "/auth", replace: true });
+  }, [carregando, user, navigate]);
+
+  const { data: ehAdmin, isPending: verificando } = useQuery({
+    queryKey: ["admin", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user!.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      return !!data;
+    },
+  });
+
+  const { data: lista = [] } = useQuery({
+    queryKey: ["admin-barbearias"],
+    enabled: ehAdmin === true,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("barbearias")
+        .select("id, nome, slug, plano")
+        .order("created_at");
+      if (error) throw error;
+      return data;
+    },
+  });
+
+  if (carregando || !user || verificando) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background font-sans text-sm text-muted-foreground">
+        Carregando…
+      </div>
+    );
+  }
+
+  if (!ehAdmin) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-6 text-center font-sans">
+        <h1 className="font-display text-xl font-bold">Acesso restrito</h1>
+        <p className="text-sm text-muted-foreground">
+          Esta área é só da equipe Barbrix.
+        </p>
+        <Link to="/painel" className="text-sm underline">
+          Voltar ao meu painel
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-background px-5 py-10 font-sans">
       <div className="mx-auto max-w-4xl">
-        <h1 className="font-display text-2xl font-bold tracking-tight">Super Admin (esboço)</h1>
+        <h1 className="font-display text-2xl font-bold tracking-tight">Super Admin</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {barbearias.length} barbearias assinantes · MRR estimado {brl(barbearias.length * 50)}
+          {lista.length} barbearias assinantes · MRR estimado {brl(lista.length * 50)}
         </p>
         <div className="mt-7 space-y-3">
-          {barbearias.map((b) => (
+          {lista.map((b) => (
             <Link
               key={b.id}
               to="/b/$slug"
