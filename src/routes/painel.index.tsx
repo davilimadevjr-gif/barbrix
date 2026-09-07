@@ -111,16 +111,17 @@ function Dashboard() {
             <Progress value={ocupacao} className="mt-4" />
           </div>
           <div className="rounded-2xl border border-border bg-card p-6">
-            <h2 className="font-display text-lg font-semibold">Estoque baixo</h2>
+            <h2 className="font-display text-lg font-semibold">Estoque</h2>
+            {estoqueBaixo.length === 0 && (
+              <p className="mt-2 text-sm text-muted-foreground">Nenhum produto cadastrado.</p>
+            )}
             <ul className="mt-3 space-y-3">
-              {produtos
-                .filter((p) => p.estoque <= 12)
-                .map((p) => (
-                  <li key={p.id} className="flex items-center justify-between text-sm">
-                    <span className="truncate pr-3">{p.nome}</span>
-                    <Badge variant="outline">{p.estoque} un.</Badge>
-                  </li>
-                ))}
+              {estoqueBaixo.map((p) => (
+                <li key={p.id} className="flex items-center justify-between text-sm">
+                  <span className="truncate pr-3">{p.nome}</span>
+                  <Badge variant="outline">{p.estoque} un.</Badge>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
