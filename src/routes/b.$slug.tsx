@@ -44,11 +44,15 @@ function Conteudo({ slugRota }: { slugRota: string }) {
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <div className="relative h-36 w-full overflow-hidden sm:h-48 md:h-64">
-        <img
-          src={barbearia.banner}
-          alt={`Banner da ${barbearia.nome}`}
-          className="h-full w-full object-cover"
-        />
+        {barbearia.banner ? (
+          <img
+            src={barbearia.banner}
+            alt={`Banner da ${barbearia.nome}`}
+            className="h-full w-full object-cover"
+          />
+        ) : (
+          <div className="h-full w-full bg-[var(--brand,theme(colors.muted))]" />
+        )}
         <div className="absolute inset-0 bg-foreground/25" />
       </div>
       <header className="relative z-10 mx-auto -mt-8 max-w-3xl px-4 sm:px-5">
