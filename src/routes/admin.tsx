@@ -25,7 +25,9 @@ function Admin() {
   const { user, carregando } = useSessao();
 
   useEffect(() => {
-    if (!carregando && !user) navigate({ to: "/auth", replace: true });
+    if (!carregando && !user) {
+      navigate({ to: "/auth", search: { modo: undefined }, replace: true });
+    }
   }, [carregando, user, navigate]);
 
   const { data: ehAdmin, isPending: verificando } = useQuery({

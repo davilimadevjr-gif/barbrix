@@ -11,7 +11,7 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/auth")({
   ssr: false,
   validateSearch: (search: Record<string, unknown>) => ({
-    modo: search.modo === "criar" ? ("criar" as const) : undefined,
+    modo: search["modo"] === "criar" ? ("criar" as const) : undefined,
   }),
   head: () => ({
     meta: [
@@ -176,7 +176,7 @@ function Auth() {
                 onClick={() =>
                   navigate({
                     to: "/auth",
-                    search: modo === "entrar" ? { modo: "criar" } : {},
+                    search: { modo: modo === "entrar" ? "criar" : undefined },
                     replace: true,
                   })
                 }

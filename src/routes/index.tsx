@@ -152,7 +152,7 @@ function Landing() {
           </nav>
           <div className="flex items-center gap-2">
             <Button asChild variant="ghost" size="sm">
-              <Link to="/auth">Entrar</Link>
+              <Link to="/auth" search={{ modo: undefined }}>Entrar</Link>
             </Button>
             <Button asChild size="sm" className="rounded-full">
               <Link to="/auth" search={{ modo: "criar" }}>Começar agora</Link>
