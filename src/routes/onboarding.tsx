@@ -1,10 +1,13 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, PartyPopper, Plus, Scissors, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { brl } from "@/lib/mock-data";
+import { supabase } from "@/integrations/supabase/client";
+import { useSessao } from "@/lib/auth";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
