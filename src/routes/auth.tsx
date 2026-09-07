@@ -37,7 +37,7 @@ function Auth() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [enviando, setEnviando] = useState(false);
-  const [confirme, setConfirme] = useState(false);
+  
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -101,7 +101,6 @@ function Auth() {
         </Link>
 
         <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-soft)]">
-          {true ? null : null}
           {(
             <>
               <h1 className="font-display text-2xl font-bold tracking-tight">
