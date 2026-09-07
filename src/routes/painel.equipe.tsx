@@ -7,6 +7,7 @@ import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialo
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { UploadFoto } from "@/components/painel/upload-foto";
 import { useTenant } from "@/lib/tenant";
 import type { Barbeiro } from "@/lib/tipos";
 
@@ -24,9 +25,6 @@ export const Route = createFileRoute("/painel/equipe")({
   }),
   component: Equipe,
 });
-
-const FOTO_PADRAO =
-  "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=400&q=80";
 
 function Equipe() {
   const { barbeiros, salvarBarbeiro, removerBarbeiro } = useTenant();
@@ -62,14 +60,20 @@ function Equipe() {
             className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
           >
             <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4">
-              <img
-                src={b.foto}
-                alt={b.nome}
-                loading="lazy"
-                width={64}
-                height={64}
-                className="h-16 w-16 shrink-0 rounded-2xl object-cover"
-              />
+              {b.foto ? (
+                <img
+                  src={b.foto}
+                  alt={b.nome}
+                  loading="lazy"
+                  width={64}
+                  height={64}
+                  className="h-16 w-16 shrink-0 rounded-2xl object-cover"
+                />
+              ) : (
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-muted font-display text-xl font-bold">
+                  {b.nome.slice(0, 1)}
+                </span>
+              )}
               <div className="min-w-0">
                 <p className="truncate font-display font-semibold">{b.nome}</p>
                 <p className="flex items-center gap-1 text-sm text-muted-foreground">
@@ -111,7 +115,7 @@ function Equipe() {
           salvarBarbeiro({
             id: editando?.id,
             nome: String(f.get("nome") ?? "").trim() || "Sem nome",
-            foto: String(f.get("foto") ?? "") || FOTO_PADRAO,
+            foto: String(f.get("foto") ?? ""),
             especialidades: String(f.get("especialidades") ?? "")
               .split(",")
               .map((s) => s.trim())
@@ -127,9 +131,13 @@ function Equipe() {
         <Campo label="Nome">
           <Input name="nome" defaultValue={editando?.nome} required />
         </Campo>
-        <Campo label="Foto (URL)">
-          <Input name="foto" defaultValue={editando?.foto ?? FOTO_PADRAO} />
-        </Campo>
+        <UploadFoto
+          key={editando?.id ?? "novo-barbeiro"}
+          name="foto"
+          pasta="barbeiros"
+          label="Foto do barbeiro"
+          valor={editando?.foto ?? ""}
+        />
         <Campo label="Especialidades (separadas por vírgula)">
           <Input
             name="especialidades"

@@ -1,12 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { ExternalLink, ImagePlus, Star } from "lucide-react";
+import { ExternalLink, Star } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { Campo } from "@/components/painel/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { UploadFoto } from "@/components/painel/upload-foto";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/personalizacao")({
@@ -106,12 +107,13 @@ function Personalizacao() {
                 onChange={(e) => set("logo", e.target.value.toUpperCase())}
               />
             </Campo>
-            <div className="space-y-1.5">
-              <Label className="flex items-center gap-1.5">
-                <ImagePlus className="h-4 w-4" /> Banner (URL)
-              </Label>
-              <Input value={form.banner} onChange={(e) => set("banner", e.target.value)} />
-            </div>
+            <UploadFoto
+              pasta="banners"
+              label="Banner"
+              formato="larga"
+              valor={form.banner}
+              onChange={(url) => set("banner", url)}
+            />
           </div>
           <div>
             <Label>Cor de destaque</Label>
@@ -134,12 +136,16 @@ function Personalizacao() {
         <div className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
           <p className="mb-3 px-2 text-sm text-muted-foreground">Pré-visualização ao vivo</p>
           <div className="overflow-hidden rounded-2xl border border-border">
-            <img
-              src={form.banner}
-              alt="Banner da barbearia"
-              loading="lazy"
-              className="h-24 w-full object-cover"
-            />
+            {form.banner ? (
+              <img
+                src={form.banner}
+                alt="Banner da barbearia"
+                loading="lazy"
+                className="h-24 w-full object-cover"
+              />
+            ) : (
+              <div className="h-24 w-full bg-muted" />
+            )}
             <div className="relative z-10 -mt-8 px-5 pb-5">
               <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand font-display text-lg font-bold text-brand-foreground ring-4 ring-card">
                 {form.logo}
@@ -149,14 +155,20 @@ function Personalizacao() {
               <div className="mt-4 flex gap-3">
                 {barbeiros.slice(0, 3).map((b) => (
                   <div key={b.id} className="min-w-0 flex-1 rounded-xl border border-border p-2 text-center">
-                    <img
-                      src={b.foto}
-                      alt={b.nome}
-                      loading="lazy"
-                      width={48}
-                      height={48}
-                      className="mx-auto h-12 w-12 rounded-full object-cover"
-                    />
+                    {b.foto ? (
+                      <img
+                        src={b.foto}
+                        alt={b.nome}
+                        loading="lazy"
+                        width={48}
+                        height={48}
+                        className="mx-auto h-12 w-12 rounded-full object-cover"
+                      />
+                    ) : (
+                      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-muted text-sm font-semibold">
+                        {b.nome.slice(0, 1)}
+                      </span>
+                    )}
                     <p className="mt-1.5 truncate text-xs font-medium">{b.nome}</p>
                     <p className="flex items-center justify-center gap-0.5 text-[11px] text-muted-foreground">
                       <Star className="h-3 w-3 fill-brand text-brand" /> {b.avaliacao}

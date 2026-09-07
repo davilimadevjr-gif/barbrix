@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { brl, type Produto } from "@/lib/tipos";
+import { UploadFoto } from "@/components/painel/upload-foto";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/produtos")({
@@ -25,9 +26,6 @@ export const Route = createFileRoute("/painel/produtos")({
   }),
   component: Produtos,
 });
-
-const FOTO_PADRAO =
-  "https://images.unsplash.com/photo-1585232004423-244e0e6904e3?w=600&q=80";
 
 function Produtos() {
   const { produtos, servicos, salvarProduto, removerProduto } = useTenant();
@@ -57,14 +55,20 @@ function Produtos() {
             key={p.id}
             className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]"
           >
-            <img
-              src={p.foto}
-              alt={p.nome}
-              loading="lazy"
-              width={600}
-              height={400}
-              className="h-40 w-full object-cover"
-            />
+            {p.foto ? (
+              <img
+                src={p.foto}
+                alt={p.nome}
+                loading="lazy"
+                width={600}
+                height={400}
+                className="h-40 w-full object-cover"
+              />
+            ) : (
+              <div className="flex h-40 w-full items-center justify-center bg-muted text-sm text-muted-foreground">
+                sem foto
+              </div>
+            )}
             <div className="p-5">
               <p className="font-display font-semibold">{p.nome}</p>
               <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.descricao}</p>
@@ -108,7 +112,7 @@ function Produtos() {
           salvarProduto({
             id: editando?.id,
             nome: String(f.get("nome") ?? "").trim() || "Novo produto",
-            foto: String(f.get("foto") ?? "") || FOTO_PADRAO,
+            foto: String(f.get("foto") ?? ""),
             descricao: String(f.get("descricao") ?? ""),
             preco: Number(f.get("preco") ?? 0),
             estoque: Number(f.get("estoque") ?? 0),
@@ -122,9 +126,14 @@ function Produtos() {
         <Campo label="Nome">
           <Input name="nome" defaultValue={editando?.nome} required />
         </Campo>
-        <Campo label="Foto (URL)">
-          <Input name="foto" defaultValue={editando?.foto ?? FOTO_PADRAO} />
-        </Campo>
+        <UploadFoto
+          key={editando?.id ?? "novo-produto"}
+          name="foto"
+          pasta="produtos"
+          label="Foto do produto"
+          formato="larga"
+          valor={editando?.foto ?? ""}
+        />
         <Campo label="Descrição">
           <Textarea name="descricao" rows={2} defaultValue={editando?.descricao} />
         </Campo>
