@@ -772,6 +772,10 @@ export type Database = {
         }
         Returns: Json
       }
+      detalhes_agendamento: {
+        Args: { _segredo: string; _token: string }
+        Returns: Json
+      }
       gerar_token_agendamento: {
         Args: { _id: string; _segredo: string }
         Returns: string
@@ -788,6 +792,10 @@ export type Database = {
         Returns: string[]
       }
       owns_barbearia: { Args: { _barbearia_id: string }; Returns: boolean }
+      painel_atualizar_status: {
+        Args: { _id: string; _status: string }
+        Returns: Json
+      }
       painel_cancelar_agendamento: { Args: { _id: string }; Returns: Json }
       painel_criar_agendamento: {
         Args: {
@@ -803,6 +811,16 @@ export type Database = {
         }
         Returns: Json
       }
+      painel_grade_dia: {
+        Args: { _barbearia_id: string; _barbeiro_id?: string; _data: string }
+        Returns: {
+          barbeiro_id: string
+          horario: string
+          inicio: string
+          livre: boolean
+        }[]
+      }
+      painel_marcar_lidos: { Args: { _ids: string[] }; Returns: number }
       painel_remarcar_agendamento: {
         Args: { _data_hora: string; _encaixe?: boolean; _id: string }
         Returns: Json

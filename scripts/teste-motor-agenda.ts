@@ -42,7 +42,7 @@ const B = b.id;
 try {
   const [X, Y] = must(await db.from("barbeiros").insert([{ barbearia_id: B, nome: "X" }, { barbearia_id: B, nome: "Y" }]).select("id, nome").order("nome")) as { id: string }[];
   const s = must(await db.from("servicos").insert({ barbearia_id: B, nome: "Corte 60", duracao: 60, preco: 50 }).select("id").single()) as { id: string };
-  must(await db.from("barbeiro_servicos").insert([X, Y].map((x) => ({ barbearia_id: B, barbeiro_id: x.id, servico_id: s.id }))));
+  must(await db.from("barbeiro_servicos").upsert([X, Y].map((x) => ({ barbearia_id: B, barbeiro_id: x.id, servico_id: s.id })), { onConflict: "barbeiro_id,servico_id", ignoreDuplicates: true }));
   // expediente com pausa de almoço: 09-12 e 14-15
   must(await db.from("barbeiro_horarios").insert([X, Y].flatMap((x) => [
     { barbearia_id: B, barbeiro_id: x.id, dia_semana: dow, inicio: "09:00", fim: "12:00" },

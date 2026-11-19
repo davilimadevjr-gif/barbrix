@@ -14,6 +14,10 @@ export interface Barbearia {
   plano: Plano;
   fuso?: string;
   max_agendamentos_abertos?: number;
+  passo_grade?: number;
+  antecedencia_min?: number;
+  antecedencia_max_dias?: number;
+  prazo_cancelamento_min?: number;
 }
 
 export interface Barbeiro {
@@ -33,6 +37,7 @@ export interface Servico {
   nome: string;
   categoria: string;
   duracao: number;
+  margem_min?: number;
   preco: number;
 }
 
@@ -58,7 +63,10 @@ export interface Agendamento {
   barbeiro_id: string;
   servico_id: string;
   produto_id?: string;
-  data_hora: string; // "YYYY-MM-DDTHH:mm"
+  data_hora: string; // "YYYY-MM-DDTHH:mm" no fuso da barbearia
+  inicio?: string | null;
+  fim?: string | null;
+  encaixe?: boolean;
   status: StatusAgendamento;
   total: number;
   lido: boolean;
@@ -91,6 +99,43 @@ export interface Bloqueio {
   data: string; // "YYYY-MM-DD"
   hora: string | null; // null = dia inteiro
   motivo: string;
+}
+
+export interface BarbeiroHorario {
+  id: string;
+  barbearia_id: string;
+  barbeiro_id: string;
+  dia_semana: number;
+  inicio: string; // "09:00:00"
+  fim: string;
+}
+
+export interface Folga {
+  id: string;
+  barbearia_id: string;
+  barbeiro_id: string | null; // null = barbearia inteira
+  inicio: string; // ISO
+  fim: string;
+  motivo: string;
+}
+
+export interface BarbeiroServico {
+  barbearia_id?: string;
+  barbeiro_id: string;
+  servico_id: string;
+  preco: number | null;
+}
+
+/** Resposta padrão das funções de agenda do banco. */
+export interface RespostaAgenda {
+  ok: boolean;
+  codigo?: string;
+  erro?: string;
+  id?: string;
+  barbeiro_id?: string;
+  total?: number;
+  inicio?: string;
+  token?: string;
 }
 
 export const DIAS_SEMANA = [
@@ -151,3 +196,37 @@ export const FUSOS_BR = [
   "America/Rio_Branco",
   "America/Noronha",
 ] as const;
+
+export function diaDaSemana(dataISO: string) {
+  const [a, m, d] = dataISO.split("-").map(Number);
+  return new Date(Date.UTC(a!, (m ?? 1) - 1, d ?? 1)).getUTCDay();
+}
+
+/** Lista de datas (YYYY-MM-DD) a partir de uma data inicial. Só calendário, sem regra de agenda. */
+export const diasAPartirDe = (inicioISO: string, quantidade: number) =>
+  Array.from({ length: Math.max(0, quantidade) }, (_, i) => somarDias(inicioISO, i));
+
+/** "YYYY-MM-DDTHH:MM" de um instante, no fuso da barbearia. */
+export function isoParaLocal(iso: string, fuso = FUSO_PADRAO) {
+  const { dataISO, minutos } = agoraNoFuso(fuso, new Date(iso));
+  return `${dataISO}T${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
+}
+
+/** Converte hora local da barbearia ("YYYY-MM-DDTHH:MM") para instante ISO. */
+export function localParaISO(local: string, fuso = FUSO_PADRAO) {
+  const [d = "", h = "00:00"] = local.split("T");
+  const [a, m, dd] = d.split("-").map(Number);
+  const [hh, mm] = h.split(":").map(Number);
+  const alvo = Date.UTC(a!, (m ?? 1) - 1, dd ?? 1, hh ?? 0, mm ?? 0);
+  let t = alvo;
+  for (let i = 0; i < 2; i++) {
+    const [ld = "", lh = "00:00"] = isoParaLocal(new Date(t).toISOString(), fuso).split("T");
+    const [la, lm, ldd] = ld.split("-").map(Number);
+    const [lhh, lmm] = lh.split(":").map(Number);
+    t += alvo - Date.UTC(la!, (lm ?? 1) - 1, ldd ?? 1, lhh ?? 0, lmm ?? 0);
+  }
+  return new Date(t).toISOString();
+}
+
+export const prazoTexto = (min = 120) =>
+  min % 60 === 0 ? `${min / 60} h` : `${min} min`;

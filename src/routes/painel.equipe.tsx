@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { AlertTriangle, Pencil, Plus, Star, Trash2 } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
@@ -27,13 +29,28 @@ export const Route = createFileRoute("/painel/equipe")({
 });
 
 function Equipe() {
-  const { barbeiros, salvarBarbeiro, removerBarbeiro } = useTenant();
+  const {
+    barbeiros,
+    servicos,
+    barbeiroServicos,
+    barbeiroHorarios,
+    salvarBarbeiro,
+    removerBarbeiro,
+    definirServicosDoBarbeiro,
+  } = useTenant();
   const [editando, setEditando] = useState<Barbeiro | null>(null);
   const [aberto, setAberto] = useState(false);
   const [excluir, setExcluir] = useState<Barbeiro | null>(null);
+  const [faz, setFaz] = useState<string[]>([]);
 
   const abrir = (b: Barbeiro | null) => {
     setEditando(b);
+    // Barbeiro novo: todos os serviços marcados por padrão.
+    setFaz(
+      b
+        ? barbeiroServicos.filter((v) => v.barbeiro_id === b.id).map((v) => v.servico_id)
+        : servicos.map((s) => s.id),
+    );
     setAberto(true);
   };
 
@@ -89,6 +106,17 @@ function Equipe() {
               ))}
             </div>
             <p className="mt-3 text-sm text-muted-foreground">{b.horarios}</p>
+            {!barbeiroHorarios.some((h) => h.barbeiro_id === b.id) && (
+              <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <span>
+                  Sem expediente — clientes não veem horários com {b.nome}.{" "}
+                  <Link to="/painel/horarios" className="underline">
+                    Configurar
+                  </Link>
+                </span>
+              </p>
+            )}
             <div className="mt-4 flex gap-2">
               <Button variant="outline" className="flex-1 rounded-full" onClick={() => abrir(b)}>
                 <Pencil className="mr-1.5 h-4 w-4" /> Editar
@@ -111,8 +139,9 @@ function Equipe() {
         onOpenChange={setAberto}
         titulo={editando ? "Editar barbeiro" : "Adicionar barbeiro"}
         descricao="Esses dados aparecem na página pública da barbearia."
-        onSubmit={(f) => {
-          salvarBarbeiro({
+        onSubmit={async (f) => {
+          const novo = !editando;
+          const id = await salvarBarbeiro({
             id: editando?.id,
             nome: String(f.get("nome") ?? "").trim() || "Sem nome",
             foto: String(f.get("foto") ?? ""),
@@ -123,14 +152,39 @@ function Equipe() {
             avaliacao: Number(f.get("avaliacao") ?? 5) || 5,
             horarios: String(f.get("horarios") ?? ""),
             portfolio: editando?.portfolio ?? [],
-          });
+          }).catch(() => null);
+          if (!id) return void toast.error("Não foi possível salvar o barbeiro");
+          await definirServicosDoBarbeiro(id, faz).catch(() => toast.error("Não foi possível salvar os serviços"));
           setAberto(false);
-          toast.success(editando ? "Barbeiro atualizado" : "Barbeiro adicionado");
+          toast.success(
+            novo ? "Barbeiro adicionado com o expediente padrão da barbearia" : "Barbeiro atualizado",
+          );
         }}
       >
         <Campo label="Nome">
           <Input name="nome" defaultValue={editando?.nome} required />
         </Campo>
+        <div>
+          <p className="text-sm font-medium">Serviços que faz</p>
+          {!editando && (
+            <p className="text-xs text-muted-foreground">
+              O expediente padrão da barbearia é copiado para ele; ajuste depois em “Horários”.
+            </p>
+          )}
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            {servicos.map((s) => (
+              <label key={s.id} className="flex items-center gap-2 text-sm">
+                <Checkbox
+                  checked={faz.includes(s.id)}
+                  onCheckedChange={(c) =>
+                    setFaz(c === true ? [...faz, s.id] : faz.filter((x) => x !== s.id))
+                  }
+                />
+                {s.nome}
+              </label>
+            ))}
+          </div>
+        </div>
         <UploadFoto
           key={editando?.id ?? "novo-barbeiro"}
           name="foto"

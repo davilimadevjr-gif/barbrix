@@ -3,7 +3,7 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
-import type { Barbearia, Barbeiro, Bloqueio, Horario, Produto, Servico } from "./tipos";
+import type { Barbearia, Barbeiro, BarbeiroServico, Bloqueio, Horario, Produto, RespostaAgenda, Servico } from "./tipos";
 
 function clientePublico() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
@@ -29,6 +29,7 @@ export interface CatalogoPublico {
   produtos: Produto[];
   horarios: Horario[];
   bloqueios: Bloqueio[];
+  barbeiro_servicos: BarbeiroServico[];
   captchaSiteKey: string;
 }
 
@@ -68,9 +69,55 @@ async function captchaValido(token: string, ip: string) {
   return j.success === true;
 }
 
+/** Segredo do link assinado. Só existe no servidor; nunca é logado nem devolvido. */
+function segredoToken() {
+  const s = process.env["AGENDA_TOKEN_SECRET"];
+  if (!s) throw new Error("Configuração do servidor incompleta");
+  return s;
+}
+
+const FALHA = { ok: false as const, codigo: "erro", erro: "Não foi possível concluir agora. Tente novamente." };
+
+function resposta(r: unknown) {
+  const res = r as RespostaAgenda | null;
+  if (!res?.ok) return { ok: false as const, codigo: res?.codigo ?? "erro", erro: res?.erro ?? "Não foi possível concluir." };
+  return { ...res, ok: true as const };
+}
+
+const dataHora = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
+
+/** Horários livres da página pública (o banco calcula tudo: expediente, folgas, duração, antecedência, fuso). */
+export const buscarHorariosPublico = createServerFn({ method: "GET" })
+  .inputValidator((input) =>
+    z
+      .object({
+        slug: z.string().min(1).max(80),
+        servico_id: z.string().uuid(),
+        barbeiro_id: z.string().uuid().nullable(),
+        data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const { data: linhas, error } = await clientePublico().rpc("buscar_horarios_publico", {
+      _slug: data.slug,
+      _servico_id: data.servico_id,
+      _barbeiro_id: data.barbeiro_id as string,
+      _data: data.data,
+    });
+    if (error) return { ok: false as const, horarios: [] as { horario: string; inicio: string }[] };
+    return {
+      ok: true as const,
+      horarios: ((linhas ?? []) as { horario: string; inicio: string }[]).map((l) => ({
+        horario: l.horario,
+        inicio: l.inicio,
+      })),
+    };
+  });
+
 /**
- * Agendamento da página pública. A barbearia é encontrada pelo link (slug) no banco,
- * o preço é calculado no banco e as regras de agenda e limites ficam em agendar_publico.
+ * Agendamento da página pública. A barbearia é encontrada pelo link (slug) no banco;
+ * preço, disponibilidade e limites ficam em criar_agendamento. Devolve o link assinado.
  */
 export const agendarPublico = createServerFn({ method: "POST" })
   .inputValidator((input) =>
@@ -80,7 +127,7 @@ export const agendarPublico = createServerFn({ method: "POST" })
         barbeiro_id: z.string().uuid().nullable(),
         servico_id: z.string().uuid(),
         produto_id: z.string().uuid().nullable(),
-        data_hora: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/),
+        data_hora: dataHora,
         cliente: z.string().trim().min(1).max(120),
         whatsapp: z.string().trim().max(30),
         captcha: z.string().max(4096).default(""),
@@ -93,10 +140,10 @@ export const agendarPublico = createServerFn({ method: "POST" })
       getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() ??
       "desconhecido";
     if (!(await captchaValido(data.captcha, ip))) {
-      return { ok: false as const, erro: "Não conseguimos confirmar que você não é um robô. Tente de novo." };
+      return { ok: false as const, codigo: "captcha", erro: "Não conseguimos confirmar que você não é um robô. Tente de novo." };
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: r, error } = await supabaseAdmin.rpc("agendar_publico", {
+    const { data: r, error } = await supabaseAdmin.rpc("criar_agendamento", {
       _slug: data.slug,
       _barbeiro_id: data.barbeiro_id as string,
       _servico_id: data.servico_id,
@@ -105,11 +152,84 @@ export const agendarPublico = createServerFn({ method: "POST" })
       _cliente: data.cliente,
       _whatsapp: data.whatsapp,
       _chave_ip: await hash(ip),
+      _segredo: segredoToken(),
     });
-    if (error) return { ok: false as const, erro: "Não foi possível agendar agora. Tente novamente." };
-    const res = r as { ok: boolean; erro?: string; barbearia_id?: string; total?: number };
-    if (!res.ok) return { ok: false as const, erro: res.erro ?? "Não foi possível agendar." };
+    if (error) return FALHA;
+    const res = resposta(r);
+    if (!res.ok) return res;
     const { enviarPushBarbearia } = await import("./push.functions");
-    await enviarPushBarbearia(res.barbearia_id!).catch(() => {});
-    return { ok: true as const, total: Number(res.total ?? 0) };
+    const barbeariaId = (r as { barbearia_id?: string }).barbearia_id;
+    if (barbeariaId) await enviarPushBarbearia(barbeariaId).catch(() => {});
+    return { ok: true as const, total: Number(res.total ?? 0), token: res.token ?? "", barbeiro_id: res.barbeiro_id ?? null };
+  });
+
+export interface DetalhesAgendamento {
+  ok: true;
+  id: string;
+  status: string;
+  inicio: string;
+  data_hora: string;
+  cliente: string;
+  total: number;
+  servico: { id: string | null; nome: string | null; duracao: number | null };
+  barbeiro: { id: string | null; nome: string | null };
+  barbearia: {
+    nome: string;
+    slug: string;
+    whatsapp: string;
+    fuso: string;
+    cor_destaque: string;
+    prazo_cancelamento_min: number;
+    antecedencia_max_dias: number;
+  };
+  pode_alterar: boolean;
+  motivo: string | null;
+}
+
+const token = z.string().min(10).max(200);
+
+/** Detalhes do agendamento pelo link assinado (sem login). */
+export const detalhesPorToken = createServerFn({ method: "GET" })
+  .inputValidator((input) => z.object({ token }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: r, error } = await supabaseAdmin.rpc("detalhes_agendamento", {
+      _token: data.token,
+      _segredo: segredoToken(),
+    });
+    if (error) return FALHA;
+    const res = r as { ok: boolean; codigo?: string; erro?: string };
+    if (!res?.ok) return { ok: false as const, codigo: res?.codigo ?? "erro", erro: res?.erro ?? "Link inválido." };
+    return r as unknown as DetalhesAgendamento;
+  });
+
+export const cancelarPorToken = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ id: z.string().uuid(), token }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: r, error } = await supabaseAdmin.rpc("cancelar_agendamento", {
+      _id: data.id,
+      _token: data.token,
+      _telefone: null as unknown as string,
+      _segredo: segredoToken(),
+    });
+    if (error) return FALHA;
+    return resposta(r);
+  });
+
+export const remarcarPorToken = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ id: z.string().uuid(), token, data_hora: dataHora }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: r, error } = await supabaseAdmin.rpc("remarcar_agendamento", {
+      _id: data.id,
+      _token: data.token,
+      _telefone: null as unknown as string,
+      _data_hora: data.data_hora,
+      _segredo: segredoToken(),
+    });
+    if (error) return FALHA;
+    const res = resposta(r);
+    if (!res.ok) return res;
+    return { ok: true as const, token: res.token ?? "" };
   });

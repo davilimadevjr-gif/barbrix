@@ -22,6 +22,13 @@
       "when": 1795054613740,
       "tag": "0002_motor_agenda_etapa_a",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795055039203,
+      "tag": "0003_motor_agenda_etapa_b",
+      "breakpoints": true
     }
   ]
 }
