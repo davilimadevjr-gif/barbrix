@@ -11,6 +11,8 @@ import { UploadFoto } from "@/components/painel/upload-foto";
 import { useTenant } from "@/lib/tenant";
 import { FUSO_PADRAO, FUSOS_BR } from "@/lib/tipos";
 import { LogoBarbearia } from "@/components/logo-barbearia";
+import { IconesRedes } from "@/components/redes-sociais";
+import { REDES, normalizarRedes, type RedesSociais } from "@/lib/redes";
 
 export const Route = createFileRoute("/painel/personalizacao")({
   head: () => ({
@@ -48,6 +50,9 @@ function Personalizacao() {
     cor_destaque: barbearia.cor_destaque,
     fuso: barbearia.fuso ?? FUSO_PADRAO,
   });
+  const inicial = barbearia.redes_sociais ?? {};
+  const [redes, setRedes] = useState<RedesSociais>({ ...inicial, outro: inicial.outro ?? { nome: "", url: "" } });
+  const { redes: redesOk, erros: errosRedes } = normalizarRedes(redes);
   const [maxAbertos, setMaxAbertos] = useState(barbearia.max_agendamentos_abertos ?? 2);
 
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -68,8 +73,13 @@ function Personalizacao() {
               className="rounded-full"
               onClick={async () => {
                 try {
+                if (Object.keys(errosRedes).length) {
+                  toast.error("Corrija os links das redes sociais antes de salvar.");
+                  return;
+                }
                 await salvarBarbearia({
                   ...form,
+                  redes_sociais: redesOk,
                   max_agendamentos_abertos: Math.min(20, Math.max(1, maxAbertos)),
                   slug: form.slug
                     .toLowerCase()
@@ -182,6 +192,43 @@ function Personalizacao() {
               ))}
             </div>
           </div>
+          <div className="space-y-3 border-t border-border pt-5">
+            <div>
+              <Label>Redes sociais</Label>
+              <p className="text-xs text-muted-foreground">Só aparecem na página pública os campos preenchidos.</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {REDES.map(({ chave, nome, dica }) => (
+                <Campo key={chave} label={nome}>
+                  <Input
+                    placeholder={dica}
+                    value={redes[chave] ?? ""}
+                    aria-invalid={!!errosRedes[chave]}
+                    onChange={(e) => setRedes((r) => ({ ...r, [chave]: e.target.value }))}
+                  />
+                  {errosRedes[chave] && <p className="mt-1 text-xs text-destructive">{errosRedes[chave]}</p>}
+                </Campo>
+              ))}
+            </div>
+            <div className="grid gap-3 sm:grid-cols-[1fr_2fr]">
+              <Campo label="Outro (nome)">
+                <Input
+                  maxLength={40}
+                  placeholder="Ex.: Cardápio"
+                  value={redes.outro?.nome ?? ""}
+                  onChange={(e) => setRedes((r) => ({ ...r, outro: { nome: e.target.value, url: r.outro?.url ?? "" } }))}
+                />
+              </Campo>
+              <Campo label="Outro (link)">
+                <Input
+                  placeholder="https://..."
+                  value={redes.outro?.url ?? ""}
+                  onChange={(e) => setRedes((r) => ({ ...r, outro: { nome: r.outro?.nome ?? "", url: e.target.value } }))}
+                />
+              </Campo>
+            </div>
+            {errosRedes.outro && <p className="text-xs text-destructive">{errosRedes.outro}</p>}
+          </div>
         </div>
 
         <div className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
@@ -201,6 +248,7 @@ function Personalizacao() {
               <LogoBarbearia logo={form.logo} nome={form.nome} className="h-14 w-14 rounded-2xl text-lg ring-4 ring-card" />
               <h3 className="mt-3 font-display text-xl font-bold">{form.nome}</h3>
               <p className="text-sm text-muted-foreground">{form.endereco}</p>
+              <IconesRedes redes={redesOk} className="mt-3" />
               <div className="mt-4 flex gap-3">
                 {barbeiros.slice(0, 3).map((b) => (
                   <div key={b.id} className="min-w-0 flex-1 rounded-xl border border-border p-2 text-center">

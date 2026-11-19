@@ -1,5 +1,6 @@
 import { createFileRoute, Link, Outlet, notFound } from "@tanstack/react-router";
 import { MapPin, Phone } from "lucide-react";
+import { IconesRedes } from "@/components/redes-sociais";
 import { LogoBarbearia } from "@/components/logo-barbearia";
 import { getBarbeariaPublica } from "@/lib/publico.functions";
 import { TenantProvider, useTenant } from "@/lib/tenant";
@@ -81,6 +82,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
               <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
                 <Phone className="h-3.5 w-3.5 shrink-0" /> {barbearia.whatsapp}
               </p>
+              <IconesRedes redes={barbearia.redes_sociais} className="mt-3" />
             </div>
           </div>
           <nav className="mt-5 grid grid-cols-3 gap-1 rounded-full bg-muted p-1">

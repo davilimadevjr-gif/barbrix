@@ -177,6 +177,7 @@ export type Database = {
           passo_grade: number
           plano: string
           prazo_cancelamento_min: number
+          redes_sociais: Json
           slug: string
           whatsapp: string
         }
@@ -197,6 +198,7 @@ export type Database = {
           passo_grade?: number
           plano?: string
           prazo_cancelamento_min?: number
+          redes_sociais?: Json
           slug: string
           whatsapp?: string
         }
@@ -217,6 +219,7 @@ export type Database = {
           passo_grade?: number
           plano?: string
           prazo_cancelamento_min?: number
+          redes_sociais?: Json
           slug?: string
           whatsapp?: string
         }

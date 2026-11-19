@@ -19,6 +19,7 @@ export interface Barbearia {
   antecedencia_max_dias?: number;
   prazo_cancelamento_min?: number;
   disponivel?: boolean;
+  redes_sociais?: import("./redes").RedesSociais;
 }
 
 export interface Barbeiro {

@@ -1,10 +1,5 @@
 # Roadmap
-
-- [x] Etapa B do motor de agenda
-- [x] Cobrança Stripe com planos e limites (modo teste)
-- [ ] Número oficial do WhatsApp do plano Sob medida (aguardando resposta)
-- [x] Atendente IA (cérebro + simulador)
-- [x] Conectar o Atendente IA ao WhatsApp (código pronto)
-- [ ] Criar app na Meta e informar App Secret + token de verificação (aguardando usuário)
-- [ ] Submeter modelos barbrix_lembrete e barbrix_retomada à Meta (aguardando usuário)
-- [ ] Etapa C: remover funções/trava antigas após 1 semana estável
+- [x] Bloco 1 — Redes sociais (Personalização + página pública)
+- [ ] Bloco 2 — Clientes: recência, métricas, cards, filtros/CSV, automações (opt-out/LGPD)
+- [ ] Bloco 3 — Financeiro (abas, período, comparação, despesas, painel personalizável)
+- [ ] Pré-requisitos: login de barbeiro, pedidos da loja, forma de pagamento, aniversário e status "falta"
