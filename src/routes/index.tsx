@@ -12,6 +12,7 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
 import heroImg from "@/assets/hero-barbearia.jpg";
 import { Button } from "@/components/ui/button";
 import {
@@ -82,6 +83,7 @@ const diferenciais = [
 const planos = [
   {
     nome: "Mensal",
+    id: "mensal",
     preco: "R$50",
     destaque: true,
     itens: [
@@ -94,6 +96,7 @@ const planos = [
   },
   {
     nome: "Pro",
+    id: "pro",
     preco: "R$120",
     destaque: false,
     itens: [
@@ -106,6 +109,7 @@ const planos = [
   },
   {
     nome: "Sob medida",
+    id: null,
     preco: "Falar",
     destaque: false,
     itens: ["Rede de barbearias", "Domínio próprio", "Onboarding assistido", "SLA dedicado"],
@@ -272,7 +276,23 @@ function Landing() {
                   className="mt-7 w-full rounded-full"
                   variant={p.destaque ? "default" : "outline"}
                 >
-                  <Link to="/auth" search={{ modo: "criar" }}>Começar agora</Link>
+                  {p.id ? (
+                    <Link
+                      to="/auth"
+                      search={{ modo: "criar" }}
+                      onClick={() => localStorage.setItem("barbrix_plano", p.id!)}
+                    >
+                      Assinar {p.nome}
+                    </Link>
+                  ) : (
+                    <a
+                      href={`https://wa.me/${WHATSAPP_COMERCIAL}?text=${encodeURIComponent("Olá! Quero um plano sob medida do Barbrix.")}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Falar no WhatsApp
+                    </a>
+                  )}
                 </Button>
               </div>
             ))}

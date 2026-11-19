@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, CreditCard, ExternalLink, FileText, MessageCircle } from "lucide-react";
@@ -144,6 +144,14 @@ function Assinatura() {
     else setCheckoutPlano(p);
   };
 
+  useEffect(() => {
+    if (q.isPending || q.isError) return;
+    const escolhido = localStorage.getItem("barbrix_plano");
+    if (escolhido !== "mensal" && escolhido !== "pro") return;
+    localStorage.removeItem("barbrix_plano");
+    if (!ativa) setCheckoutPlano(escolhido);
+  }, [q.isPending, q.isError, ativa]);
+
   const proximaCobranca = a?.cancel_at_period_end
     ? `Acesso até ${dataBR(a.current_period_end)} (não renova)`
     : a?.status === "trialing"
@@ -156,6 +164,11 @@ function Assinatura() {
     <>
       <PaymentTestModeBanner />
       <PageHeader titulo="Assinatura" sub="Plano da sua barbearia no Barbrix." />
+      {s?.acesso === "leitura" && !a?.stripe_subscription_id && (
+        <div className="mb-5 rounded-2xl border border-brand bg-brand-soft p-4 text-sm">
+          Falta só o pagamento. Escolha um plano para liberar seu painel e sua página de agendamento.
+        </div>
+      )}
       {q.isError && <p className="mb-4 text-sm text-destructive">{(q.error as Error).message}</p>}
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="rounded-2xl border border-brand bg-card p-6 shadow-[var(--shadow-lift)] lg:col-span-2">
