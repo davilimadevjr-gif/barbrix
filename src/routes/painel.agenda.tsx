@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, CalendarClock, Check, CheckCheck, GripVertical, Plus, X, UserX } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/painel/page-header";
 import { StatusBadge } from "@/components/painel/status-badge";
 import { Campo } from "@/components/painel/form-dialog";
@@ -246,6 +247,26 @@ function Agenda() {
                           </p>
                         </div>
                         <StatusBadge status={ag.status} />
+                        {ag.status === "concluido" && (
+                          <select
+                            aria-label="Forma de pagamento"
+                            className="h-9 rounded-md border border-input bg-background px-2 text-xs"
+                            defaultValue={(ag as { forma_pagamento?: string | null }).forma_pagamento ?? ""}
+                            onChange={async (e) => {
+                              const { data, error } = await supabase.rpc("painel_forma_pagamento", { _id: ag.id, _forma: (e.target.value || null) as string });
+                              const r = data as { ok?: boolean; erro?: string } | null;
+                              if (error || !r?.ok) toast.error(r?.erro ?? "Não foi possível salvar.");
+                              else toast.success("Forma de pagamento salva");
+                            }}
+                          >
+                            <option value="">Pagamento?</option>
+                            <option value="dinheiro">Dinheiro</option>
+                            <option value="pix">Pix</option>
+                            <option value="debito">Débito</option>
+                            <option value="credito">Crédito</option>
+                            <option value="outro">Outro</option>
+                          </select>
+                        )}
                         <div className="flex gap-1">
                           <Button size="icon" variant="ghost" aria-label="Confirmar" onClick={() => status(ag, "confirmado", `${ag.cliente} confirmado`)}>
                             <Check className="h-4 w-4" />

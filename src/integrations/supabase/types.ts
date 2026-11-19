@@ -24,6 +24,7 @@ export type Database = {
           data_hora: string
           encaixe: boolean
           fim: string | null
+          forma_pagamento: string | null
           id: string
           inicio: string | null
           lido: boolean
@@ -42,6 +43,7 @@ export type Database = {
           data_hora: string
           encaixe?: boolean
           fim?: string | null
+          forma_pagamento?: string | null
           id?: string
           inicio?: string | null
           lido?: boolean
@@ -60,6 +62,7 @@ export type Database = {
           data_hora?: string
           encaixe?: boolean
           fim?: string | null
+          forma_pagamento?: string | null
           id?: string
           inicio?: string | null
           lido?: boolean
@@ -445,6 +448,7 @@ export type Database = {
           id: string
           nome: string
           portfolio: string[]
+          user_id: string | null
         }
         Insert: {
           ativo?: boolean
@@ -457,6 +461,7 @@ export type Database = {
           id?: string
           nome: string
           portfolio?: string[]
+          user_id?: string | null
         }
         Update: {
           ativo?: boolean
@@ -469,6 +474,7 @@ export type Database = {
           id?: string
           nome?: string
           portfolio?: string[]
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -617,6 +623,44 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "conversas_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      despesas: {
+        Row: {
+          barbearia_id: string
+          categoria: string
+          created_at: string
+          data: string
+          descricao: string
+          id: string
+          valor: number
+        }
+        Insert: {
+          barbearia_id: string
+          categoria?: string
+          created_at?: string
+          data: string
+          descricao?: string
+          id?: string
+          valor: number
+        }
+        Update: {
+          barbearia_id?: string
+          categoria?: string
+          created_at?: string
+          data?: string
+          descricao?: string
+          id?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "despesas_barbearia_id_fkey"
             columns: ["barbearia_id"]
             isOneToOne: false
             referencedRelation: "barbearias"
@@ -951,6 +995,138 @@ export type Database = {
           },
         ]
       }
+      painel_prefs: {
+        Row: {
+          barbearia_id: string
+          chave: string
+          updated_at: string
+          user_id: string
+          valor: Json
+        }
+        Insert: {
+          barbearia_id: string
+          chave: string
+          updated_at?: string
+          user_id: string
+          valor?: Json
+        }
+        Update: {
+          barbearia_id?: string
+          chave?: string
+          updated_at?: string
+          user_id?: string
+          valor?: Json
+        }
+        Relationships: [
+          {
+            foreignKeyName: "painel_prefs_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pedido_itens: {
+        Row: {
+          barbearia_id: string
+          id: string
+          pedido_id: string
+          preco: number
+          produto_id: string | null
+          quantidade: number
+        }
+        Insert: {
+          barbearia_id: string
+          id?: string
+          pedido_id: string
+          preco?: number
+          produto_id?: string | null
+          quantidade?: number
+        }
+        Update: {
+          barbearia_id?: string
+          id?: string
+          pedido_id?: string
+          preco?: number
+          produto_id?: string | null
+          quantidade?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedido_itens_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedido_itens_pedido_id_fkey"
+            columns: ["pedido_id"]
+            isOneToOne: false
+            referencedRelation: "pedidos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedido_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pedidos: {
+        Row: {
+          barbearia_id: string
+          barbeiro_id: string | null
+          cliente: string
+          cliente_whatsapp: string
+          created_at: string
+          forma_pagamento: string | null
+          id: string
+          status: string
+          total: number
+        }
+        Insert: {
+          barbearia_id: string
+          barbeiro_id?: string | null
+          cliente?: string
+          cliente_whatsapp?: string
+          created_at?: string
+          forma_pagamento?: string | null
+          id?: string
+          status?: string
+          total?: number
+        }
+        Update: {
+          barbearia_id?: string
+          barbeiro_id?: string | null
+          cliente?: string
+          cliente_whatsapp?: string
+          created_at?: string
+          forma_pagamento?: string | null
+          id?: string
+          status?: string
+          total?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "pedidos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedidos_barbeiro_id_fkey"
+            columns: ["barbeiro_id"]
+            isOneToOne: false
+            referencedRelation: "barbeiros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       planos_limites: {
         Row: {
           atendente_ia: boolean
@@ -997,6 +1173,7 @@ export type Database = {
           created_at: string
           descricao: string
           estoque: number
+          estoque_minimo: number
           foto: string
           id: string
           nome: string
@@ -1009,6 +1186,7 @@ export type Database = {
           created_at?: string
           descricao?: string
           estoque?: number
+          estoque_minimo?: number
           foto?: string
           id?: string
           nome: string
@@ -1021,6 +1199,7 @@ export type Database = {
           created_at?: string
           descricao?: string
           estoque?: number
+          estoque_minimo?: number
           foto?: string
           id?: string
           nome?: string
@@ -1527,6 +1706,15 @@ export type Database = {
         Args: { _segredo: string; _token: string }
         Returns: Json
       }
+      fin_relatorio: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id?: string
+          _fim: string
+          _inicio: string
+        }
+        Returns: Json
+      }
       gerar_token_agendamento: {
         Args: { _id: string; _segredo: string }
         Returns: string
@@ -1653,6 +1841,10 @@ export type Database = {
           _status?: string
           _whatsapp: string
         }
+        Returns: Json
+      }
+      painel_forma_pagamento: {
+        Args: { _forma: string; _id: string }
         Returns: Json
       }
       painel_grade_dia: {
