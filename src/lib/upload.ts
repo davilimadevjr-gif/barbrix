@@ -5,7 +5,9 @@ const DEZ_ANOS = 60 * 60 * 24 * 365 * 10;
 /** Envia um arquivo para o armazenamento e devolve um link utilizável na página pública. */
 export async function enviarFoto(arquivo: File, pasta: string) {
   const ext = (arquivo.name.split(".").pop() || "jpg").toLowerCase();
-  const caminho = `${pasta}/${crypto.randomUUID()}.${ext}`;
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) throw new Error("Entre na sua conta para enviar fotos");
+  const caminho = `${u.user.id}/${pasta}/${crypto.randomUUID()}.${ext}`;
   const { error } = await supabase.storage.from("midia").upload(caminho, arquivo, {
     cacheControl: "31536000",
     upsert: true,
