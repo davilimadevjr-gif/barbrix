@@ -8,6 +8,13 @@
       "when": 1795050159197,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795053298468,
+      "tag": "0001_lancamento_seguranca_fuso_antiabuso",
+      "breakpoints": true
     }
   ]
 }

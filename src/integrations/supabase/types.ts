@@ -94,8 +94,11 @@ export type Database = {
           cor_destaque: string
           created_at: string
           endereco: string
+          fuso: string
           id: string
+          limite_tentativas_hora: number
           logo: string
+          max_agendamentos_abertos: number
           nome: string
           owner_id: string | null
           plano: string
@@ -107,8 +110,11 @@ export type Database = {
           cor_destaque?: string
           created_at?: string
           endereco?: string
+          fuso?: string
           id?: string
+          limite_tentativas_hora?: number
           logo?: string
+          max_agendamentos_abertos?: number
           nome: string
           owner_id?: string | null
           plano?: string
@@ -120,8 +126,11 @@ export type Database = {
           cor_destaque?: string
           created_at?: string
           endereco?: string
+          fuso?: string
           id?: string
+          limite_tentativas_hora?: number
           logo?: string
+          max_agendamentos_abertos?: number
           nome?: string
           owner_id?: string | null
           plano?: string
@@ -435,6 +444,35 @@ export type Database = {
           },
         ]
       }
+      tentativas_agendamento: {
+        Row: {
+          barbearia_id: string
+          chave: string
+          created_at: string
+          id: string
+        }
+        Insert: {
+          barbearia_id: string
+          chave: string
+          created_at?: string
+          id?: string
+        }
+        Update: {
+          barbearia_id?: string
+          chave?: string
+          created_at?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tentativas_agendamento_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -458,6 +496,28 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      agenda_validar_slot: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id: string
+          _data_hora: string
+        }
+        Returns: string
+      }
+      agendar_publico: {
+        Args: {
+          _barbeiro_id: string
+          _chave_ip: string
+          _cliente: string
+          _data_hora: string
+          _produto_id: string
+          _servico_id: string
+          _slug: string
+          _whatsapp: string
+        }
+        Returns: Json
+      }
+      catalogo_publico: { Args: { _slug: string }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -470,6 +530,7 @@ export type Database = {
         Returns: string[]
       }
       owns_barbearia: { Args: { _barbearia_id: string }; Returns: boolean }
+      slug_disponivel: { Args: { _slug: string }; Returns: boolean }
     }
     Enums: {
       app_role: "admin" | "dono"

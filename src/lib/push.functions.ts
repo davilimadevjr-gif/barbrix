@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 
 const b64url = (buf: ArrayBuffer | Uint8Array) => {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -41,9 +40,10 @@ export const chavePublicaPush = createServerFn({ method: "GET" }).handler(async 
 }));
 
 /** Avisa os aparelhos do admin que chegou um novo agendamento (push sem conteúdo sensível). */
-export const avisarNovoAgendamento = createServerFn({ method: "POST" })
-  .inputValidator((input) => z.object({ barbearia_id: z.string().uuid() }).parse(input))
-  .handler(async ({ data }) => {
+// Uso interno do servidor: o id da barbearia vem do banco, nunca do navegador.
+export async function enviarPushBarbearia(barbeariaId: string) {
+  const data = { barbearia_id: barbeariaId };
+  {
     const publica = process.env["VAPID_PUBLIC_KEY"];
     if (!publica || !process.env["VAPID_PRIVATE_JWK"]) return { enviados: 0 };
 
@@ -75,4 +75,5 @@ export const avisarNovoAgendamento = createServerFn({ method: "POST" })
       }
     }
     return { enviados };
-  });
+  }
+}
