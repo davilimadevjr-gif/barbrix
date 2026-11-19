@@ -11,6 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useTenant } from "@/lib/tenant";
 import { responderConversa } from "@/lib/whatsapp.functions";
+import { AvisoPagamentoWA } from "@/components/painel/aviso-pagamento-wa";
 
 export const Route = createFileRoute("/painel/conversas")({
   head: () => ({
@@ -49,6 +50,7 @@ function Conversas() {
   return (
     <div className="space-y-6">
       <PageHeader titulo="Conversas" sub="Mensagens do WhatsApp. Com o número na plataforma da Meta, a equipe responde por aqui." />
+      <AvisoPagamentoWA barbeariaId={barbearia.id} />
       <div className="grid min-h-[34rem] gap-4 lg:grid-cols-[20rem_1fr]">
         <ul className="divide-y divide-border overflow-y-auto rounded-2xl border border-border/60 bg-card" style={{ maxHeight: "40rem" }}>
           {lista.length === 0 && (

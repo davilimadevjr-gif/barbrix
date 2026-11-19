@@ -56,12 +56,32 @@ export function Notificacoes() {
 
   const { data: pedidos = [], refetch: recarregarPedidos } = useQuery({
     queryKey: ["ia-handoffs", barbearia.id],
-    refetchInterval: 30_000,
+    refetchInterval: 10_000,
     queryFn: async () =>
       (await supabase.from("conversas").select("id, telefone, motivo_handoff, canal").eq("barbearia_id", barbearia.id)
         .eq("status", "humano").eq("handoff_visto", false).order("ultima_msg_em", { ascending: false })).data ?? [],
   });
-  const totalAvisos = naoLidos.length + pedidos.length;
+  const { data: cotaEsgotada = false } = useQuery({
+    queryKey: ["ia-cota", barbearia.id],
+    refetchInterval: 60_000,
+    queryFn: async () => {
+      const { data } = await supabase.from("ia_uso_mensal").select("mes, cota_avisada").eq("barbearia_id", barbearia.id).order("mes", { ascending: false }).limit(1).maybeSingle();
+      const mesAtual = new Date().toISOString().slice(0, 7);
+      return !!data?.cota_avisada && String(data.mes).slice(0, 7) === mesAtual;
+    },
+  });
+  // Toca e mostra aviso quando chega um novo pedido de atendimento humano.
+  const pedidosVistos = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (pedidosVistos.current === null) { pedidosVistos.current = new Set(pedidos.map((p) => p.id)); return; }
+    for (const p of pedidos) {
+      if (pedidosVistos.current.has(p.id)) continue;
+      pedidosVistos.current.add(p.id);
+      apitar();
+      toast.warning("Cliente pediu atendimento", { description: `+${p.telefone} · ${p.motivo_handoff || "Atendente IA"}` });
+    }
+  }, [pedidos]);
+  const totalAvisos = naoLidos.length + pedidos.length + (cotaEsgotada ? 1 : 0);
 
   // Aviso instantâneo quando um cliente agenda.
   useEffect(() => {
@@ -178,6 +198,15 @@ export function Notificacoes() {
             </Button>
           )}
         </div>
+        {cotaEsgotada && (
+          <Link to="/painel/atendente" onClick={() => setAberto(false)} className="flex items-start gap-3 border-b border-border px-4 py-3">
+            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-destructive" />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">Cota do Atendente IA esgotada</span>
+              <span className="block text-xs text-muted-foreground">A IA parou de atender novas conversas este mês.</span>
+            </span>
+          </Link>
+        )}
         {pedidos.length > 0 && (
           <ul className="divide-y divide-border border-b border-border">
             {pedidos.map((c) => (
@@ -186,7 +215,7 @@ export function Notificacoes() {
                 <Link to={c.canal === "whatsapp" ? "/painel/conversas" : "/painel/atendente"} className="min-w-0 flex-1" onClick={() => setAberto(false)}>
                   <p className="truncate text-sm font-medium">Cliente pediu atendimento humano</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    {c.telefone} · {c.motivo_handoff || "Atendente IA"}{c.canal === "simulador" ? " (teste)" : ""}
+                    +{c.telefone} · {c.motivo_handoff || "Atendente IA"}{c.canal === "simulador" ? " (teste)" : ""}
                   </p>
                 </Link>
                 <button type="button" className="text-xs text-muted-foreground hover:text-foreground"

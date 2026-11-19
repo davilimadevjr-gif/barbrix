@@ -66,6 +66,15 @@ export async function chamarGraph(token: string, caminho: string, init?: { metho
   }
   return ultimo;
 }
+/** Erros da Meta que indicam falta de forma de pagamento na conta WhatsApp Business. */
+export const ERRO_PAGAMENTO = new Set([131042]);
+export const ehErroPagamento = (e?: { code?: number; message?: string; title?: string } | null) =>
+  !!e && (ERRO_PAGAMENTO.has(Number(e.code)) || /payment|pagamento/i.test(`${e.title ?? ""} ${e.message ?? ""}`));
+export const AVISO_PAGAMENTO = "A Meta recusou o envio porque a conta do WhatsApp Business não tem forma de pagamento válida. Cadastre um cartão no WhatsApp Manager → Configurações de pagamento.";
+async function marcarPagamento(db: Admin, barbeariaId: string, problema: boolean) {
+  await db.from("whatsapp_config").update(problema ? { alerta_pagamento: AVISO_PAGAMENTO, alerta_pagamento_em: new Date().toISOString() } : { alerta_pagamento: null, alerta_pagamento_em: null })
+    .eq("barbearia_id", barbeariaId);
+}
 const erroDe = (c: Record<string, unknown>) => ((c["error"] as { message?: string } | undefined)?.message ?? "Falha no WhatsApp").slice(0, 300);
 
 async function configDa(db: Admin, barbeariaId: string) {
@@ -85,6 +94,7 @@ export async function enviarWA(barbeariaId: string, para: string, conteudo: Reco
   });
   if (!r.ok) {
     await db.from("whatsapp_config").update({ ultimo_erro: erroDe(r.corpo) }).eq("barbearia_id", barbeariaId);
+    if (ehErroPagamento(r.corpo["error"] as never)) { await marcarPagamento(db, barbeariaId, true); return { ok: false as const, erro: AVISO_PAGAMENTO }; }
     return { ok: false as const, erro: erroDe(r.corpo) };
   }
   const id = (r.corpo["messages"] as { id: string }[] | undefined)?.[0]?.id;
@@ -103,9 +113,9 @@ export async function enviarEGravar(barbeariaId: string, conversaId: string, tel
   return r;
 }
 
-async function avisarDono(barbeariaId: string) {
+async function avisarDono(barbeariaId: string, aviso: { title: string; body: string; url?: string; tag?: string }) {
   const { enviarPushBarbearia } = await import("./push.functions");
-  await enviarPushBarbearia(barbeariaId).catch(() => {});
+  await enviarPushBarbearia(barbeariaId, aviso).catch(() => {});
 }
 
 // ---------- inbox ----------
@@ -116,7 +126,7 @@ interface MsgMeta {
   interactive?: { button_reply?: { id: string; title: string } };
   context?: { id?: string };
 }
-interface StatusMeta { id: string; status: string; recipient_id: string; errors?: { title?: string; message?: string }[] }
+interface StatusMeta { id: string; status: string; recipient_id: string; errors?: { code?: number; title?: string; message?: string }[] }
 
 /** Guarda cada mensagem/status do POST como uma linha (dedupe pela chave única). Devolve ids a processar. */
 export async function guardarEventos(payload: Record<string, unknown>) {
@@ -160,6 +170,10 @@ export async function processarEvento(id: string) {
       if (m && (ORDEM[s.status] ?? 0) > (ORDEM[m.status_entrega ?? "aceita"] ?? 0))
         await db.from("mensagens").update({ status_entrega: s.status, erro_envio: s.errors?.[0]?.message ?? s.errors?.[0]?.title ?? null }).eq("id", m.id);
       await db.from("lembretes").update({ status: s.status, erro: s.errors?.[0]?.message ?? null }).eq("wa_message_id", s.id).neq("status", "read");
+      if (ev.barbearia_id) {
+        if (s.status === "failed" && ehErroPagamento(s.errors?.[0])) await marcarPagamento(db, ev.barbearia_id, true);
+        else if (s.status === "delivered" || s.status === "read") await marcarPagamento(db, ev.barbearia_id, false);
+      }
     } else if (ev.barbearia_id) {
       await tratarMensagem(ev.barbearia_id, (v["messages"] as MsgMeta[])[0]!);
     }
@@ -173,13 +187,26 @@ async function tratarMensagem(barbeariaId: string, m: MsgMeta) {
   const db = await admin();
   const cfg = await configDa(db, barbeariaId);
   if (!cfg?.ativo) return;
+  // Mensagem vinda do próprio número da barbearia: ignora para não entrar em loop.
+  const proprio = (cfg.numero_exibicao ?? "").replace(/\D/g, "");
+  if (proprio && m.from.replace(/\D/g, "") === proprio) return;
 
   // Botões do lembrete (Confirmar / Cancelar)
   const botao = m.button?.payload ?? m.button?.text ?? m.interactive?.button_reply?.id;
   if (botao && m.context?.id) {
     const acao = /cancel/i.test(botao) ? "cancelar" : "confirmar";
     const { data } = await db.rpc("wa_resposta_lembrete", { _barbearia_id: barbeariaId, _telefone: m.from, _wa_contexto: m.context.id, _acao: acao });
-    const r = data as { ok: boolean; erro?: string } | null;
+    const r = data as { ok: boolean; erro?: string; codigo?: string } | null;
+    if (!r?.ok && r?.codigo === "fora_do_prazo") {
+      // não cancela: responde com o prazo e passa para a equipe
+      const motivo = "Pediu para cancelar fora do prazo";
+      const { data: convId } = await db.rpc("wa_handoff", { _barbearia_id: barbeariaId, _telefone: m.from, _motivo: motivo, _texto_cliente: `[Botão] ${botao}` });
+      const txt = `${r.erro} Já avisei a equipe, que vai te responder por aqui.`;
+      if (convId) await enviarEGravar(barbeariaId, convId as string, m.from, txt, "ia");
+      else await enviarWA(barbeariaId, m.from, { type: "text", text: { body: txt } });
+      await avisarDono(barbeariaId, { title: "Cliente pediu atendimento", body: `+${m.from} · ${motivo}`, url: "/painel/conversas", tag: `handoff-${m.from}` });
+      return;
+    }
     const txt = r?.ok
       ? acao === "cancelar" ? "Pronto, seu horário foi cancelado. Se quiser marcar outro, é só chamar." : "Horário confirmado! Te esperamos. ✂️"
       : (r?.erro ?? "Não consegui atualizar seu horário. Vou chamar a equipe.");
@@ -194,7 +221,7 @@ async function tratarMensagem(barbeariaId: string, m: MsgMeta) {
     if (r.codigo === "tamanho") await enviarWA(barbeariaId, m.from, { type: "text", text: { body: "Sua mensagem ficou muito longa. Pode resumir em até 1000 caracteres?" } });
     return; // desativado, sem plano, duplicada ou limite: não responde
   }
-  if (r.status === "humano" && !r.resposta) { await avisarDono(barbeariaId); return; }
+  if (r.status === "humano" && !r.resposta) return; // equipe já foi avisada no handoff; o sino mostra a nova mensagem
   if (r.nova && r.conversaId) await enviarEGravar(barbeariaId, r.conversaId, m.from, AVISO_LGPD, "ia");
   if (m.type !== "text" && r.conversaId) { await enviarEGravar(barbeariaId, r.conversaId, m.from, SO_TEXTO, "ia"); return; }
   if (r.resposta && r.conversaId) {
@@ -220,13 +247,15 @@ export async function processarPendentes(limite = 20) {
 // ---------- lembretes ----------
 export async function enviarLembretes() {
   const db = await admin();
-  const { data: cfgs } = await db.from("whatsapp_config").select("barbearia_id, lembrete_horas, template_lembrete, idioma_template").eq("ativo", true);
+  const { data: cfgs } = await db.from("whatsapp_config").select("barbearia_id, lembrete_horas, template_lembrete, template_aviso, idioma_template").eq("ativo", true);
   let enviados = 0;
   for (const c of cfgs ?? []) {
-    const horas = [...(c.lembrete_horas ?? [])].sort((a, b) => b - a);
+    // 1º lembrete (maior antecedência) tem Confirmar/Cancelar; o 2º só avisa.
+    const horas = [...(c.lembrete_horas ?? [])].sort((a, b) => b - a).slice(0, 2);
     const { data: barb } = await db.from("barbearias").select("nome").eq("id", c.barbearia_id).single();
     for (let i = 0; i < horas.length; i++) {
       const h = horas[i]!;
+      const tipo = i === 0 ? "confirmar" : "aviso";
       const menor = horas[i + 1] ?? 0;
       const agora = Date.now();
       const { data: ags } = await db.from("agendamentos").select("id, cliente, cliente_whatsapp, data_hora, servicos(nome)")
@@ -236,14 +265,14 @@ export async function enviarLembretes() {
         if ((a.cliente_whatsapp ?? "").replace(/\D/g, "").length < 10) continue;
         // reserva antes de enviar: a trava única impede lembrete duplicado
         const { data: res } = await db.from("lembretes").upsert(
-          { barbearia_id: c.barbearia_id, agendamento_id: a.id, horas: h, canal: "whatsapp", status: "enviando" },
+          { barbearia_id: c.barbearia_id, agendamento_id: a.id, horas: h, tipo, canal: "whatsapp", status: "enviando" },
           { onConflict: "agendamento_id,horas", ignoreDuplicates: true }).select("id");
         if (!res?.[0]) continue;
         const servico = (a.servicos as { nome?: string } | null)?.nome ?? "seu horário";
         const r = await enviarWA(c.barbearia_id, a.cliente_whatsapp, {
           type: "template",
           template: {
-            name: c.template_lembrete, language: { code: c.idioma_template },
+            name: tipo === "confirmar" ? c.template_lembrete : c.template_aviso, language: { code: c.idioma_template },
             components: [{ type: "body", parameters: [a.cliente.split(" ")[0] ?? a.cliente, barb?.nome ?? "", servico, `${a.data_hora.slice(8, 10)}/${a.data_hora.slice(5, 7)}`, a.data_hora.slice(11, 16)].map((t) => ({ type: "text", text: t })) }],
           },
         });
@@ -253,4 +282,20 @@ export async function enviarLembretes() {
     }
   }
   return enviados;
+}
+
+// ---------- webhook ----------
+/** Trata o POST da Meta. Respostas são fixas: nunca ecoam segredo, assinatura ou detalhes internos. */
+export async function receberWebhook(request: Request, emSegundoPlano?: (p: Promise<unknown>) => void) {
+  const corpo = await request.text();
+  if (corpo.length > 2_000_000) return new Response("Too large", { status: 413 });
+  if (!(await assinaturaValida(corpo, request.headers.get("x-hub-signature-256")))) return new Response("Unauthorized", { status: 401 });
+  let payload: Record<string, unknown>;
+  try { payload = JSON.parse(corpo); } catch { return new Response("Bad request", { status: 400 }); }
+  let ids: string[];
+  try { ids = await guardarEventos(payload); } catch { return new Response("Retry", { status: 500 }); }
+  const trabalho = (async () => { for (const id of ids) await processarEvento(id); })();
+  if (emSegundoPlano) { emSegundoPlano(trabalho); return new Response("ok"); }
+  await trabalho;
+  return new Response("ok");
 }

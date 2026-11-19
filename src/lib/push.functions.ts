@@ -41,7 +41,37 @@ export const chavePublicaPush = createServerFn({ method: "GET" }).handler(async 
 
 /** Avisa os aparelhos do admin que chegou um novo agendamento (push sem conteúdo sensível). */
 // Uso interno do servidor: o id da barbearia vem do banco, nunca do navegador.
-export async function enviarPushBarbearia(barbeariaId: string) {
+const enc = (t: string) => new TextEncoder().encode(t);
+const juntar = (...partes: Uint8Array[]) => {
+  const r = new Uint8Array(partes.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of partes) { r.set(p, o); o += p.length; }
+  return r;
+};
+const deB64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (s.length % 4)) % 4)), (c) => c.charCodeAt(0));
+async function hkdf(salt: Uint8Array, ikm: Uint8Array, info: Uint8Array, bytes: number) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, bytes * 8));
+}
+/** Cifra o conteúdo do push (RFC 8291, aes128gcm) para o aparelho inscrito. */
+export async function cifrarPush(p256dh: string, auth: string, texto: string) {
+  const ua = deB64url(p256dh);
+  const par = (await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"])) as CryptoKeyPair;
+  const pub = new Uint8Array((await crypto.subtle.exportKey("raw", par.publicKey)) as ArrayBuffer);
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const segredo = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey } as EcdhKeyDeriveParams, par.privateKey, 256));
+  const ikm = await hkdf(deB64url(auth), segredo, juntar(enc("WebPush: info\0"), ua, pub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, enc("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, enc("Content-Encoding: nonce\0"), 12);
+  const k = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, k, juntar(enc(texto), new Uint8Array([2]))));
+  return juntar(salt, new Uint8Array([0, 0, 16, 0, 65]), pub, ct);
+}
+
+export interface AvisoPush { title: string; body: string; url?: string; tag?: string }
+
+export async function enviarPushBarbearia(barbeariaId: string, aviso?: AvisoPush) {
   const data = { barbearia_id: barbeariaId };
   {
     const publica = process.env["VAPID_PUBLIC_KEY"];
@@ -50,20 +80,20 @@ export async function enviarPushBarbearia(barbeariaId: string) {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: inscricoes } = await supabaseAdmin
       .from("push_inscricoes")
-      .select("endpoint")
+      .select("endpoint, p256dh, auth")
       .eq("barbearia_id", data.barbearia_id);
 
     let enviados = 0;
     for (const i of inscricoes ?? []) {
       try {
         const jwt = await tokenVapid(i.endpoint);
+        const corpo = aviso && i.p256dh && i.auth ? await cifrarPush(i.p256dh, i.auth, JSON.stringify(aviso)) : null;
         const r = await fetch(i.endpoint, {
           method: "POST",
-          headers: {
-            TTL: "120",
-            Authorization: `vapid t=${jwt}, k=${publica}`,
-            "Content-Length": "0",
-          },
+          headers: corpo
+            ? { TTL: "600", Authorization: `vapid t=${jwt}, k=${publica}`, "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream" }
+            : { TTL: "120", Authorization: `vapid t=${jwt}, k=${publica}`, "Content-Length": "0" },
+          body: corpo,
         });
         if (r.status === 404 || r.status === 410) {
           await supabaseAdmin.from("push_inscricoes").delete().eq("endpoint", i.endpoint);

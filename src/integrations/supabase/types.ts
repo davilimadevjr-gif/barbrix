@@ -715,6 +715,7 @@ export type Database = {
           horas: number
           id: string
           status: string
+          tipo: string
           wa_message_id: string | null
         }
         Insert: {
@@ -726,6 +727,7 @@ export type Database = {
           horas: number
           id?: string
           status?: string
+          tipo?: string
           wa_message_id?: string | null
         }
         Update: {
@@ -737,6 +739,7 @@ export type Database = {
           horas?: number
           id?: string
           status?: string
+          tipo?: string
           wa_message_id?: string | null
         }
         Relationships: [
@@ -1063,6 +1066,8 @@ export type Database = {
       }
       whatsapp_config: {
         Row: {
+          alerta_pagamento: string | null
+          alerta_pagamento_em: string | null
           ativo: boolean
           barbearia_id: string
           idioma_template: string
@@ -1071,6 +1076,7 @@ export type Database = {
           numero_exibicao: string | null
           phone_number_id: string
           retencao_dias: number
+          template_aviso: string
           template_lembrete: string
           template_retomada: string
           token_cifrado: string
@@ -1080,6 +1086,8 @@ export type Database = {
           waba_id: string
         }
         Insert: {
+          alerta_pagamento?: string | null
+          alerta_pagamento_em?: string | null
           ativo?: boolean
           barbearia_id: string
           idioma_template?: string
@@ -1088,6 +1096,7 @@ export type Database = {
           numero_exibicao?: string | null
           phone_number_id: string
           retencao_dias?: number
+          template_aviso?: string
           template_lembrete?: string
           template_retomada?: string
           token_cifrado: string
@@ -1097,6 +1106,8 @@ export type Database = {
           waba_id: string
         }
         Update: {
+          alerta_pagamento?: string | null
+          alerta_pagamento_em?: string | null
           ativo?: boolean
           barbearia_id?: string
           idioma_template?: string
@@ -1105,6 +1116,7 @@ export type Database = {
           numero_exibicao?: string | null
           phone_number_id?: string
           retencao_dias?: number
+          template_aviso?: string
           template_lembrete?: string
           template_retomada?: string
           token_cifrado?: string
@@ -1455,6 +1467,15 @@ export type Database = {
       }
       situacao_assinatura: { Args: { _id: string }; Returns: Json }
       slug_disponivel: { Args: { _slug: string }; Returns: boolean }
+      wa_handoff: {
+        Args: {
+          _barbearia_id: string
+          _motivo: string
+          _telefone: string
+          _texto_cliente: string
+        }
+        Returns: string
+      }
       wa_limpar_retencao: { Args: never; Returns: number }
       wa_resposta_lembrete: {
         Args: {

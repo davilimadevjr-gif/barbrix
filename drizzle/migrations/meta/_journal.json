@@ -64,6 +64,13 @@
       "when": 1795087057535,
       "tag": "0008_whatsapp_cloud_api",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1795087984498,
+      "tag": "0009_whatsapp_lembretes_handoff_pagamento",
+      "breakpoints": true
     }
   ]
 }

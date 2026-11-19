@@ -98,7 +98,8 @@ export function ConexaoWhatsApp() {
         <div className="space-y-3 border-t border-border/60 pt-4">
           <div className="flex items-center justify-between"><Label>Responder pelo WhatsApp</Label><Switch checked={pref.ativo} onCheckedChange={(v) => setPref({ ...pref, ativo: v })} /></div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <div><Label>Lembretes (horas antes)</Label><Input value={pref.horas} onChange={(e) => setPref({ ...pref, horas: e.target.value })} /></div>
+            <div><Label>Lembretes (horas antes)</Label><Input value={pref.horas} onChange={(e) => setPref({ ...pref, horas: e.target.value })} />
+              <p className="mt-1 text-xs text-muted-foreground">Até 2, ex.: 24, 2. O 1º tem os botões Confirmar e Cancelar; o 2º só avisa.</p></div>
             <div><Label>Apagar mensagens após (dias)</Label><Input type="number" min={7} max={3650} value={pref.retencao} onChange={(e) => setPref({ ...pref, retencao: Number(e.target.value) })} /></div>
           </div>
           <Button variant="outline" onClick={salvarPref}>Salvar preferências</Button>

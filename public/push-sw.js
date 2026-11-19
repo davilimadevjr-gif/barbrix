@@ -2,11 +2,15 @@
 self.addEventListener("push", (event) => {
   let titulo = "Novo agendamento";
   let corpo = "Um cliente acabou de reservar um horário.";
+  let url = "/painel/agenda";
+  let tag = "novo-agendamento";
   try {
     if (event.data) {
       const dados = event.data.json();
       titulo = dados.title || titulo;
       corpo = dados.body || corpo;
+      url = dados.url || url;
+      tag = dados.tag || tag;
     }
   } catch {
     // push sem conteúdo: usamos o texto padrão
@@ -16,10 +20,10 @@ self.addEventListener("push", (event) => {
       body: corpo,
       icon: "/icon-512.png",
       badge: "/favicon.png",
-      tag: "novo-agendamento",
+      tag,
       renotify: true,
       vibrate: [120, 60, 120],
-      data: { url: "/painel/agenda" },
+      data: { url },
     }),
   );
 });

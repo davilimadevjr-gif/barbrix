@@ -167,13 +167,17 @@ async function executar(db: Admin, t: Turno, tel: string, conversaId: string, no
   }
 }
 
-async function avisarDono(barbeariaId: string) {
+async function avisarDono(barbeariaId: string, aviso: { title: string; body: string; url?: string; tag?: string }) {
   try {
     const { enviarPushBarbearia } = await import("./push.functions");
-    await enviarPushBarbearia(barbeariaId);
+    await enviarPushBarbearia(barbeariaId, aviso);
   } catch {
     // aviso é extra
   }
+}
+
+export function avisoHandoff(telefone: string, motivo: string, canal: string) {
+  return { title: "Cliente pediu atendimento", body: `+${telefone} · ${motivo || "Atendente IA"}`, url: canal === "whatsapp" ? "/painel/conversas" : "/painel/atendente", tag: `handoff-${telefone}` };
 }
 
 type Item = Record<string, unknown>;
@@ -190,7 +194,8 @@ export async function processarTurno(t: Turno): Promise<RespostaTurno> {
 
   if (!inicio.ok) {
     if (inicio.codigo === "cota") {
-      if (inicio.avisar_dono) await avisarDono(t.barbeariaId);
+      if (inicio.avisar_dono)
+        await avisarDono(t.barbeariaId, { title: "Cota do Atendente IA esgotada", body: "A IA parou de responder novas conversas este mês. Faça upgrade ou atenda pelo painel.", url: "/painel/atendente", tag: "cota-ia" });
       return { ok: false, codigo: "cota", erro: inicio.erro, resposta: inicio.handoff };
     }
     return { ok: false, codigo: inicio.codigo, erro: inicio.erro };
@@ -221,10 +226,10 @@ export async function processarTurno(t: Turno): Promise<RespostaTurno> {
     .filter((m) => m.papel !== "sistema")
     .map((m) => ({ role: m.papel === "cliente" ? "user" : "assistant", content: m.conteudo }));
 
-  const handoff = async (motivo: string) => {
+  const handoff = async (motivo: string, textoCliente?: string) => {
     await rpc(db, "ia_chamar_humano", { _conversa_id: conversaId, _motivo: motivo });
-    await avisarDono(t.barbeariaId);
-    const texto = cfg?.mensagem_handoff || "Vou chamar alguém da equipe para te ajudar.";
+    await avisarDono(t.barbeariaId, avisoHandoff(tel, motivo, t.canal));
+    const texto = textoCliente || cfg?.mensagem_handoff || "Vou chamar alguém da equipe para te ajudar.";
     await rpc(db, "ia_registrar_resposta", { _conversa_id: conversaId, _papel: "ia", _texto: texto, _tokens: 0 });
     return { ok: true, conversaId, status: "humano", resposta: texto, nova } satisfies RespostaTurno;
   };
@@ -259,9 +264,9 @@ export async function processarTurno(t: Turno): Promise<RespostaTurno> {
     if (!chamadas.length) {
       let texto = textoDe(saidaItens) || "Desculpe, pode repetir?";
       if (links.length) texto += `\n\n${links.join("\n")}`;
-      const { data: conv } = await db.from("conversas").select("status").eq("id", conversaId).single();
+      const { data: conv } = await db.from("conversas").select("status, motivo_handoff").eq("id", conversaId).single();
       if (conv?.status === "humano") {
-        await avisarDono(t.barbeariaId);
+        await avisarDono(t.barbeariaId, avisoHandoff(tel, conv.motivo_handoff ?? "", t.canal));
       }
       await rpc(db, "ia_registrar_resposta", { _conversa_id: conversaId, _papel: "ia", _texto: texto, _tokens: tokens });
       return { ok: true, conversaId, status: conv?.status ?? "ia", resposta: texto, nova };
@@ -300,7 +305,11 @@ export async function processarTurno(t: Turno): Promise<RespostaTurno> {
         await rpc(db, "ia_registrar_resposta", { _conversa_id: conversaId, _papel: "sistema", _texto: "", _tokens: tokens });
         return handoff(`Erro na ferramenta ${nomeF}`);
       }
-      const criado = saida as { ok?: boolean; id?: string } | undefined;
+      const criado = saida as { ok?: boolean; id?: string; codigo?: string; erro?: string } | undefined;
+      if (nomeF === "cancelar_agendamento" && criado?.codigo === "fora_do_prazo") {
+        await rpc(db, "ia_registrar_resposta", { _conversa_id: conversaId, _papel: "sistema", _texto: "", _tokens: tokens });
+        return handoff("Pedido de cancelamento fora do prazo", `${criado.erro ?? "Esse horário já está fora do prazo de cancelamento."} Já passei sua conversa para a equipe.`);
+      }
       if (nomeF === "criar_agendamento" && criado?.ok && criado.id && process.env["AGENDA_TOKEN_SECRET"]) {
         const { data: tk } = await db.rpc("gerar_token_agendamento", { _id: criado.id, _segredo: process.env["AGENDA_TOKEN_SECRET"] });
         if (typeof tk === "string") {

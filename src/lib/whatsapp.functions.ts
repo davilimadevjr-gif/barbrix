@@ -48,6 +48,14 @@ export const testarConexaoWA = createServerFn({ method: "POST" })
     const r = await chamarGraph(await decifrar(cfg.token_cifrado), `${cfg.phone_number_id}?fields=display_phone_number,quality_rating`);
     const erro = r.ok ? null : (((r.corpo["error"] as { message?: string }) ?? {}).message ?? `Erro ${r.status}`);
     await db.from("whatsapp_config").update(r.ok ? { verificado_em: new Date().toISOString(), ultimo_erro: null } : { ultimo_erro: erro }).eq("barbearia_id", b);
+    if (r.ok) {
+      // Checagem de forma de pagamento na conta WhatsApp Business (se a Meta não informar, não alerta).
+      const { AVISO_PAGAMENTO } = await import("./whatsapp.server");
+      const w = await chamarGraph(await decifrar(cfg.token_cifrado), `${cfg.waba_id}?fields=primary_funding_id`);
+      if (w.ok) await db.from("whatsapp_config").update(w.corpo["primary_funding_id"]
+        ? { alerta_pagamento: null, alerta_pagamento_em: null }
+        : { alerta_pagamento: AVISO_PAGAMENTO, alerta_pagamento_em: new Date().toISOString() }).eq("barbearia_id", b);
+    }
     return r.ok ? { ok: true, numero: String(r.corpo["display_phone_number"] ?? ""), qualidade: String(r.corpo["quality_rating"] ?? "") } : { ok: false, erro };
   });
 

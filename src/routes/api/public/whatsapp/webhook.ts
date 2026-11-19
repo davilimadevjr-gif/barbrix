@@ -12,22 +12,13 @@ export const Route = createFileRoute("/api/public/whatsapp/webhook")({
         return new Response("Forbidden", { status: 403 });
       },
       POST: async ({ request }) => {
-        const corpo = await request.text();
-        if (corpo.length > 2_000_000) return new Response("Too large", { status: 413 });
-        const { assinaturaValida, guardarEventos, processarEvento } = await import("@/lib/whatsapp.server");
-        if (!(await assinaturaValida(corpo, request.headers.get("x-hub-signature-256")))) return new Response("Unauthorized", { status: 401 });
-        let payload: Record<string, unknown>;
-        try { payload = JSON.parse(corpo); } catch { return new Response("Bad request", { status: 400 }); }
-        let ids: string[];
-        try { ids = await guardarEventos(payload); } catch { return new Response("Retry", { status: 500 }); }
-        const trabalho = (async () => { for (const id of ids) await processarEvento(id); })();
-        // Em produção responde já e processa em segundo plano; o agendador retoma o que sobrar.
+        const { receberWebhook } = await import("@/lib/whatsapp.server");
+        let bg: ((p: Promise<unknown>) => void) | undefined;
         try {
           const cf = (await import(/* @vite-ignore */ "cloudflare:workers" as string)) as { waitUntil?: (p: Promise<unknown>) => void };
-          if (cf.waitUntil) { cf.waitUntil(trabalho); return new Response("ok"); }
+          bg = cf.waitUntil;
         } catch { /* fora do Workers */ }
-        await trabalho;
-        return new Response("ok");
+        return receberWebhook(request, bg);
       },
     },
   },
