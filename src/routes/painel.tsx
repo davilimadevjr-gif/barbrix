@@ -15,6 +15,7 @@ import {
   UserSquare2,
   ExternalLink,
   Bot,
+  MessagesSquare,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMinhaBarbearia, useSessao } from "@/lib/auth";
@@ -51,6 +52,7 @@ const nav = [
   { to: "/painel/servicos", label: "Serviços", icon: Scissors },
   { to: "/painel/produtos", label: "Produtos", icon: Package },
   { to: "/painel/atendente", label: "Atendente IA", icon: Bot },
+  { to: "/painel/conversas", label: "Conversas", icon: MessagesSquare },
   { to: "/painel/clientes", label: "Clientes", icon: UserSquare2 },
   { to: "/painel/personalizacao", label: "Personalização", icon: Palette },
   { to: "/painel/assinatura", label: "Assinatura", icon: CreditCard },

@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { useTenant } from "@/lib/tenant";
 import { useSituacao } from "@/lib/assinatura";
 import { simularMensagem } from "@/lib/atendente.functions";
+import { ConexaoWhatsApp, DadosDoCliente, MetricasIA } from "@/components/painel/whatsapp-conexao";
 
 export const Route = createFileRoute("/painel/atendente")({
   head: () => ({
@@ -90,6 +91,11 @@ function Atendente() {
           <Button onClick={salvar}>Salvar</Button>
         </section>
         <Simulador ativo={!!cfg?.ativo} />
+      </div>
+      <MetricasIA />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ConexaoWhatsApp />
+        <DadosDoCliente />
       </div>
     </div>
   );

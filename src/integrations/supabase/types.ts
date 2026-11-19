@@ -447,6 +447,7 @@ export type Database = {
           motivo_handoff: string | null
           status: string
           telefone: string
+          ultima_msg_cliente_em: string | null
           ultima_msg_em: string
         }
         Insert: {
@@ -459,6 +460,7 @@ export type Database = {
           motivo_handoff?: string | null
           status?: string
           telefone: string
+          ultima_msg_cliente_em?: string | null
           ultima_msg_em?: string
         }
         Update: {
@@ -471,6 +473,7 @@ export type Database = {
           motivo_handoff?: string | null
           status?: string
           telefone?: string
+          ultima_msg_cliente_em?: string | null
           ultima_msg_em?: string
         }
         Relationships: [
@@ -702,33 +705,93 @@ export type Database = {
           },
         ]
       }
+      lembretes: {
+        Row: {
+          agendamento_id: string
+          barbearia_id: string
+          canal: string
+          enviado_em: string
+          erro: string | null
+          horas: number
+          id: string
+          status: string
+          wa_message_id: string | null
+        }
+        Insert: {
+          agendamento_id: string
+          barbearia_id: string
+          canal: string
+          enviado_em?: string
+          erro?: string | null
+          horas: number
+          id?: string
+          status?: string
+          wa_message_id?: string | null
+        }
+        Update: {
+          agendamento_id?: string
+          barbearia_id?: string
+          canal?: string
+          enviado_em?: string
+          erro?: string | null
+          horas?: number
+          id?: string
+          status?: string
+          wa_message_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lembretes_agendamento_id_fkey"
+            columns: ["agendamento_id"]
+            isOneToOne: false
+            referencedRelation: "agendamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lembretes_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mensagens: {
         Row: {
           barbearia_id: string
           conteudo: string
           conversa_id: string
           created_at: string
+          erro_envio: string | null
           id: string
           papel: string
+          status_entrega: string | null
           wa_message_id: string | null
+          wa_saida_id: string | null
         }
         Insert: {
           barbearia_id: string
           conteudo: string
           conversa_id: string
           created_at?: string
+          erro_envio?: string | null
           id?: string
           papel: string
+          status_entrega?: string | null
           wa_message_id?: string | null
+          wa_saida_id?: string | null
         }
         Update: {
           barbearia_id?: string
           conteudo?: string
           conversa_id?: string
           created_at?: string
+          erro_envio?: string | null
           id?: string
           papel?: string
+          status_entrega?: string | null
           wa_message_id?: string | null
+          wa_saida_id?: string | null
         }
         Relationships: [
           {
@@ -998,6 +1061,115 @@ export type Database = {
         }
         Relationships: []
       }
+      whatsapp_config: {
+        Row: {
+          ativo: boolean
+          barbearia_id: string
+          idioma_template: string
+          lembrete_horas: number[]
+          metodo: string
+          numero_exibicao: string | null
+          phone_number_id: string
+          retencao_dias: number
+          template_lembrete: string
+          template_retomada: string
+          token_cifrado: string
+          ultimo_erro: string | null
+          updated_at: string
+          verificado_em: string | null
+          waba_id: string
+        }
+        Insert: {
+          ativo?: boolean
+          barbearia_id: string
+          idioma_template?: string
+          lembrete_horas?: number[]
+          metodo?: string
+          numero_exibicao?: string | null
+          phone_number_id: string
+          retencao_dias?: number
+          template_lembrete?: string
+          template_retomada?: string
+          token_cifrado: string
+          ultimo_erro?: string | null
+          updated_at?: string
+          verificado_em?: string | null
+          waba_id: string
+        }
+        Update: {
+          ativo?: boolean
+          barbearia_id?: string
+          idioma_template?: string
+          lembrete_horas?: number[]
+          metodo?: string
+          numero_exibicao?: string | null
+          phone_number_id?: string
+          retencao_dias?: number
+          template_lembrete?: string
+          template_retomada?: string
+          token_cifrado?: string
+          ultimo_erro?: string | null
+          updated_at?: string
+          verificado_em?: string | null
+          waba_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_config_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: true
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      whatsapp_eventos: {
+        Row: {
+          barbearia_id: string | null
+          chave: string
+          erro: string | null
+          id: string
+          payload: Json
+          phone_number_id: string | null
+          processado_em: string | null
+          recebido_em: string
+          tentativas: number
+          tipo: string
+        }
+        Insert: {
+          barbearia_id?: string | null
+          chave: string
+          erro?: string | null
+          id?: string
+          payload: Json
+          phone_number_id?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tentativas?: number
+          tipo: string
+        }
+        Update: {
+          barbearia_id?: string | null
+          chave?: string
+          erro?: string | null
+          id?: string
+          payload?: Json
+          phone_number_id?: string | null
+          processado_em?: string | null
+          recebido_em?: string
+          tentativas?: number
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_eventos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -1168,6 +1340,7 @@ export type Database = {
         }
         Returns: Json
       }
+      ia_metricas: { Args: { _barbearia_id: string }; Returns: Json }
       ia_meus_agendamentos: {
         Args: { _barbearia_id: string; _telefone: string }
         Returns: Json
@@ -1204,6 +1377,10 @@ export type Database = {
           _saudacao: string
           _tom: string
         }
+        Returns: Json
+      }
+      lgpd_telefone: {
+        Args: { _acao: string; _barbearia_id: string; _telefone: string }
         Returns: Json
       }
       limites_barbearia: {
@@ -1278,6 +1455,25 @@ export type Database = {
       }
       situacao_assinatura: { Args: { _id: string }; Returns: Json }
       slug_disponivel: { Args: { _slug: string }; Returns: boolean }
+      wa_limpar_retencao: { Args: never; Returns: number }
+      wa_resposta_lembrete: {
+        Args: {
+          _acao: string
+          _barbearia_id: string
+          _telefone: string
+          _wa_contexto: string
+        }
+        Returns: Json
+      }
+      wa_salvar_preferencias: {
+        Args: {
+          _ativo: boolean
+          _barbearia_id: string
+          _horas: number[]
+          _retencao: number
+        }
+        Returns: Json
+      }
     }
     Enums: {
       app_role: "admin" | "dono"

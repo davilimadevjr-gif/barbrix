@@ -24,6 +24,7 @@ import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
 import { Route as PainelAssinaturaRouteImport } from './routes/painel.assinatura'
 import { Route as PainelAtendenteRouteImport } from './routes/painel.atendente'
 import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
+import { Route as PainelConversasRouteImport } from './routes/painel.conversas'
 import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
 import { Route as PainelHorariosRouteImport } from './routes/painel.horarios'
 import { Route as PainelPersonalizacaoRouteImport } from './routes/painel.personalizacao'
@@ -32,7 +33,10 @@ import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
 import { Route as BSlugIndexRouteImport } from './routes/b.$slug.index'
 import { Route as BSlugLojaRouteImport } from './routes/b.$slug.loja'
 import { Route as BSlugPerfilRouteImport } from './routes/b.$slug.perfil'
+import { Route as ApiPublicIcsTokenRouteImport } from './routes/api/public/ics.$token'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicWhatsappCronRouteImport } from './routes/api/public/whatsapp/cron'
+import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -109,6 +113,11 @@ const PainelClientesRoute = PainelClientesRouteImport.update({
   path: '/clientes',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelConversasRoute = PainelConversasRouteImport.update({
+  id: '/conversas',
+  path: '/conversas',
+  getParentRoute: () => PainelRoute,
+} as any)
 const PainelEquipeRoute = PainelEquipeRouteImport.update({
   id: '/equipe',
   path: '/equipe',
@@ -149,10 +158,26 @@ const BSlugPerfilRoute = BSlugPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => BSlugRoute,
 } as any)
+const ApiPublicIcsTokenRoute = ApiPublicIcsTokenRouteImport.update({
+  id: '/api/public/ics/$token',
+  path: '/api/public/ics/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
     path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicWhatsappCronRoute = ApiPublicWhatsappCronRouteImport.update({
+  id: '/api/public/whatsapp/cron',
+  path: '/api/public/whatsapp/cron',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWhatsappWebhookRoute =
+  ApiPublicWhatsappWebhookRouteImport.update({
+    id: '/api/public/whatsapp/webhook',
+    path: '/api/public/whatsapp/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
 
@@ -171,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
+  '/painel/conversas': typeof PainelConversasRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/horarios': typeof PainelHorariosRoute
   '/painel/personalizacao': typeof PainelPersonalizacaoRoute
@@ -180,7 +206,10 @@ export interface FileRoutesByFullPath {
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
   '/b/$slug/': typeof BSlugIndexRoute
+  '/api/public/ics/$token': typeof ApiPublicIcsTokenRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/whatsapp/cron': typeof ApiPublicWhatsappCronRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -195,6 +224,7 @@ export interface FileRoutesByTo {
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
+  '/painel/conversas': typeof PainelConversasRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/horarios': typeof PainelHorariosRoute
   '/painel/personalizacao': typeof PainelPersonalizacaoRoute
@@ -204,7 +234,10 @@ export interface FileRoutesByTo {
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
   '/b/$slug': typeof BSlugIndexRoute
+  '/api/public/ics/$token': typeof ApiPublicIcsTokenRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/whatsapp/cron': typeof ApiPublicWhatsappCronRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -222,6 +255,7 @@ export interface FileRoutesById {
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
+  '/painel/conversas': typeof PainelConversasRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/horarios': typeof PainelHorariosRoute
   '/painel/personalizacao': typeof PainelPersonalizacaoRoute
@@ -231,7 +265,10 @@ export interface FileRoutesById {
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
   '/b/$slug/': typeof BSlugIndexRoute
+  '/api/public/ics/$token': typeof ApiPublicIcsTokenRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/whatsapp/cron': typeof ApiPublicWhatsappCronRoute
+  '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -250,6 +287,7 @@ export interface FileRouteTypes {
     | '/painel/assinatura'
     | '/painel/atendente'
     | '/painel/clientes'
+    | '/painel/conversas'
     | '/painel/equipe'
     | '/painel/horarios'
     | '/painel/personalizacao'
@@ -259,7 +297,10 @@ export interface FileRouteTypes {
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
     | '/b/$slug/'
+    | '/api/public/ics/$token'
     | '/api/public/payments/webhook'
+    | '/api/public/whatsapp/cron'
+    | '/api/public/whatsapp/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -274,6 +315,7 @@ export interface FileRouteTypes {
     | '/painel/assinatura'
     | '/painel/atendente'
     | '/painel/clientes'
+    | '/painel/conversas'
     | '/painel/equipe'
     | '/painel/horarios'
     | '/painel/personalizacao'
@@ -283,7 +325,10 @@ export interface FileRouteTypes {
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
     | '/b/$slug'
+    | '/api/public/ics/$token'
     | '/api/public/payments/webhook'
+    | '/api/public/whatsapp/cron'
+    | '/api/public/whatsapp/webhook'
   id:
     | '__root__'
     | '/'
@@ -300,6 +345,7 @@ export interface FileRouteTypes {
     | '/painel/assinatura'
     | '/painel/atendente'
     | '/painel/clientes'
+    | '/painel/conversas'
     | '/painel/equipe'
     | '/painel/horarios'
     | '/painel/personalizacao'
@@ -309,7 +355,10 @@ export interface FileRouteTypes {
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
     | '/b/$slug/'
+    | '/api/public/ics/$token'
     | '/api/public/payments/webhook'
+    | '/api/public/whatsapp/cron'
+    | '/api/public/whatsapp/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -323,7 +372,10 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   AgendamentoTokenRoute: typeof AgendamentoTokenRoute
   BSlugRoute: typeof BSlugRouteWithChildren
+  ApiPublicIcsTokenRoute: typeof ApiPublicIcsTokenRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
+  ApiPublicWhatsappCronRoute: typeof ApiPublicWhatsappCronRoute
+  ApiPublicWhatsappWebhookRoute: typeof ApiPublicWhatsappWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -433,6 +485,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelClientesRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/conversas': {
+      id: '/painel/conversas'
+      path: '/conversas'
+      fullPath: '/painel/conversas'
+      preLoaderRoute: typeof PainelConversasRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/equipe': {
       id: '/painel/equipe'
       path: '/equipe'
@@ -489,11 +548,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BSlugPerfilRouteImport
       parentRoute: typeof BSlugRoute
     }
+    '/api/public/ics/$token': {
+      id: '/api/public/ics/$token'
+      path: '/api/public/ics/$token'
+      fullPath: '/api/public/ics/$token'
+      preLoaderRoute: typeof ApiPublicIcsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
       fullPath: '/api/public/payments/webhook'
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/whatsapp/cron': {
+      id: '/api/public/whatsapp/cron'
+      path: '/api/public/whatsapp/cron'
+      fullPath: '/api/public/whatsapp/cron'
+      preLoaderRoute: typeof ApiPublicWhatsappCronRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/whatsapp/webhook': {
+      id: '/api/public/whatsapp/webhook'
+      path: '/api/public/whatsapp/webhook'
+      fullPath: '/api/public/whatsapp/webhook'
+      preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -504,6 +584,7 @@ interface PainelRouteChildren {
   PainelAssinaturaRoute: typeof PainelAssinaturaRoute
   PainelAtendenteRoute: typeof PainelAtendenteRoute
   PainelClientesRoute: typeof PainelClientesRoute
+  PainelConversasRoute: typeof PainelConversasRoute
   PainelEquipeRoute: typeof PainelEquipeRoute
   PainelHorariosRoute: typeof PainelHorariosRoute
   PainelPersonalizacaoRoute: typeof PainelPersonalizacaoRoute
@@ -517,6 +598,7 @@ const PainelRouteChildren: PainelRouteChildren = {
   PainelAssinaturaRoute: PainelAssinaturaRoute,
   PainelAtendenteRoute: PainelAtendenteRoute,
   PainelClientesRoute: PainelClientesRoute,
+  PainelConversasRoute: PainelConversasRoute,
   PainelEquipeRoute: PainelEquipeRoute,
   PainelHorariosRoute: PainelHorariosRoute,
   PainelPersonalizacaoRoute: PainelPersonalizacaoRoute,
@@ -553,7 +635,10 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   AgendamentoTokenRoute: AgendamentoTokenRoute,
   BSlugRoute: BSlugRouteWithChildren,
+  ApiPublicIcsTokenRoute: ApiPublicIcsTokenRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
+  ApiPublicWhatsappCronRoute: ApiPublicWhatsappCronRoute,
+  ApiPublicWhatsappWebhookRoute: ApiPublicWhatsappWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

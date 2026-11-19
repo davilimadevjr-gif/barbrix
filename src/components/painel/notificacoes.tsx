@@ -183,7 +183,7 @@ export function Notificacoes() {
             {pedidos.map((c) => (
               <li key={c.id} className="flex items-start gap-3 px-4 py-3">
                 <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-destructive" />
-                <Link to="/painel/atendente" className="min-w-0 flex-1" onClick={() => setAberto(false)}>
+                <Link to={c.canal === "whatsapp" ? "/painel/conversas" : "/painel/atendente"} className="min-w-0 flex-1" onClick={() => setAberto(false)}>
                   <p className="truncate text-sm font-medium">Cliente pediu atendimento humano</p>
                   <p className="truncate text-xs text-muted-foreground">
                     {c.telefone} · {c.motivo_handoff || "Atendente IA"}{c.canal === "simulador" ? " (teste)" : ""}
