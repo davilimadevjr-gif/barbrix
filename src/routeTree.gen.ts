@@ -14,6 +14,9 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PainelRouteImport } from './routes/painel'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as BSlugRouteImport } from './routes/b.$slug'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
@@ -51,6 +54,21 @@ const OnboardingRoute = OnboardingRouteImport.update({
 const PainelRoute = PainelRouteImport.update({
   id: '/painel',
   path: '/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetPasswordRoute = ResetPasswordRouteImport.update({
+  id: '/reset-password',
+  path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BSlugRoute = BSlugRouteImport.update({
@@ -125,6 +143,9 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
+  '/privacidade': typeof PrivacidadeRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/termos': typeof TermosRoute
   '/b/$slug': typeof BSlugRouteWithChildren
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
@@ -144,6 +165,9 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
+  '/privacidade': typeof PrivacidadeRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/termos': typeof TermosRoute
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/clientes': typeof PainelClientesRoute
@@ -164,6 +188,9 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
+  '/privacidade': typeof PrivacidadeRoute
+  '/reset-password': typeof ResetPasswordRoute
+  '/termos': typeof TermosRoute
   '/b/$slug': typeof BSlugRouteWithChildren
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
@@ -186,6 +213,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/onboarding'
     | '/painel'
+    | '/privacidade'
+    | '/reset-password'
+    | '/termos'
     | '/b/$slug'
     | '/painel/agenda'
     | '/painel/assinatura'
@@ -205,6 +235,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/auth'
     | '/onboarding'
+    | '/privacidade'
+    | '/reset-password'
+    | '/termos'
     | '/painel/agenda'
     | '/painel/assinatura'
     | '/painel/clientes'
@@ -224,6 +257,9 @@ export interface FileRouteTypes {
     | '/auth'
     | '/onboarding'
     | '/painel'
+    | '/privacidade'
+    | '/reset-password'
+    | '/termos'
     | '/b/$slug'
     | '/painel/agenda'
     | '/painel/assinatura'
@@ -245,6 +281,9 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   OnboardingRoute: typeof OnboardingRoute
   PainelRoute: typeof PainelRouteWithChildren
+  PrivacidadeRoute: typeof PrivacidadeRoute
+  ResetPasswordRoute: typeof ResetPasswordRoute
+  TermosRoute: typeof TermosRoute
   BSlugRoute: typeof BSlugRouteWithChildren
 }
 
@@ -283,6 +322,27 @@ declare module '@tanstack/react-router' {
       path: '/painel'
       fullPath: '/painel'
       preLoaderRoute: typeof PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset-password': {
+      id: '/reset-password'
+      path: '/reset-password'
+      fullPath: '/reset-password'
+      preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/b/$slug': {
@@ -426,6 +486,9 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   OnboardingRoute: OnboardingRoute,
   PainelRoute: PainelRouteWithChildren,
+  PrivacidadeRoute: PrivacidadeRoute,
+  ResetPasswordRoute: ResetPasswordRoute,
+  TermosRoute: TermosRoute,
   BSlugRoute: BSlugRouteWithChildren,
 }
 export const routeTree = rootRouteImport

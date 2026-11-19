@@ -1,4 +1,4 @@
-import type { Agendamento, Bloqueio, Horario } from "./tipos";
+import { agoraNoFuso, FUSO_PADRAO, somarDias, type Agendamento, type Bloqueio, type Horario } from "./tipos";
 
 const paraMinutos = (h: string) => {
   const [hh, mm] = h.split(":");
@@ -27,12 +27,14 @@ export function slotsDoDia({
   bloqueios,
   agendamentos,
   agora = new Date(),
+  fuso = FUSO_PADRAO,
 }: {
   dataISO: string;
   horarios: Horario[];
   bloqueios: Bloqueio[];
   agendamentos: Agendamento[];
   agora?: Date;
+  fuso?: string | undefined;
 }): Slot[] {
   const dia = diaDaSemana(dataISO);
   const regras = horarios.filter((h) => h.ativo && h.dia_semana === dia);
@@ -56,10 +58,7 @@ export function slotsDoDia({
     }
   }
 
-  const hojeISO = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000)
-    .toISOString()
-    .slice(0, 10);
-  const minutosAgora = agora.getHours() * 60 + agora.getMinutes();
+  const { dataISO: hojeISO, minutos: minutosAgora } = agoraNoFuso(fuso, agora);
 
   return [...horas]
     .sort()
@@ -71,12 +70,6 @@ export function slotsDoDia({
     }));
 }
 
-export function proximosDias(quantidade = 14, inicio = new Date()) {
-  const dias: string[] = [];
-  for (let i = 0; i < quantidade; i++) {
-    const d = new Date(inicio);
-    d.setDate(d.getDate() + i);
-    dias.push(new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10));
-  }
-  return dias;
+export function proximosDias(quantidade = 14, inicioISO: string) {
+  return Array.from({ length: quantidade }, (_, i) => somarDias(inicioISO, i));
 }

@@ -27,12 +27,12 @@ export const Route = createFileRoute("/painel/")({
 function Dashboard() {
   const { agendamentos, servicos, barbeiros, produtos, horarios, bloqueios, barbearia } =
     useTenant();
-  const hoje = hojeISO();
+  const hoje = hojeISO(barbearia.fuso);
   const doDia = agendamentos.filter((a) => a.data_hora.slice(0, 10) === hoje);
   const ativos = doDia.filter((a) => a.status !== "cancelado");
   const faturamento = ativos.reduce((s, a) => s + a.total, 0);
   const comProduto = ativos.filter((a) => a.produto_id).length;
-  const slots = slotsDoDia({ dataISO: hoje, horarios, bloqueios, agendamentos });
+  const slots = slotsDoDia({ dataISO: hoje, horarios, bloqueios, agendamentos, fuso: barbearia.fuso });
   const ocupacao = slots.length ? Math.round((ativos.length / slots.length) * 100) : 0;
   const proximos = [...doDia].sort((a, b) => a.data_hora.localeCompare(b.data_hora)).slice(0, 5);
   const estoqueBaixo = [...produtos].sort((a, b) => a.estoque - b.estoque).slice(0, 4);

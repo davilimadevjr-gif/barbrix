@@ -12,6 +12,8 @@ export interface Barbearia {
   endereco: string;
   whatsapp: string;
   plano: Plano;
+  fuso?: string;
+  max_agendamentos_abertos?: number;
 }
 
 export interface Barbeiro {
@@ -109,8 +111,43 @@ export const dataBR = (iso: string) => {
   return `${d}/${m}/${a}`;
 };
 
-export const hojeISO = () => {
-  const agora = new Date();
-  const fuso = new Date(agora.getTime() - agora.getTimezoneOffset() * 60000);
-  return fuso.toISOString().slice(0, 10);
+export const FUSO_PADRAO = "America/Fortaleza";
+
+/** Data (YYYY-MM-DD) e minutos do dia "agora" no fuso da barbearia, não do aparelho. */
+export function agoraNoFuso(fuso = FUSO_PADRAO, agora = new Date()) {
+  const partes = new Intl.DateTimeFormat("en-CA", {
+    timeZone: fuso,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(agora);
+  const v = (t: string) => partes.find((p) => p.type === t)?.value ?? "00";
+  return {
+    dataISO: `${v("year")}-${v("month")}-${v("day")}`,
+    minutos: Number(v("hour")) * 60 + Number(v("minute")),
+  };
+}
+
+export const hojeISO = (fuso = FUSO_PADRAO) => agoraNoFuso(fuso).dataISO;
+
+export const somarDias = (dataISO: string, n: number) => {
+  const [a, m, d] = dataISO.split("-").map(Number);
+  return new Date(Date.UTC(a!, (m ?? 1) - 1, (d ?? 1) + n)).toISOString().slice(0, 10);
 };
+
+export const FUSOS_BR = [
+  "America/Fortaleza",
+  "America/Sao_Paulo",
+  "America/Recife",
+  "America/Bahia",
+  "America/Belem",
+  "America/Manaus",
+  "America/Cuiaba",
+  "America/Porto_Velho",
+  "America/Boa_Vista",
+  "America/Rio_Branco",
+  "America/Noronha",
+] as const;

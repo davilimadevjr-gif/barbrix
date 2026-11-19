@@ -31,6 +31,7 @@ export const Route = createFileRoute("/painel/horarios")({
 
 function Horarios() {
   const {
+    barbearia,
     horarios,
     bloqueios,
     salvarHorario,
@@ -213,7 +214,7 @@ function Horarios() {
         onSubmit={(f) => {
           const hora = String(f.get("hora") ?? "");
           salvarBloqueio({
-            data: String(f.get("data") ?? hojeISO()),
+            data: String(f.get("data") ?? hojeISO(barbearia.fuso)),
             hora: hora || null,
             motivo: String(f.get("motivo") ?? ""),
           })
@@ -224,7 +225,7 @@ function Horarios() {
       >
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo label="Data">
-            <Input className="min-h-11" name="data" type="date" defaultValue={hojeISO()} required />
+            <Input className="min-h-11" name="data" type="date" defaultValue={hojeISO(barbearia.fuso)} required />
           </Campo>
           <Campo label="Hora (opcional)">
             <Input className="min-h-11" name="hora" type="time" />

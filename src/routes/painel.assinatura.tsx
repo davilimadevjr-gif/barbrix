@@ -31,11 +31,8 @@ export const Route = createFileRoute("/painel/assinatura")({
   component: Assinatura,
 });
 
-const faturas = [
-  { data: "01/08/2026", valor: 50, status: "Paga" },
-  { data: "01/07/2026", valor: 50, status: "Paga" },
-  { data: "01/06/2026", valor: 50, status: "Paga" },
-];
+// Faturas reais chegam quando a cobrança for ligada; até lá, lista vazia.
+const faturas: { data: string; valor: number; status: string }[] = [];
 
 const planos: { id: Plano; nome: string; preco: number; itens: string[] }[] = [
   {
@@ -77,7 +74,7 @@ function Assinatura() {
                 <span className="text-base font-medium text-muted-foreground">/mês</span>
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                Próxima cobrança em 01/09/2026 · cartão final 4242
+                Cobrança automática ainda não ativada.
               </p>
             </div>
             <CreditCard className="h-6 w-6 shrink-0 text-muted-foreground" />
@@ -96,7 +93,7 @@ function Assinatura() {
             <Button
               variant="outline"
               className="rounded-full"
-              onClick={() => toast("Cartão atualizado (pagamento real na Fase 2)")}
+              onClick={() => toast("A cobrança por cartão ainda não está disponível.")}
             >
               Atualizar cartão
             </Button>
@@ -112,6 +109,11 @@ function Assinatura() {
 
         <div className="rounded-2xl border border-border bg-card p-6">
           <h2 className="font-display text-lg font-semibold">Faturas</h2>
+          {faturas.length === 0 && (
+            <p className="mt-4 rounded-xl border border-dashed border-border p-5 text-center text-sm text-muted-foreground">
+              Nenhuma fatura ainda. Elas aparecem aqui quando a cobrança for ativada.
+            </p>
+          )}
           <ul className="mt-4 divide-y divide-border">
             {faturas.map((f) => (
               <li key={f.data} className="flex items-center justify-between py-3 text-sm">

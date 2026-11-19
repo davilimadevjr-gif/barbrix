@@ -5,9 +5,9 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { brl } from "@/lib/tipos";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessao } from "@/lib/auth";
+import { UploadFoto } from "@/components/painel/upload-foto";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
@@ -45,6 +45,7 @@ function Onboarding() {
   const [whatsapp, setWhatsapp] = useState("");
   const [endereco, setEndereco] = useState("");
   const [cor, setCor] = useState("oklch(0.74 0.17 55)");
+  const [logo, setLogo] = useState("");
   const [equipe, setEquipe] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
   const [servicos, setServicos] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
   const [produtos, setProdutos] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
@@ -71,7 +72,7 @@ function Onboarding() {
           owner_id: user.id,
           nome: nome.trim(),
           slug: slug.trim(),
-          logo: nome.trim().slice(0, 2).toUpperCase(),
+          logo: logo || nome.trim().slice(0, 2).toUpperCase(),
           banner: "",
           cor_destaque: cor,
           endereco: endereco.trim(),
@@ -199,6 +200,7 @@ function Onboarding() {
                   />
                 </div>
               </Campo>
+              <UploadFoto pasta="logos" label="Logo (opcional)" valor={logo} onChange={setLogo} />
               <Campo label="WhatsApp">
                 <Input
                   placeholder="(85) 99999-0000"
@@ -285,7 +287,7 @@ function Onboarding() {
               {nome || "Sua barbearia"} está no ar!
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              Plano Mensal ativado · {brl(50)}/mês (cobrança simulada nesta fase)
+              Seu teste grátis começou. A cobrança ainda não está ativada.
             </p>
             <p className="mt-4 rounded-xl bg-muted px-4 py-3 font-mono text-sm">
               barbrix.com/b/{slug || "minha-barbearia"}
@@ -295,7 +297,7 @@ function Onboarding() {
                 Ir para o painel <ArrowRight className="ml-1 h-4 w-4" />
               </Button>
               <Button asChild variant="outline" className="rounded-full">
-                <Link to="/b/$slug" params={{ slug: slug || "navalha-co" }}>
+                <Link to="/b/$slug" params={{ slug: slug || "minha-barbearia" }}>
                   Ver página pública
                 </Link>
               </Button>

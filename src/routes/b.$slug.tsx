@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet, notFound } from "@tanstack/react-router";
 import { MapPin, Phone } from "lucide-react";
-import type { Barbearia } from "@/lib/tipos";
+import { LogoBarbearia } from "@/components/logo-barbearia";
 import { getBarbeariaPublica } from "@/lib/publico.functions";
 import { TenantProvider, useTenant } from "@/lib/tenant";
 
@@ -8,7 +8,7 @@ export const Route = createFileRoute("/b/$slug")({
   loader: async ({ params }) => {
     const barbearia = await getBarbeariaPublica({ data: { slug: params.slug } });
     if (!barbearia) throw notFound();
-    return { barbearia: barbearia as Barbearia };
+    return { catalogo: barbearia };
   },
   errorComponent: () => (
     <div className="flex min-h-screen items-center justify-center px-6 text-center font-sans text-sm text-muted-foreground">
@@ -24,9 +24,10 @@ export const Route = createFileRoute("/b/$slug")({
 });
 
 function TenantLayout() {
-  const { barbearia } = Route.useLoaderData();
+  const { catalogo } = Route.useLoaderData();
+  const { barbearia, captchaSiteKey: _c, ...publico } = catalogo;
   return (
-    <TenantProvider barbearia={barbearia}>
+    <TenantProvider barbearia={barbearia} publico={publico}>
       <Conteudo slugRota={barbearia.slug} />
     </TenantProvider>
   );
@@ -58,9 +59,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
       <header className="relative z-10 mx-auto -mt-8 max-w-3xl px-4 sm:px-5">
         <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-lift)]">
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand font-display text-lg font-bold text-brand-foreground">
-              {barbearia.logo}
-            </span>
+            <LogoBarbearia logo={barbearia.logo} nome={barbearia.nome} className="h-14 w-14 rounded-2xl text-lg" />
             <div className="min-w-0">
               <h1 className="font-display text-xl font-bold tracking-tight">{barbearia.nome}</h1>
               <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
@@ -94,7 +93,9 @@ function Conteudo({ slugRota }: { slugRota: string }) {
         <Outlet />
       </main>
       <footer className="border-t border-border/60 py-8 text-center text-xs text-muted-foreground">
-        Agendamento por <span className="font-display font-semibold">Barbrix</span>
+        Agendamento por <span className="font-display font-semibold">Barbrix</span> ·{" "}
+        <Link to="/termos" className="underline">Termos</Link> ·{" "}
+        <Link to="/privacidade" className="underline">Privacidade</Link>
       </footer>
     </div>
   );

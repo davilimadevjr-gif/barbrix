@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UploadFoto } from "@/components/painel/upload-foto";
 import { useTenant } from "@/lib/tenant";
+import { FUSO_PADRAO, FUSOS_BR } from "@/lib/tipos";
+import { LogoBarbearia } from "@/components/logo-barbearia";
 
 export const Route = createFileRoute("/painel/personalizacao")({
   head: () => ({
@@ -44,7 +46,9 @@ function Personalizacao() {
     endereco: barbearia.endereco,
     whatsapp: barbearia.whatsapp,
     cor_destaque: barbearia.cor_destaque,
+    fuso: barbearia.fuso ?? FUSO_PADRAO,
   });
+  const [maxAbertos, setMaxAbertos] = useState(barbearia.max_agendamentos_abertos ?? 2);
 
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
@@ -62,9 +66,11 @@ function Personalizacao() {
             </Button>
             <Button
               className="rounded-full"
-              onClick={() => {
-                salvarBarbearia({
+              onClick={async () => {
+                try {
+                await salvarBarbearia({
                   ...form,
+                  max_agendamentos_abertos: Math.min(20, Math.max(1, maxAbertos)),
                   slug: form.slug
                     .toLowerCase()
                     .normalize("NFD")
@@ -73,6 +79,10 @@ function Personalizacao() {
                     .replace(/^-|-$/g, ""),
                 });
                 toast.success("Personalização salva");
+                } catch (e) {
+                  const m = e instanceof Error ? e.message : "";
+                  toast.error(m.includes("duplicate") ? "Esse link já está em uso." : m || "Não foi possível salvar");
+                }
               }}
             >
               Salvar alterações
@@ -100,13 +110,30 @@ function Personalizacao() {
             </Campo>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Campo label="Logo (iniciais)">
-              <Input
-                maxLength={3}
-                value={form.logo}
-                onChange={(e) => set("logo", e.target.value.toUpperCase())}
+            <div className="space-y-2">
+              <UploadFoto
+                pasta="logos"
+                label="Logo (imagem)"
+                valor={/^https?:/.test(form.logo) ? form.logo : ""}
+                onChange={(url) => set("logo", url)}
               />
-            </Campo>
+              {/^https?:/.test(form.logo) ? (
+                <button
+                  type="button"
+                  className="text-xs text-muted-foreground underline"
+                  onClick={() => set("logo", form.nome.slice(0, 2).toUpperCase())}
+                >
+                  Usar iniciais no lugar da imagem
+                </button>
+              ) : (
+                <Input
+                  aria-label="Iniciais da logo"
+                  maxLength={3}
+                  value={form.logo}
+                  onChange={(e) => set("logo", e.target.value.toUpperCase())}
+                />
+              )}
+            </div>
             <UploadFoto
               pasta="banners"
               label="Banner"
@@ -114,6 +141,30 @@ function Personalizacao() {
               valor={form.banner}
               onChange={(url) => set("banner", url)}
             />
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Campo label="Fuso horário">
+              <select
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                value={form.fuso}
+                onChange={(e) => set("fuso", e.target.value)}
+              >
+                {FUSOS_BR.map((f) => (
+                  <option key={f} value={f}>
+                    {f.replace("America/", "").replace("_", " ")}
+                  </option>
+                ))}
+              </select>
+            </Campo>
+            <Campo label="Agendamentos em aberto por WhatsApp">
+              <Input
+                type="number"
+                min={1}
+                max={20}
+                value={maxAbertos}
+                onChange={(e) => setMaxAbertos(Number(e.target.value) || 1)}
+              />
+            </Campo>
           </div>
           <div>
             <Label>Cor de destaque</Label>
@@ -147,9 +198,7 @@ function Personalizacao() {
               <div className="h-24 w-full bg-muted" />
             )}
             <div className="relative z-10 -mt-8 px-5 pb-5">
-              <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand font-display text-lg font-bold text-brand-foreground ring-4 ring-card">
-                {form.logo}
-              </span>
+              <LogoBarbearia logo={form.logo} nome={form.nome} className="h-14 w-14 rounded-2xl text-lg ring-4 ring-card" />
               <h3 className="mt-3 font-display text-xl font-bold">{form.nome}</h3>
               <p className="text-sm text-muted-foreground">{form.endereco}</p>
               <div className="mt-4 flex gap-3">

@@ -75,11 +75,22 @@ type Tabela =
   | "horarios"
   | "bloqueios";
 
+export interface DadosPublicos {
+  barbeiros: Barbeiro[];
+  servicos: Servico[];
+  produtos: Produto[];
+  horarios: Horario[];
+  bloqueios: Bloqueio[];
+}
+
 export function TenantProvider({
   barbearia,
+  publico,
   children,
 }: {
   barbearia: Barbearia;
+  /** Página pública: dados já filtrados pelo servidor; nada é lido das tabelas. */
+  publico?: DadosPublicos;
   children: ReactNode;
 }) {
   const queryClient = useQueryClient();
@@ -87,6 +98,7 @@ export function TenantProvider({
 
   const { data, isPending } = useQuery({
     queryKey: chave,
+    enabled: !publico,
     queryFn: async () => {
       const id = barbearia.id;
       const [barbeiros, servicos, produtos, clientes, agendamentos, horarios, bloqueios] =
@@ -118,6 +130,7 @@ export function TenantProvider({
 
   // Mantém a agenda sempre igual ao banco (novos agendamentos aparecem sozinhos).
   useEffect(() => {
+    if (publico) return;
     const canal = supabase
       .channel(`agenda-${barbearia.id}`)
       .on(
@@ -136,7 +149,7 @@ export function TenantProvider({
     return () => {
       supabase.removeChannel(canal);
     };
-  }, [barbearia.id, queryClient]);
+  }, [barbearia.id, queryClient, publico]);
 
   const upsert = useCallback(
     (tabela: Tabela) =>
@@ -162,14 +175,14 @@ export function TenantProvider({
   const value = useMemo<TenantValue>(
     () => ({
       barbearia,
-      barbeiros: data?.barbeiros ?? [],
-      servicos: data?.servicos ?? [],
-      produtos: data?.produtos ?? [],
+      barbeiros: publico?.barbeiros ?? data?.barbeiros ?? [],
+      servicos: publico?.servicos ?? data?.servicos ?? [],
+      produtos: publico?.produtos ?? data?.produtos ?? [],
       clientes: data?.clientes ?? [],
       agendamentos: data?.agendamentos ?? [],
-      horarios: data?.horarios ?? [],
-      bloqueios: data?.bloqueios ?? [],
-      carregando: isPending,
+      horarios: publico?.horarios ?? data?.horarios ?? [],
+      bloqueios: publico?.bloqueios ?? data?.bloqueios ?? [],
+      carregando: publico ? false : isPending,
       recarregar,
       salvarBarbearia: async (dados) => {
         const { error } = await supabase
@@ -217,7 +230,7 @@ export function TenantProvider({
       },
       removerAgendamento: remover("agendamentos"),
     }),
-    [barbearia, data, isPending, upsert, remover, recarregar],
+    [barbearia, publico, data, isPending, upsert, remover, recarregar],
   );
 
   return (

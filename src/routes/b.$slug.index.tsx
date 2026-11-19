@@ -1,5 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
+import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, CheckCircle2, Clock, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
@@ -8,10 +8,13 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { avisarNovoAgendamento } from "@/lib/push.functions";
-import { brl, dataBR, DIAS_SEMANA } from "@/lib/tipos";
+import { agendarPublico } from "@/lib/publico.functions";
+import { CaptchaInvisivel, type CaptchaRef } from "@/components/captcha-invisivel";
+import { brl, dataBR, DIAS_SEMANA, hojeISO } from "@/lib/tipos";
 import { proximosDias, slotsDoDia, diaDaSemana } from "@/lib/agenda";
-import { ERRO_HORARIO_OCUPADO, useTenant } from "@/lib/tenant";
+import { useTenant } from "@/lib/tenant";
+
+const rotaBarbearia = getRouteApi("/b/$slug");
 
 export const Route = createFileRoute("/b/$slug/")({
   head: ({ params }) => ({
@@ -34,7 +37,9 @@ export const Route = createFileRoute("/b/$slug/")({
 
 function Agendar() {
   const { barbearia, barbeiros, servicos, produtos, horarios, bloqueios } = useTenant();
-  const dias = useMemo(() => proximosDias(14), []);
+  const { catalogo } = rotaBarbearia.useLoaderData();
+  const captcha = useRef<CaptchaRef>(null);
+  const dias = useMemo(() => proximosDias(14, hojeISO(barbearia.fuso)), [barbearia.fuso]);
   const [dia, setDia] = useState(dias[0]!);
   const [barbeiro, setBarbeiro] = useState<string>("qualquer");
   const [servico, setServico] = useState<string | null>(null);
@@ -62,12 +67,13 @@ function Agendar() {
         dataISO: dia,
         horarios,
         bloqueios,
+        fuso: barbearia.fuso,
         agendamentos: ocupados.map((h) => ({
           data_hora: `${dia}T${h}`,
           status: "confirmado",
         })) as never,
       }),
-    [dia, horarios, bloqueios, ocupados],
+    [dia, horarios, bloqueios, ocupados, barbearia.fuso],
   );
 
   const livres = slots.filter((s) => !s.ocupado && !s.bloqueado && !s.passado).length;
@@ -82,24 +88,25 @@ function Agendar() {
     if (!srv || !hora) return;
     setEnviando(true);
     try {
-      const { error } = await supabase.from("agendamentos").insert({
-        barbearia_id: barbearia.id,
-        cliente: nome.trim(),
-        cliente_whatsapp: zap.trim(),
-        barbeiro_id: barbeiro === "qualquer" ? barbeiros[0]?.id ?? null : barbeiro,
-        servico_id: srv.id,
-        produto_id: prd?.id ?? null,
-        data_hora: `${dia}T${hora}`,
-        status: "pendente",
-        total,
-      } as never);
-      if (error) {
+      const token = (await captcha.current?.obterToken()) ?? "";
+      const r = await agendarPublico({
+        data: {
+          slug: barbearia.slug,
+          barbeiro_id: barbeiro === "qualquer" ? null : barbeiro,
+          servico_id: srv.id,
+          produto_id: prd?.id ?? null,
+          data_hora: `${dia}T${hora}`,
+          cliente: nome.trim(),
+          whatsapp: zap.trim(),
+          captcha: token,
+        },
+      });
+      if (!r.ok) {
         await refetch();
         setHora(null);
-        toast.error(error.code === "23505" ? ERRO_HORARIO_OCUPADO : error.message);
+        toast.error(r.erro);
         return;
       }
-      avisarNovoAgendamento({ data: { barbearia_id: barbearia.id } }).catch(() => {});
       setConfirmado({ dia, hora });
     } finally {
       setEnviando(false);
@@ -368,8 +375,11 @@ function Agendar() {
           {enviando ? "Confirmando…" : "Confirmar agendamento"}
         </Button>
         <p className="mt-2 text-center text-xs text-muted-foreground">
-          Sem cadastro. Você recebe a confirmação no WhatsApp.
+          Sem cadastro. Ao confirmar, você concorda com os{" "}
+          <Link to="/termos" className="underline">Termos de Uso</Link> e a{" "}
+          <Link to="/privacidade" className="underline">Política de Privacidade</Link>.
         </p>
+        <CaptchaInvisivel ref={captcha} siteKey={catalogo.captchaSiteKey} />
       </section>
     </div>
   );

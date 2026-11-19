@@ -29,6 +29,7 @@ export const Route = createFileRoute("/painel/agenda")({
 
 function Agenda() {
   const {
+    barbearia,
     agendamentos,
     barbeiros,
     servicos,
@@ -42,7 +43,7 @@ function Agenda() {
   } = useTenant();
   const [visao, setVisao] = useState("dia");
   const [barbeiro, setBarbeiro] = useState("todos");
-  const [dia, setDia] = useState(hojeISO());
+  const [dia, setDia] = useState(hojeISO(barbearia.fuso));
   const [novo, setNovo] = useState<{ hora: string } | null>(null);
 
   const lista = agendamentos.filter((a) => barbeiro === "todos" || a.barbeiro_id === barbeiro);
@@ -50,11 +51,11 @@ function Agenda() {
   const ativos = doDia.filter((a) => a.status !== "cancelado");
 
   const slots = useMemo(
-    () => slotsDoDia({ dataISO: dia, horarios, bloqueios, agendamentos: lista }),
+    () => slotsDoDia({ dataISO: dia, horarios, bloqueios, agendamentos: lista, fuso: barbearia.fuso }),
     [dia, horarios, bloqueios, lista],
   );
 
-  const semana = useMemo(() => proximosDias(7, new Date(`${dia}T12:00:00`)), [dia]);
+  const semana = useMemo(() => proximosDias(7, dia), [dia]);
 
   return (
     <>
@@ -98,7 +99,7 @@ function Agenda() {
         <Input
           type="date"
           value={dia}
-          onChange={(e) => setDia(e.target.value || hojeISO())}
+          onChange={(e) => setDia(e.target.value || hojeISO(barbearia.fuso))}
           className="h-11 w-44 rounded-full"
         />
         <div className="flex flex-wrap gap-2">
