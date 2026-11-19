@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ERRO_TELEFONE, telefoneValido } from "@/lib/telefone";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Ban, CalendarClock, Check, CheckCheck, GripVertical, Plus, X } from "lucide-react";
@@ -375,6 +376,7 @@ function NovoAgendamento({
 
   const salvar = async () => {
     if (!hora) return void toast.error("Escolha o horário");
+    if (zap.trim() && !telefoneValido(zap)) return void toast.error(ERRO_TELEFONE);
     if (encaixe && barbeiro === "qualquer") return void toast.error("Escolha o barbeiro para o encaixe");
     setSalvando(true);
     try {

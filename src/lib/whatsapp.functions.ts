@@ -78,8 +78,8 @@ export const responderConversa = createServerFn({ method: "POST" })
   .inputValidator((i) => z.object({ conversa_id: z.string().uuid(), texto: z.string().trim().max(4000).optional(), retomada: z.boolean().optional() }).parse(i))
   .handler(async ({ data, context }) => {
     // RLS: só enxerga conversas da própria barbearia
-    const { data: c } = await (context as Ctx).supabase.from("conversas").select("id, barbearia_id, telefone, canal, ultima_msg_cliente_em").eq("id", data.conversa_id).maybeSingle();
-    const conv = c as { id: string; barbearia_id: string; telefone: string; canal: string; ultima_msg_cliente_em: string | null } | null;
+    const { data: c } = await (context as Ctx).supabase.from("conversas").select("id, barbearia_id, telefone, wa_id, canal, ultima_msg_cliente_em").eq("id", data.conversa_id).maybeSingle();
+    const conv = c as { id: string; barbearia_id: string; telefone: string; wa_id: string | null; canal: string; ultima_msg_cliente_em: string | null } | null;
     if (!conv || conv.canal !== "whatsapp") return { ok: false, erro: "Conversa não encontrada." };
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const { enviarEGravar, enviarWA } = await import("./whatsapp.server");
@@ -90,7 +90,7 @@ export const responderConversa = createServerFn({ method: "POST" })
       if (!(await modeloAprovado(db, conv.barbearia_id, "barbrix_retomada")))
         return { ok: false, erro: "O modelo de retomada ainda não foi aprovado pela Meta. Veja o status em Atendente IA." };
       const { data: cfg } = await db.from("whatsapp_config").select("template_retomada, idioma_template").eq("barbearia_id", conv.barbearia_id).single();
-      const r = await enviarWA(conv.barbearia_id, conv.telefone, { type: "template", template: { name: cfg!.template_retomada, language: { code: cfg!.idioma_template } } });
+      const r = await enviarWA(conv.barbearia_id, conv.wa_id || conv.telefone, { type: "template", template: { name: cfg!.template_retomada, language: { code: cfg!.idioma_template } } });
       await db.from("mensagens").insert({ conversa_id: conv.id, barbearia_id: conv.barbearia_id, papel: "humano", conteudo: "[Modelo de retomada enviado]",
         wa_saida_id: r.ok ? (r.id ?? null) : null, status_entrega: r.ok ? "aceita" : "falhou", erro_envio: r.ok ? null : r.erro });
       return r.ok ? { ok: true } : { ok: false, erro: r.erro };

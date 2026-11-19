@@ -1,4 +1,5 @@
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
+import { ERRO_TELEFONE, telefoneValido } from "@/lib/telefone";
 import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, CheckCircle2, Clock, Copy, MessageCircle, Sparkles, Star } from "lucide-react";
@@ -95,6 +96,7 @@ function Agendar() {
 
   const confirmar = async () => {
     if (!srv || !hora) return;
+    if (!telefoneValido(zap)) { toast.error(ERRO_TELEFONE); return; }
     setEnviando(true);
     try {
       const token = (await captcha.current?.obterToken()) ?? "";

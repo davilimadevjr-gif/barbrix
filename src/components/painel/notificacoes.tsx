@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { formatarTelefone } from "@/lib/telefone";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Bell, BellRing, Check } from "lucide-react";
@@ -78,7 +79,7 @@ export function Notificacoes() {
       if (pedidosVistos.current.has(p.id)) continue;
       pedidosVistos.current.add(p.id);
       apitar();
-      toast.warning("Cliente pediu atendimento", { description: `+${p.telefone} · ${p.motivo_handoff || "Atendente IA"}` });
+      toast.warning("Cliente pediu atendimento", { description: `${formatarTelefone(p.telefone)} · ${p.motivo_handoff || "Atendente IA"}` });
     }
   }, [pedidos]);
   const totalAvisos = naoLidos.length + pedidos.length + (cotaEsgotada ? 1 : 0);
@@ -215,7 +216,7 @@ export function Notificacoes() {
                 <Link to={c.canal === "whatsapp" ? "/painel/conversas" : "/painel/atendente"} className="min-w-0 flex-1" onClick={() => setAberto(false)}>
                   <p className="truncate text-sm font-medium">Cliente pediu atendimento humano</p>
                   <p className="truncate text-xs text-muted-foreground">
-                    +{c.telefone} · {c.motivo_handoff || "Atendente IA"}{c.canal === "simulador" ? " (teste)" : ""}
+                    {formatarTelefone(c.telefone)} · {c.motivo_handoff || "Atendente IA"}{c.canal === "simulador" ? " (teste)" : ""}
                   </p>
                 </Link>
                 <button type="button" className="text-xs text-muted-foreground hover:text-foreground"

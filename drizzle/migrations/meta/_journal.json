@@ -78,6 +78,13 @@
       "when": 1795088597039,
       "tag": "0010_whatsapp_modelos",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1795091934367,
+      "tag": "0011_telefone_canonico",
+      "breakpoints": true
     }
   ]
 }

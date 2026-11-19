@@ -449,6 +449,7 @@ export type Database = {
           telefone: string
           ultima_msg_cliente_em: string | null
           ultima_msg_em: string
+          wa_id: string | null
         }
         Insert: {
           barbearia_id: string
@@ -462,6 +463,7 @@ export type Database = {
           telefone: string
           ultima_msg_cliente_em?: string | null
           ultima_msg_em?: string
+          wa_id?: string | null
         }
         Update: {
           barbearia_id?: string
@@ -475,6 +477,7 @@ export type Database = {
           telefone?: string
           ultima_msg_cliente_em?: string | null
           ultima_msg_em?: string
+          wa_id?: string | null
         }
         Relationships: [
           {
@@ -1505,6 +1508,8 @@ export type Database = {
       }
       situacao_assinatura: { Args: { _id: string }; Returns: Json }
       slug_disponivel: { Args: { _slug: string }; Returns: boolean }
+      telefone_canonico: { Args: { _tel: string }; Returns: string }
+      telefone_valido: { Args: { _tel: string }; Returns: boolean }
       wa_handoff: {
         Args: {
           _barbearia_id: string

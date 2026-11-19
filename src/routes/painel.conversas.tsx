@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { formatarTelefone } from "@/lib/telefone";
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -62,7 +63,7 @@ function Conversas() {
             <li key={c.id}>
               <button type="button" onClick={() => setSel(c.id)} className={`flex w-full items-center gap-2 px-4 py-3 text-left hover:bg-muted ${sel === c.id ? "bg-muted" : ""}`}>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">+{c.telefone}</p>
+                  <p className="truncate text-sm font-medium">{formatarTelefone(c.telefone)}</p>
                   <p className="truncate text-xs text-muted-foreground">{hora(c.ultima_msg_em)}{c.motivo_handoff ? ` · ${c.motivo_handoff}` : ""}</p>
                 </div>
                 {selo(c)}
@@ -109,7 +110,7 @@ function Thread({ conv, aoMudar }: { conv: Conv; aoMudar: () => void }) {
   return (
     <section className="flex flex-col rounded-2xl border border-border/60 bg-card">
       <div className="flex flex-wrap items-center gap-2 border-b border-border/60 p-4">
-        <p className="mr-auto font-display font-semibold">+{conv.telefone}</p>
+        <p className="mr-auto font-display font-semibold">{formatarTelefone(conv.telefone)}</p>
         {selo(conv)}
         {conv.status === "humano" && <Button size="sm" variant="outline" onClick={devolver}><Bot className="h-4 w-4" /> Devolver para a IA</Button>}
       </div>

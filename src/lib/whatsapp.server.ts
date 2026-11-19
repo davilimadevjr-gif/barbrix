@@ -105,7 +105,9 @@ export async function enviarWA(barbeariaId: string, para: string, conteudo: Reco
 /** Envia texto e grava como mensagem da conversa (ia/humano) com id e status de entrega. */
 export async function enviarEGravar(barbeariaId: string, conversaId: string, tel: string, texto: string, papel: "ia" | "humano") {
   const db = await admin();
-  const r = await enviarWA(barbeariaId, tel, { type: "text", text: { body: texto.slice(0, 4000), preview_url: true } });
+  // responde sempre para o wa_id original que a Meta mandou (pode vir sem o nono dígito)
+  const { data: conv } = await db.from("conversas").select("wa_id").eq("id", conversaId).maybeSingle();
+  const r = await enviarWA(barbeariaId, conv?.wa_id || tel, { type: "text", text: { body: texto.slice(0, 4000), preview_url: true } });
   await db.from("mensagens").insert({
     conversa_id: conversaId, barbearia_id: barbeariaId, papel, conteudo: texto.slice(0, 4000),
     wa_saida_id: r.ok ? (r.id ?? null) : null, status_entrega: r.ok ? "aceita" : "falhou", erro_envio: r.ok ? null : r.erro,
@@ -203,18 +205,22 @@ async function tratarMensagem(barbeariaId: string, m: MsgMeta) {
   // Mensagem vinda do próprio número da barbearia: ignora para não entrar em loop.
   const proprio = (cfg.numero_exibicao ?? "").replace(/\D/g, "");
   if (proprio && m.from.replace(/\D/g, "") === proprio) return;
+  // wa_id já vem com DDI: o "+" impede prefixar 55 em número estrangeiro; o banco gera a chave canônica.
+  const tel = `+${m.from}`;
+  const guardarWaId = (convId: string) => db.from("conversas").update({ wa_id: m.from }).eq("id", convId);
 
   // Botões do lembrete (Confirmar / Cancelar)
   const botao = m.button?.payload ?? m.button?.text ?? m.interactive?.button_reply?.id;
   if (botao && m.context?.id) {
     const acao = /cancel/i.test(botao) ? "cancelar" : "confirmar";
-    const { data } = await db.rpc("wa_resposta_lembrete", { _barbearia_id: barbeariaId, _telefone: m.from, _wa_contexto: m.context.id, _acao: acao });
+    const { data } = await db.rpc("wa_resposta_lembrete", { _barbearia_id: barbeariaId, _telefone: tel, _wa_contexto: m.context.id, _acao: acao });
     const r = data as { ok: boolean; erro?: string; codigo?: string } | null;
     if (!r?.ok && r?.codigo === "fora_do_prazo") {
       // não cancela: responde com o prazo e passa para a equipe
       const motivo = "Pediu para cancelar fora do prazo";
-      const { data: convId } = await db.rpc("wa_handoff", { _barbearia_id: barbeariaId, _telefone: m.from, _motivo: motivo, _texto_cliente: `[Botão] ${botao}` });
+      const { data: convId } = await db.rpc("wa_handoff", { _barbearia_id: barbeariaId, _telefone: tel, _motivo: motivo, _texto_cliente: `[Botão] ${botao}` });
       const txt = `${r.erro} Já avisei a equipe, que vai te responder por aqui.`;
+      if (convId) await guardarWaId(convId as string);
       if (convId) await enviarEGravar(barbeariaId, convId as string, m.from, txt, "ia");
       else await enviarWA(barbeariaId, m.from, { type: "text", text: { body: txt } });
       await avisarDono(barbeariaId, { title: "Cliente pediu atendimento", body: `+${m.from} · ${motivo}`, url: "/painel/conversas", tag: `handoff-${m.from}` });
@@ -228,12 +234,13 @@ async function tratarMensagem(barbeariaId: string, m: MsgMeta) {
   }
 
   const texto = m.type === "text" ? m.text?.body ?? "" : `[${m.type}]`;
-  const r = await processarTurno({ barbeariaId, canal: "whatsapp", telefone: m.from, texto: texto.slice(0, 1000), waMessageId: m.id });
+  const r = await processarTurno({ barbeariaId, canal: "whatsapp", telefone: tel, texto: texto.slice(0, 1000), waMessageId: m.id });
   if (!r.ok) {
     if (r.codigo === "cota" && r.resposta) await enviarWA(barbeariaId, m.from, { type: "text", text: { body: r.resposta } });
     if (r.codigo === "tamanho") await enviarWA(barbeariaId, m.from, { type: "text", text: { body: "Sua mensagem ficou muito longa. Pode resumir em até 1000 caracteres?" } });
     return; // desativado, sem plano, duplicada ou limite: não responde
   }
+  if (r.conversaId) await guardarWaId(r.conversaId);
   if (r.status === "humano" && !r.resposta) return; // equipe já foi avisada no handoff; o sino mostra a nova mensagem
   if (r.nova && r.conversaId) await enviarEGravar(barbeariaId, r.conversaId, m.from, AVISO_LGPD, "ia");
   if (m.type !== "text" && r.conversaId) { await enviarEGravar(barbeariaId, r.conversaId, m.from, SO_TEXTO, "ia"); return; }
@@ -279,13 +286,16 @@ export async function enviarLembretes() {
         .gt("inicio", new Date(agora + menor * 3600_000).toISOString()).lte("inicio", new Date(agora + h * 3600_000).toISOString());
       for (const a of ags ?? []) {
         if ((a.cliente_whatsapp ?? "").replace(/\D/g, "").length < 10) continue;
+        // se o cliente já falou pelo WhatsApp, usa o wa_id original da Meta
+        const { data: cv } = await db.from("conversas").select("wa_id").eq("barbearia_id", c.barbearia_id).eq("canal", "whatsapp")
+          .eq("telefone", a.cliente_whatsapp).not("wa_id", "is", null).order("ultima_msg_em", { ascending: false }).limit(1).maybeSingle();
         // reserva antes de enviar: a trava única impede lembrete duplicado
         const { data: res } = await db.from("lembretes").upsert(
           { barbearia_id: c.barbearia_id, agendamento_id: a.id, horas: h, tipo, canal: "whatsapp", status: "enviando" },
           { onConflict: "agendamento_id,horas", ignoreDuplicates: true }).select("id");
         if (!res?.[0]) continue;
         const servico = (a.servicos as { nome?: string } | null)?.nome ?? "seu horário";
-        const r = await enviarWA(c.barbearia_id, a.cliente_whatsapp, {
+        const r = await enviarWA(c.barbearia_id, cv?.wa_id || a.cliente_whatsapp, {
           type: "template",
           template: {
             name: tipo === "confirmar" ? "barbrix_lembrete" : "barbrix_lembrete_aviso", language: { code: "pt_BR" },

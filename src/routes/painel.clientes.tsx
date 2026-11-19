@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { formatarTelefone, telefoneCanonico, telefoneValido, ERRO_TELEFONE } from "@/lib/telefone";
 import { useState } from "react";
 import { MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -34,7 +35,7 @@ function Clientes() {
   const lista = clientes.filter(
     (c) =>
       c.nome.toLowerCase().includes(busca.toLowerCase()) ||
-      c.whatsapp.includes(busca),
+      (busca.replace(/\D/g, "") !== "" && c.whatsapp.includes(telefoneCanonico(busca).slice(-8) || busca.replace(/\D/g, ""))),
   );
 
   const abrir = (c: Cliente | null) => {
@@ -76,7 +77,7 @@ function Clientes() {
               <tr key={c.id}>
                 <td className="px-5 py-4 font-medium">{c.nome}</td>
                 <td className="hidden px-5 py-4 text-muted-foreground sm:table-cell">
-                  {c.whatsapp}
+                  {formatarTelefone(c.whatsapp)}
                 </td>
                 <td className="px-5 py-4">{c.visitas}</td>
                 <td className="hidden px-5 py-4 text-muted-foreground md:table-cell">
@@ -92,7 +93,7 @@ function Clientes() {
                       asChild
                     >
                       <a
-                        href={`https://wa.me/55${c.whatsapp.replace(/\D/g, "")}`}
+                        href={`https://wa.me/${telefoneCanonico(c.whatsapp)}`}
                         target="_blank"
                         rel="noreferrer"
                       >
@@ -134,15 +135,23 @@ function Clientes() {
         open={aberto}
         onOpenChange={setAberto}
         titulo={editando ? "Editar cliente" : "Novo cliente"}
-        onSubmit={(f) => {
-          salvarCliente({
+        onSubmit={async (f) => {
+          const zap = String(f.get("whatsapp") ?? "");
+          if (zap.trim() && !telefoneValido(zap)) { toast.error(ERRO_TELEFONE); return; }
+          try {
+          await salvarCliente({
             id: editando?.id,
             nome: String(f.get("nome") ?? "").trim() || "Sem nome",
-            whatsapp: String(f.get("whatsapp") ?? ""),
+            whatsapp: zap.trim() ? telefoneCanonico(zap) : "",
             visitas: Number(f.get("visitas") ?? 0),
             ultimo_corte: String(f.get("ultimo_corte") ?? "—"),
             gasto_total: Number(f.get("gasto") ?? 0),
           });
+          } catch (e) {
+            const code = (e as { code?: string }).code;
+            toast.error(code === "23505" ? "Já existe um cliente com esse telefone." : (e as Error).message || "Não foi possível salvar.");
+            return;
+          }
           setAberto(false);
           toast.success(editando ? "Cliente atualizado" : "Cliente cadastrado");
         }}
@@ -153,7 +162,7 @@ function Clientes() {
         <Campo label="WhatsApp">
           <Input
             name="whatsapp"
-            defaultValue={editando?.whatsapp}
+            defaultValue={formatarTelefone(editando?.whatsapp)}
             placeholder="(85) 99999-0000"
           />
         </Campo>
