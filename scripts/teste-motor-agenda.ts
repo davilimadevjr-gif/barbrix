@@ -38,6 +38,7 @@ const dow = alvo.getUTCDay();
 const slug = `teste-motor-${Date.now()}`;
 
 const b = must(await db.from("barbearias").insert({ nome: "Teste Motor", slug, fuso: "America/Fortaleza" }).select("id").single()) as { id: string };
+must(await db.from("assinaturas").upsert({ barbearia_id: b.id, plano: "trial", status: "trialing", trial_ends_at: new Date(Date.now() + 7 * 864e5).toISOString() }, { onConflict: "barbearia_id" }));
 const B = b.id;
 try {
   const [X, Y] = must(await db.from("barbeiros").insert([{ barbearia_id: B, nome: "X" }, { barbearia_id: B, nome: "Y" }]).select("id, nome").order("nome")) as { id: string }[];
