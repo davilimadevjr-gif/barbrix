@@ -11,11 +11,26 @@ const { agoraNoFuso, somarDias } = await import("../src/lib/tipos");
 
 const enviados: { to: string; body: Record<string, unknown> }[] = [];
 let falharPagamento = false;
+let modelosSemPermissao = false;
+const modelosMeta = new Map<string, { id: string; name: string; status: string; language: string; corpo: Record<string, unknown> }>();
+const criacoesModelo: Record<string, unknown>[] = [];
+const edicoesModelo: string[] = [];
 const fetchReal = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input instanceof Request ? input.url : input);
   if (!url.startsWith("https://graph.facebook.com/")) return fetchReal(input, init);
   const body = init?.body ? JSON.parse(String(init.body)) : {};
+  const caminho = new URL(url).pathname.split("/").slice(2).join("/");
+  if (caminho.endsWith("/message_templates")) {
+    if (modelosSemPermissao) return Response.json({ error: { code: 200, message: "Permissions error" } }, { status: 403 });
+    if ((init?.method ?? "GET") === "GET") return Response.json({ data: [...modelosMeta.values()] });
+    const id = `tpl${modelosMeta.size + 1}${Date.now()}`;
+    modelosMeta.set(body.name, { id, name: body.name, status: "PENDING", language: body.language, corpo: body });
+    criacoesModelo.push(body);
+    return Response.json({ id, status: "PENDING", category: "UTILITY" });
+  }
+  const tpl = [...modelosMeta.values()].find((t) => t.id === caminho);
+  if (tpl && init?.method === "POST") { tpl.status = "PENDING"; edicoesModelo.push(tpl.name); return Response.json({ success: true }); }
   if (url.endsWith("/messages") && falharPagamento)
     return Response.json({ error: { code: 131042, message: "Business eligibility payment issue" } }, { status: 400 });
   if (url.endsWith("/messages")) { enviados.push({ to: body.to, body }); return Response.json({ messages: [{ id: `wamid.out${enviados.length}${Date.now()}` }] }); }
@@ -33,7 +48,7 @@ const criar = async (nome: string, pnid: string) => {
   ids.push(b!.id);
   await admin.from("assinaturas").update({ plano: "pro", status: "active", current_period_end: new Date(Date.now() + 30 * 864e5).toISOString() }).eq("barbearia_id", b!.id);
   await admin.from("ia_config").insert({ barbearia_id: b!.id, ativo: true });
-  await admin.from("whatsapp_config").insert({ barbearia_id: b!.id, phone_number_id: pnid, waba_id: "1", token_cifrado: await wa.cifrar("token-falso"), lembrete_horas: [24, 2] });
+  await admin.from("whatsapp_config").insert({ barbearia_id: b!.id, phone_number_id: pnid, waba_id: `w${pnid}`, token_cifrado: await wa.cifrar("token-falso"), lembrete_horas: [24, 2] });
   return b!.id as string;
 };
 const payload = (pnid: string, id: string, from: string, texto: string, extra: Record<string, unknown> = {}) => ({
@@ -72,6 +87,53 @@ try {
   await receber({ entry: [{ changes: [{ field: "messages", value: { metadata: { phone_number_id: pnA }, statuses: [{ id: out, status: "delivered", recipient_id: tel }] } }] }] });
   await receber({ entry: [{ changes: [{ field: "messages", value: { metadata: { phone_number_id: pnA }, statuses: [{ id: out, status: "sent", recipient_id: tel }] } }] }] });
   ok("Status 'entregue' não volta para 'enviada'", (await admin.from("mensagens").select("status_entrega").eq("wa_saida_id", out).single()).data?.status_entrega === "delivered");
+  // 6a. modelos por barbearia
+  const { MODELOS_WA } = await import("../src/lib/whatsapp-modelos");
+  const sync = await wa.sincronizarModelos(A, { criar: true });
+  ok("Ao conectar, cria os 3 modelos na WABA", sync.ok && criacoesModelo.length === 3, `${criacoesModelo.length}`);
+  const aviso = criacoesModelo.find((c) => c["name"] === "barbrix_lembrete_aviso") as { category: string; language: string; components: { text?: string }[] } | undefined;
+  ok("Texto do 2º lembrete atualizado (Utilidade, pt_BR)", aviso?.components[0]?.text === "Oi {{1}}! Passando para lembrar: seu horário na {{2}} ({{3}}) é no dia {{4}}, às {{5}}. Até já!" && aviso.category === "UTILITY" && aviso.language === "pt_BR");
+  const lemTpl = criacoesModelo.find((c) => c["name"] === "barbrix_lembrete") as { components: { type: string; buttons?: { text: string }[] }[] } | undefined;
+  ok("1º lembrete tem botões Confirmar e Cancelar", JSON.stringify(lemTpl?.components.find((c) => c.type === "BUTTONS")?.buttons?.map((b) => b.text)) === '["Confirmar","Cancelar"]');
+  await wa.sincronizarModelos(A, { criar: true });
+  ok("Sincronizar de novo não duplica modelos", criacoesModelo.length === 3);
+  const stA = async () => Object.fromEntries(((await admin.from("whatsapp_modelos").select("nome, status, motivo").eq("barbearia_id", A)).data ?? []).map((x) => [x.nome, x]));
+  ok("Status inicial 'pendente'", Object.values(await stA()).every((x) => x.status === "PENDING"));
+  // lembrete não sai enquanto o modelo não está aprovado
+  const brT = (await admin.from("barbeiros").insert({ barbearia_id: A, nome: "Temp", ativo: true }).select("id").single()).data!;
+  const svT = (await admin.from("servicos").insert({ barbearia_id: A, nome: "Temp", preco: 1, duracao: 30 }).select("id").single()).data!;
+  const iniT = new Date(Date.now() + 10 * 3600_000);
+  const { data: agT } = await admin.from("agendamentos").insert({ barbearia_id: A, barbeiro_id: brT.id, servico_id: svT.id, cliente: "Temp", cliente_whatsapp: "5585900009999",
+    data_hora: new Intl.DateTimeFormat("sv-SE", { timeZone: FUSO, dateStyle: "short", timeStyle: "short" }).format(iniT).replace(" ", "T"),
+    inicio: iniT.toISOString(), fim: new Date(iniT.getTime() + 30 * 60_000).toISOString(), total: 1, status: "pendente" } as never).select("id").single();
+  const eT = enviados.length;
+  await wa.enviarLembretes();
+  ok("Lembrete não sai com modelo pendente", enviados.length === eT);
+  await admin.from("agendamentos").delete().eq("id", (agT as { id: string }).id);
+  // webhook de status: rejeitado com motivo, depois reenviar
+  const t = (n: string) => modelosMeta.get(n)!;
+  await receber({ entry: [{ id: `w${pnA}`, time: Date.now(), changes: [{ field: "message_template_status_update", value: { event: "REJECTED", message_template_id: t("barbrix_retomada").id, message_template_name: "barbrix_retomada", reason: "INVALID_FORMAT" } }] }] });
+  ok("Rejeição chega pelo webhook com motivo", (await stA())["barbrix_retomada"]?.status === "REJECTED" && (await stA())["barbrix_retomada"]?.motivo === "INVALID_FORMAT");
+  const { count: wabaB } = await admin.from("whatsapp_modelos").select("*", { count: "exact", head: true }).eq("barbearia_id", B);
+  ok("Status de modelo não vaza para outra barbearia", wabaB === 0);
+  ok("Retomada bloqueada sem aprovação", !(await wa.modeloAprovado(admin as never, A, "barbrix_retomada")));
+  t("barbrix_retomada").status = "REJECTED";
+  await admin.from("whatsapp_modelos").update({ versao: 0 }).eq("barbearia_id", A).eq("nome", "barbrix_retomada");
+  await wa.sincronizarModelos(A, { criar: true, somente: "barbrix_retomada" });
+  ok("Reenviar edita o modelo rejeitado na Meta", edicoesModelo.includes("barbrix_retomada") && (await stA())["barbrix_retomada"]?.status === "PENDING");
+  // sem permissão
+  modelosSemPermissao = true;
+  const sp = await wa.sincronizarModelos(B, { criar: true });
+  modelosSemPermissao = false;
+  const stB = ((await admin.from("whatsapp_modelos").select("status").eq("barbearia_id", B)).data ?? []);
+  ok("Token sem permissão: marca para criação manual", sp.ok && sp.semPermissao && stB.length === 3 && stB.every((x) => x.status === "SEM_PERMISSAO"));
+  // aprova todos para os testes de lembrete
+  for (const m of MODELOS_WA)
+    await receber({ entry: [{ id: `w${pnA}`, time: Date.now(), changes: [{ field: "message_template_status_update", value: { event: "APPROVED", message_template_id: t(m.nome).id, message_template_name: m.nome } }] }] });
+  ok("Aprovação chega pelo webhook", Object.values(await stA()).every((x) => x.status === "APPROVED"));
+  await admin.from("agendamentos").delete().eq("barbeiro_id", brT.id);
+  await admin.from("barbeiros").delete().eq("id", brT.id);
+
   // 6. lembretes: 1º (24 h) com botões, 2º (2 h) só aviso
   const br = (await admin.from("barbeiros").insert({ barbearia_id: A, nome: "Carlos", ativo: true }).select("id").single()).data!;
   const sv = (await admin.from("servicos").insert({ barbearia_id: A, nome: "Corte", preco: 40, duracao: 30 }).select("id").single()).data!;

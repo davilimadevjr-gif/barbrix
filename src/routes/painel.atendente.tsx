@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { PageHeader } from "@/components/painel/page-header";
 import { AvisoPagamentoWA } from "@/components/painel/aviso-pagamento-wa";
+import { AvisoModelosWA } from "@/components/painel/modelos-wa";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -68,6 +69,7 @@ function Atendente() {
     <div className="space-y-6">
       <PageHeader titulo="Atendente IA" sub="Atende clientes, mostra horários livres e agenda sozinho. Teste aqui antes de ligar ao WhatsApp." />
       <AvisoPagamentoWA barbeariaId={barbearia.id} />
+      <AvisoModelosWA barbeariaId={barbearia.id} />
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="space-y-4 rounded-2xl border border-border/60 bg-card p-5">
           <div className="flex items-center justify-between">

@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useTenant } from "@/lib/tenant";
+import { ModelosWA } from "@/components/painel/modelos-wa";
 import { desconectarWA, salvarConexaoWA, testarConexaoWA } from "@/lib/whatsapp.functions";
 
 const URL_PUBLICA = "https://barbrix.lovable.app";
@@ -40,7 +41,11 @@ export function ConexaoWhatsApp() {
     try {
       const r = await salvarFn({ data: { phone_number_id: f.pnid.trim(), waba_id: f.waba.trim(), token: f.token.trim() || undefined } });
       if (!r.ok) toast.error(r.erro ?? "Não foi possível conectar.");
-      else { toast.success(`Conectado ao número ${r.numero}.`); setF({ ...f, token: "" }); recarregar(); }
+      else {
+        toast.success(`Conectado ao número ${r.numero}.`);
+        if ("semPermissaoModelos" in r && r.semPermissaoModelos) toast.warning("O token não pode criar modelos. Veja como criar manualmente abaixo.");
+        setF({ ...f, token: "" }); recarregar(); qc.invalidateQueries({ queryKey: ["wa-modelos", barbearia.id] });
+      }
     } catch { toast.error("Confira os campos e tente de novo."); } finally { setOcupado(false); }
   };
   const testar = async () => {
@@ -76,7 +81,7 @@ export function ConexaoWhatsApp() {
           <li>Copie o <b>ID do número de telefone</b> e o <b>ID da conta do WhatsApp Business</b>.</li>
           <li>Em Configurações do negócio → Usuários do sistema, crie um usuário admin, gere um <b>token permanente</b> com as permissões whatsapp_business_messaging e whatsapp_business_management.</li>
           <li>Cole os três dados abaixo e clique em Conectar. Depois use Testar conexão.</li>
-          <li>Crie os modelos <b>barbrix_lembrete</b> e <b>barbrix_retomada</b> no WhatsApp Manager.</li>
+          <li>Os 3 modelos de mensagem são criados automaticamente na sua conta ao salvar. A Meta leva até 48 h para aprovar.</li>
         </ol>
         <div className="mt-3 flex items-center gap-2">
           <code className="min-w-0 flex-1 truncate rounded bg-background px-2 py-1 text-xs">{webhook}</code>
@@ -103,6 +108,7 @@ export function ConexaoWhatsApp() {
             <div><Label>Apagar mensagens após (dias)</Label><Input type="number" min={7} max={3650} value={pref.retencao} onChange={(e) => setPref({ ...pref, retencao: Number(e.target.value) })} /></div>
           </div>
           <Button variant="outline" onClick={salvarPref}>Salvar preferências</Button>
+          <ModelosWA barbeariaId={barbearia.id} />
         </div>
       )}
     </section>

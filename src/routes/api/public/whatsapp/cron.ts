@@ -8,12 +8,13 @@ export const Route = createFileRoute("/api/public/whatsapp/cron")({
       POST: async ({ request }) => {
         const negado = await authenticateCronRequest(request);
         if (negado) return negado;
-        const { processarPendentes, enviarLembretes } = await import("@/lib/whatsapp.server");
+        const { processarPendentes, enviarLembretes, atualizarModelosPendentes } = await import("@/lib/whatsapp.server");
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const pendentes = await processarPendentes();
+        const modelos = await atualizarModelosPendentes().catch(() => 0);
         const lembretes = await enviarLembretes();
         const { data: apagadas } = await supabaseAdmin.rpc("wa_limpar_retencao");
-        return Response.json({ pendentes, lembretes, apagadas });
+        return Response.json({ pendentes, modelos, lembretes, apagadas });
       },
     },
   },

@@ -1182,6 +1182,44 @@ export type Database = {
           },
         ]
       }
+      whatsapp_modelos: {
+        Row: {
+          atualizado_em: string
+          barbearia_id: string
+          meta_id: string | null
+          motivo: string | null
+          nome: string
+          status: string
+          versao: number
+        }
+        Insert: {
+          atualizado_em?: string
+          barbearia_id: string
+          meta_id?: string | null
+          motivo?: string | null
+          nome: string
+          status?: string
+          versao?: number
+        }
+        Update: {
+          atualizado_em?: string
+          barbearia_id?: string
+          meta_id?: string | null
+          motivo?: string | null
+          nome?: string
+          status?: string
+          versao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "whatsapp_modelos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never

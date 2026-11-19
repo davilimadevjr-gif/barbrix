@@ -33,7 +33,10 @@ export const salvarConexaoWA = createServerFn({ method: "POST" })
       numero_exibicao: String(r.corpo["display_phone_number"] ?? ""), verificado_em: new Date().toISOString(), ultimo_erro: null, updated_at: new Date().toISOString(),
     }, { onConflict: "barbearia_id" });
     if (error) return { ok: false, erro: "Não foi possível salvar." };
-    return { ok: true, numero: String(r.corpo["display_phone_number"] ?? "") };
+    // cria os 3 modelos na WABA desta barbearia (ou só lê o status, se já existirem)
+    const { sincronizarModelos } = await import("./whatsapp.server");
+    const m = await sincronizarModelos(b, { criar: true }).catch(() => null);
+    return { ok: true, numero: String(r.corpo["display_phone_number"] ?? ""), semPermissaoModelos: !!m?.semPermissao };
   });
 
 export const testarConexaoWA = createServerFn({ method: "POST" })
@@ -83,6 +86,9 @@ export const responderConversa = createServerFn({ method: "POST" })
     const dentro = !!conv.ultima_msg_cliente_em && Date.now() - new Date(conv.ultima_msg_cliente_em).getTime() < 24 * 3600_000;
     await db.from("conversas").update({ status: "humano", handoff_visto: true }).eq("id", conv.id);
     if (data.retomada) {
+      const { modeloAprovado } = await import("./whatsapp.server");
+      if (!(await modeloAprovado(db, conv.barbearia_id, "barbrix_retomada")))
+        return { ok: false, erro: "O modelo de retomada ainda não foi aprovado pela Meta. Veja o status em Atendente IA." };
       const { data: cfg } = await db.from("whatsapp_config").select("template_retomada, idioma_template").eq("barbearia_id", conv.barbearia_id).single();
       const r = await enviarWA(conv.barbearia_id, conv.telefone, { type: "template", template: { name: cfg!.template_retomada, language: { code: cfg!.idioma_template } } });
       await db.from("mensagens").insert({ conversa_id: conv.id, barbearia_id: conv.barbearia_id, papel: "humano", conteudo: "[Modelo de retomada enviado]",
@@ -93,4 +99,21 @@ export const responderConversa = createServerFn({ method: "POST" })
     if (!data.texto) return { ok: false, erro: "Escreva a mensagem." };
     const r = await enviarEGravar(conv.barbearia_id, conv.id, conv.telefone, data.texto, "humano");
     return r.ok ? { ok: true } : { ok: false, erro: r.erro };
+  });
+
+/** Atualiza o status dos modelos; com `nome`, reenvia aquele modelo à Meta. */
+export const modelosWA = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ reenviar: z.enum(["barbrix_lembrete", "barbrix_lembrete_aviso", "barbrix_retomada"]).optional() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const b = await minhaBarbearia(context as Ctx);
+    if (!b) return { ok: false, erro: "Barbearia não encontrada." };
+    const { sincronizarModelos } = await import("./whatsapp.server");
+    if (data.reenviar) {
+      const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+      // força reenvio: zera a versão salva desse modelo
+      await db.from("whatsapp_modelos").update({ versao: 0 }).eq("barbearia_id", b).eq("nome", data.reenviar);
+      return sincronizarModelos(b, { criar: true, somente: data.reenviar });
+    }
+    return sincronizarModelos(b);
   });

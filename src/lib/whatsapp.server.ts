@@ -1,6 +1,7 @@
 // WhatsApp Cloud API (Meta) por barbearia. Só roda no servidor.
 // Cada barbearia tem o próprio número; o tenant é encontrado pelo phone_number_id do payload.
 import { processarTurno } from "./atendente.server";
+import { MODELOS_WA, VERSAO_MODELOS, componentesMeta, type NomeModelo } from "./whatsapp-modelos";
 
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 const admin = async (): Promise<Admin> => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
@@ -132,10 +133,18 @@ interface StatusMeta { id: string; status: string; recipient_id: string; errors?
 export async function guardarEventos(payload: Record<string, unknown>) {
   const db = await admin();
   const ids: string[] = [];
-  const entradas = (payload["entry"] as { changes?: { field: string; value: Record<string, unknown> }[] }[] | undefined) ?? [];
+  const entradas = (payload["entry"] as { id?: string; time?: number; changes?: { field: string; value: Record<string, unknown> }[] }[] | undefined) ?? [];
   for (const e of entradas)
     for (const ch of e.changes ?? []) {
       const v = ch.value ?? {};
+      if (ch.field === "message_template_status_update") {
+        const chave = `tpl:${e.id}:${v["message_template_id"] ?? v["message_template_name"]}:${v["event"]}:${e.time ?? ""}`;
+        const { data, error } = await db.from("whatsapp_eventos")
+          .upsert({ chave, tipo: "modelo", barbearia_id: null, payload: { ...v, _waba: String(e.id ?? "") } as never }, { onConflict: "chave", ignoreDuplicates: true }).select("id");
+        if (error) throw new Error("falha ao guardar evento");
+        if (data?.[0]) ids.push(data[0].id);
+        continue;
+      }
       const pnid = (v["metadata"] as { phone_number_id?: string } | undefined)?.phone_number_id ?? null;
       const { data: cfg } = pnid
         ? await db.from("whatsapp_config").select("barbearia_id").eq("phone_number_id", pnid).maybeSingle()
@@ -174,6 +183,10 @@ export async function processarEvento(id: string) {
         if (s.status === "failed" && ehErroPagamento(s.errors?.[0])) await marcarPagamento(db, ev.barbearia_id, true);
         else if (s.status === "delivered" || s.status === "read") await marcarPagamento(db, ev.barbearia_id, false);
       }
+    } else if (ev.tipo === "modelo") {
+      // a mesma WABA pode atender mais de uma barbearia (ex.: unidades)
+      const { data: cs } = await db.from("whatsapp_config").select("barbearia_id").eq("waba_id", String(v["_waba"] ?? ""));
+      for (const c of cs ?? []) await atualizarModeloPorWebhook(db, c.barbearia_id, v);
     } else if (ev.barbearia_id) {
       await tratarMensagem(ev.barbearia_id, (v["messages"] as MsgMeta[])[0]!);
     }
@@ -247,15 +260,18 @@ export async function processarPendentes(limite = 20) {
 // ---------- lembretes ----------
 export async function enviarLembretes() {
   const db = await admin();
-  const { data: cfgs } = await db.from("whatsapp_config").select("barbearia_id, lembrete_horas, template_lembrete, template_aviso, idioma_template").eq("ativo", true);
+  const { data: cfgs } = await db.from("whatsapp_config").select("barbearia_id, lembrete_horas").eq("ativo", true);
   let enviados = 0;
   for (const c of cfgs ?? []) {
     // 1º lembrete (maior antecedência) tem Confirmar/Cancelar; o 2º só avisa.
     const horas = [...(c.lembrete_horas ?? [])].sort((a, b) => b - a).slice(0, 2);
     const { data: barb } = await db.from("barbearias").select("nome").eq("id", c.barbearia_id).single();
+    const aprovados = new Set(((await db.from("whatsapp_modelos").select("nome").eq("barbearia_id", c.barbearia_id).eq("status", "APPROVED")).data ?? []).map((x) => x.nome));
     for (let i = 0; i < horas.length; i++) {
       const h = horas[i]!;
       const tipo = i === 0 ? "confirmar" : "aviso";
+      // só envia quando o modelo respectivo estiver aprovado na Meta
+      if (!aprovados.has(tipo === "confirmar" ? "barbrix_lembrete" : "barbrix_lembrete_aviso")) continue;
       const menor = horas[i + 1] ?? 0;
       const agora = Date.now();
       const { data: ags } = await db.from("agendamentos").select("id, cliente, cliente_whatsapp, data_hora, servicos(nome)")
@@ -272,7 +288,7 @@ export async function enviarLembretes() {
         const r = await enviarWA(c.barbearia_id, a.cliente_whatsapp, {
           type: "template",
           template: {
-            name: tipo === "confirmar" ? c.template_lembrete : c.template_aviso, language: { code: c.idioma_template },
+            name: tipo === "confirmar" ? "barbrix_lembrete" : "barbrix_lembrete_aviso", language: { code: "pt_BR" },
             components: [{ type: "body", parameters: [a.cliente.split(" ")[0] ?? a.cliente, barb?.nome ?? "", servico, `${a.data_hora.slice(8, 10)}/${a.data_hora.slice(5, 7)}`, a.data_hora.slice(11, 16)].map((t) => ({ type: "text", text: t })) }],
           },
         });
@@ -298,4 +314,80 @@ export async function receberWebhook(request: Request, emSegundoPlano?: (p: Prom
   if (emSegundoPlano) { emSegundoPlano(trabalho); return new Response("ok"); }
   await trabalho;
   return new Response("ok");
+}
+
+// ---------- modelos (templates) ----------
+const semPermissao = (st: number, e?: { code?: number }) => st === 403 || (e?.code !== undefined && (e.code === 10 || (e.code >= 200 && e.code < 300)));
+
+/** Lê o status dos 3 modelos na WABA da barbearia e, se `criar`, cria/reenvia os que faltam, foram rejeitados ou estão em versão antiga. */
+export async function sincronizarModelos(barbeariaId: string, opcoes: { criar?: boolean; somente?: NomeModelo } = {}) {
+  const db = await admin();
+  const cfg = await configDa(db, barbeariaId);
+  if (!cfg) return { ok: false as const, erro: "WhatsApp não conectado." };
+  const token = await decifrar(cfg.token_cifrado);
+  const lista = await chamarGraph(token, `${cfg.waba_id}/message_templates?fields=id,name,status,language,rejected_reason&limit=200`);
+  const { data: salvos } = await db.from("whatsapp_modelos").select("nome, versao").eq("barbearia_id", barbeariaId);
+  const versaoSalva = new Map((salvos ?? []).map((x) => [x.nome, x.versao]));
+  const naMeta = new Map<string, { id: string; status: string; rejected_reason?: string }>();
+  if (lista.ok) for (const t of (lista.corpo["data"] as { id: string; name: string; status: string; language: string; rejected_reason?: string }[] | undefined) ?? [])
+    if (t.language === "pt_BR") naMeta.set(t.name, t);
+  const gravar = (nome: string, v: Record<string, unknown>) =>
+    db.from("whatsapp_modelos").upsert({ barbearia_id: barbeariaId, nome, ...v, atualizado_em: new Date().toISOString() } as never, { onConflict: "barbearia_id,nome" });
+
+  let semPerm = !lista.ok && semPermissao(lista.status, lista.corpo["error"] as never);
+  for (const m of MODELOS_WA) {
+    if (opcoes.somente && m.nome !== opcoes.somente) continue;
+    const atual = naMeta.get(m.nome);
+    const desatualizado = (versaoSalva.get(m.nome) ?? 0) < VERSAO_MODELOS;
+    const precisa = opcoes.criar && (!atual || atual.status === "REJECTED" || desatualizado);
+    if (semPerm) { await gravar(m.nome, { status: "SEM_PERMISSAO", motivo: "O token não tem permissão whatsapp_business_management." }); continue; }
+    if (!precisa) {
+      await gravar(m.nome, atual
+        ? { status: atual.status, meta_id: atual.id, motivo: atual.status === "REJECTED" ? (atual.rejected_reason ?? null) : null }
+        : { status: "NAO_CRIADO", motivo: null });
+      continue;
+    }
+    const corpo = { name: m.nome, language: m.idioma, category: m.categoria, components: componentesMeta(m) };
+    // modelo já existe: edita; senão cria
+    const r = atual
+      ? await chamarGraph(token, atual.id, { method: "POST", body: { category: m.categoria, components: corpo.components } })
+      : await chamarGraph(token, `${cfg.waba_id}/message_templates`, { method: "POST", body: corpo });
+    if (r.ok) {
+      await gravar(m.nome, { status: String(r.corpo["status"] ?? "PENDING"), meta_id: String(r.corpo["id"] ?? atual?.id ?? ""), versao: VERSAO_MODELOS, motivo: null });
+    } else if (semPermissao(r.status, r.corpo["error"] as never)) {
+      semPerm = true;
+      await gravar(m.nome, { status: "SEM_PERMISSAO", motivo: "O token não tem permissão para criar modelos." });
+    } else {
+      const e = r.corpo["error"] as { error_user_msg?: string; message?: string } | undefined;
+      // edição bloqueada (ex.: aprovado recentemente): mantém o status atual
+      await gravar(m.nome, atual
+        ? { status: atual.status, meta_id: atual.id, motivo: (e?.error_user_msg ?? e?.message ?? "").slice(0, 300) || null }
+        : { status: "ERRO", motivo: (e?.error_user_msg ?? e?.message ?? "Falha ao criar o modelo").slice(0, 300) });
+    }
+  }
+  return { ok: true as const, semPermissao: semPerm };
+}
+
+export async function modeloAprovado(db: Admin, barbeariaId: string, nome: NomeModelo) {
+  const { data } = await db.from("whatsapp_modelos").select("status").eq("barbearia_id", barbeariaId).eq("nome", nome).maybeSingle();
+  return data?.status === "APPROVED";
+}
+
+/** Atualiza o status quando a Meta avisa aprovação/rejeição pelo webhook. */
+async function atualizarModeloPorWebhook(db: Admin, barbeariaId: string, v: Record<string, unknown>) {
+  const nome = String(v["message_template_name"] ?? "");
+  if (!MODELOS_WA.some((m) => m.nome === nome)) return;
+  const status = String(v["event"] ?? "").toUpperCase();
+  await db.from("whatsapp_modelos").upsert({ barbearia_id: barbeariaId, nome, status, motivo: status === "REJECTED" ? String(v["reason"] ?? "") || null : null,
+    meta_id: v["message_template_id"] ? String(v["message_template_id"]) : undefined, atualizado_em: new Date().toISOString() } as never, { onConflict: "barbearia_id,nome" });
+}
+
+/** Agendador: atualiza modelos ainda em análise (caso o webhook de status não chegue). */
+export async function atualizarModelosPendentes(limite = 10) {
+  const db = await admin();
+  const { data } = await db.from("whatsapp_modelos").select("barbearia_id").in("status", ["PENDING", "IN_APPEAL"])
+    .lt("atualizado_em", new Date(Date.now() - 15 * 60_000).toISOString()).limit(50);
+  const ids = [...new Set((data ?? []).map((x) => x.barbearia_id))].slice(0, limite);
+  for (const b of ids) await sincronizarModelos(b).catch(() => {});
+  return ids.length;
 }

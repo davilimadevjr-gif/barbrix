@@ -71,6 +71,13 @@
       "when": 1795087984498,
       "tag": "0009_whatsapp_lembretes_handoff_pagamento",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1795088597039,
+      "tag": "0010_whatsapp_modelos",
+      "breakpoints": true
     }
   ]
 }
