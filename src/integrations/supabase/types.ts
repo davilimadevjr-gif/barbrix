@@ -159,6 +159,117 @@ export type Database = {
           },
         ]
       }
+      automacao_envios: {
+        Row: {
+          agendamento_id: string | null
+          barbearia_id: string
+          canal: string
+          cliente_id: string | null
+          created_at: string
+          erro: string | null
+          id: string
+          mensagem_id: string | null
+          status: string
+          telefone: string
+          texto: string
+          tipo: string
+        }
+        Insert: {
+          agendamento_id?: string | null
+          barbearia_id: string
+          canal?: string
+          cliente_id?: string | null
+          created_at?: string
+          erro?: string | null
+          id?: string
+          mensagem_id?: string | null
+          status?: string
+          telefone: string
+          texto: string
+          tipo: string
+        }
+        Update: {
+          agendamento_id?: string | null
+          barbearia_id?: string
+          canal?: string
+          cliente_id?: string | null
+          created_at?: string
+          erro?: string | null
+          id?: string
+          mensagem_id?: string | null
+          status?: string
+          telefone?: string
+          texto?: string
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automacao_envios_agendamento_id_fkey"
+            columns: ["agendamento_id"]
+            isOneToOne: false
+            referencedRelation: "agendamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automacao_envios_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "automacao_envios_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      automacoes: {
+        Row: {
+          ativo: boolean
+          barbearia_id: string
+          dias: number
+          intervalo_dias: number
+          janela_fim: number
+          janela_inicio: number
+          texto: string
+          tipo: string
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          barbearia_id: string
+          dias?: number
+          intervalo_dias?: number
+          janela_fim?: number
+          janela_inicio?: number
+          texto?: string
+          tipo: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          barbearia_id?: string
+          dias?: number
+          intervalo_dias?: number
+          janela_fim?: number
+          janela_inicio?: number
+          texto?: string
+          tipo?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "automacoes_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       barbearias: {
         Row: {
           antecedencia_max_dias: number
@@ -177,6 +288,8 @@ export type Database = {
           passo_grade: number
           plano: string
           prazo_cancelamento_min: number
+          recencia_ativo_dias: number
+          recencia_risco_dias: number
           redes_sociais: Json
           slug: string
           whatsapp: string
@@ -198,6 +311,8 @@ export type Database = {
           passo_grade?: number
           plano?: string
           prazo_cancelamento_min?: number
+          recencia_ativo_dias?: number
+          recencia_risco_dias?: number
           redes_sociais?: Json
           slug: string
           whatsapp?: string
@@ -219,6 +334,8 @@ export type Database = {
           passo_grade?: number
           plano?: string
           prazo_cancelamento_min?: number
+          recencia_ativo_dias?: number
+          recencia_risco_dias?: number
           redes_sociais?: Json
           slug?: string
           whatsapp?: string
@@ -400,31 +517,46 @@ export type Database = {
       }
       clientes: {
         Row: {
+          aniversario: string | null
           barbearia_id: string
+          consentimento_em: string | null
+          consentimento_origem: string | null
           created_at: string
           gasto_total: number
           id: string
           nome: string
+          optout: boolean
+          optout_em: string | null
           ultimo_corte: string
           visitas: number
           whatsapp: string
         }
         Insert: {
+          aniversario?: string | null
           barbearia_id: string
+          consentimento_em?: string | null
+          consentimento_origem?: string | null
           created_at?: string
           gasto_total?: number
           id?: string
           nome: string
+          optout?: boolean
+          optout_em?: string | null
           ultimo_corte?: string
           visitas?: number
           whatsapp?: string
         }
         Update: {
+          aniversario?: string | null
           barbearia_id?: string
+          consentimento_em?: string | null
+          consentimento_origem?: string | null
           created_at?: string
           gasto_total?: number
           id?: string
           nome?: string
+          optout?: boolean
+          optout_em?: string | null
           ultimo_corte?: string
           visitas?: number
           whatsapp?: string
@@ -1298,6 +1430,21 @@ export type Database = {
         }
         Returns: Json
       }
+      automacoes_candidatos: {
+        Args: { _limite?: number }
+        Returns: {
+          agendamento_id: string
+          barbearia: string
+          barbearia_id: string
+          barbeiro: string
+          cliente_id: string
+          dias: number
+          nome: string
+          telefone: string
+          texto: string
+          tipo: string
+        }[]
+      }
       buscar_horarios: {
         Args: {
           _barbearia_id: string
@@ -1334,6 +1481,34 @@ export type Database = {
         Returns: Json
       }
       catalogo_publico: { Args: { _slug: string }; Returns: Json }
+      cliente_optout: {
+        Args: { _barbearia_id: string; _sair: boolean; _telefone: string }
+        Returns: number
+      }
+      clientes_metricas: {
+        Args: { _barbearia_id: string }
+        Returns: {
+          barbeiro_preferido: string
+          barbeiros: string[]
+          cancelamentos: number
+          cliente_id: string
+          dias_sem_vir: number
+          faltas: number
+          gasto: number
+          intervalo_medio_dias: number
+          primeira_visita: string
+          proxima_visita: string
+          servico_preferido: string
+          status_recencia: string
+          ticket_medio: number
+          ultima_visita: string
+          visitas: number
+        }[]
+      }
+      clientes_resumo: {
+        Args: { _barbearia_id: string; _fim: string; _inicio: string }
+        Returns: Json
+      }
       criar_agendamento: {
         Args: {
           _barbeiro_id: string

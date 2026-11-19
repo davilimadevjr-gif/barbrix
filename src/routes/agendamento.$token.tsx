@@ -39,6 +39,7 @@ const STATUS: Record<string, string> = {
   confirmado: "Confirmado",
   concluido: "Concluído",
   cancelado: "Cancelado",
+  falta: "Não compareceu",
 };
 
 function Moldura({ children }: { children: React.ReactNode }) {

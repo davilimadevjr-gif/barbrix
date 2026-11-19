@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ERRO_TELEFONE, telefoneValido } from "@/lib/telefone";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Ban, CalendarClock, Check, CheckCheck, GripVertical, Plus, X } from "lucide-react";
+import { Ban, CalendarClock, Check, CheckCheck, GripVertical, Plus, X, UserX } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { StatusBadge } from "@/components/painel/status-badge";
@@ -252,6 +252,9 @@ function Agenda() {
                           </Button>
                           <Button size="icon" variant="ghost" aria-label="Concluir" onClick={() => status(ag, "concluido", `${ag.cliente} concluído`)}>
                             <CheckCheck className="h-4 w-4" />
+                          </Button>
+                          <Button size="icon" variant="ghost" aria-label="Marcar falta" title="Cliente faltou" onClick={() => status(ag, "falta", `${ag.cliente} marcado como falta`)}>
+                            <UserX className="h-4 w-4" />
                           </Button>
                           <Button size="icon" variant="ghost" aria-label="Remarcar" onClick={() => setRemarcar(ag)}>
                             <CalendarClock className="h-4 w-4" />

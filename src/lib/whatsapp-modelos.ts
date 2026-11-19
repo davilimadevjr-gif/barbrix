@@ -2,12 +2,12 @@
 // Ao mudar qualquer texto, aumente VERSAO_MODELOS: o servidor reenvia o modelo à Meta na próxima sincronização.
 export const VERSAO_MODELOS = 2;
 
-export type NomeModelo = "barbrix_lembrete" | "barbrix_lembrete_aviso" | "barbrix_retomada";
+export type NomeModelo = "barbrix_lembrete" | "barbrix_lembrete_aviso" | "barbrix_retomada" | "barbrix_mensagem";
 
 export interface ModeloWA {
   nome: NomeModelo;
   rotulo: string;
-  categoria: "UTILITY";
+  categoria: "UTILITY" | "MARKETING";
   idioma: "pt_BR";
   corpo: string;
   exemplos: string[];
@@ -40,6 +40,15 @@ export const MODELOS_WA: ModeloWA[] = [
     idioma: "pt_BR",
     corpo: "Olá! Aqui é a equipe da barbearia, respondendo à sua mensagem. Pode responder esta conversa para continuarmos o atendimento?",
     exemplos: [],
+    botoes: [],
+  },
+  {
+    nome: "barbrix_mensagem",
+    rotulo: "Mensagens automáticas (retorno, aniversário, avaliação, reativação)",
+    categoria: "MARKETING",
+    idioma: "pt_BR",
+    corpo: "Olá, {{1}}! Uma mensagem da {{2}} para você: {{3}} Se não quiser mais receber mensagens como esta, responda PARAR.",
+    exemplos: ["João", "Barbearia Exemplo", "Faz 30 dias desde o seu último corte. Que tal agendar o próximo?"],
     botoes: [],
   },
 ];

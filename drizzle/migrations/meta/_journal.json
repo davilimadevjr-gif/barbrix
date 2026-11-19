@@ -92,6 +92,13 @@
       "when": 1795126230140,
       "tag": "0012_redes_sociais",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1795126512523,
+      "tag": "0013_clientes_metricas_automacoes",
+      "breakpoints": true
     }
   ]
 }

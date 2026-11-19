@@ -90,13 +90,13 @@ try {
   // 6a. modelos por barbearia
   const { MODELOS_WA } = await import("../src/lib/whatsapp-modelos");
   const sync = await wa.sincronizarModelos(A, { criar: true });
-  ok("Ao conectar, cria os 3 modelos na WABA", sync.ok && criacoesModelo.length === 3, `${criacoesModelo.length}`);
+  ok("Ao conectar, cria os 4 modelos na WABA", sync.ok && criacoesModelo.length === 4, `${criacoesModelo.length}`);
   const aviso = criacoesModelo.find((c) => c["name"] === "barbrix_lembrete_aviso") as { category: string; language: string; components: { text?: string }[] } | undefined;
   ok("Texto do 2º lembrete atualizado (Utilidade, pt_BR)", aviso?.components[0]?.text === "Oi {{1}}! Passando para lembrar: seu horário na {{2}} ({{3}}) é no dia {{4}}, às {{5}}. Até já!" && aviso.category === "UTILITY" && aviso.language === "pt_BR");
   const lemTpl = criacoesModelo.find((c) => c["name"] === "barbrix_lembrete") as { components: { type: string; buttons?: { text: string }[] }[] } | undefined;
   ok("1º lembrete tem botões Confirmar e Cancelar", JSON.stringify(lemTpl?.components.find((c) => c.type === "BUTTONS")?.buttons?.map((b) => b.text)) === '["Confirmar","Cancelar"]');
   await wa.sincronizarModelos(A, { criar: true });
-  ok("Sincronizar de novo não duplica modelos", criacoesModelo.length === 3);
+  ok("Sincronizar de novo não duplica modelos", criacoesModelo.length === 4);
   const stA = async () => Object.fromEntries(((await admin.from("whatsapp_modelos").select("nome, status, motivo").eq("barbearia_id", A)).data ?? []).map((x) => [x.nome, x]));
   ok("Status inicial 'pendente'", Object.values(await stA()).every((x) => x.status === "PENDING"));
   // lembrete não sai enquanto o modelo não está aprovado
@@ -126,7 +126,7 @@ try {
   const sp = await wa.sincronizarModelos(B, { criar: true });
   modelosSemPermissao = false;
   const stB = ((await admin.from("whatsapp_modelos").select("status").eq("barbearia_id", B)).data ?? []);
-  ok("Token sem permissão: marca para criação manual", sp.ok && sp.semPermissao && stB.length === 3 && stB.every((x) => x.status === "SEM_PERMISSAO"));
+  ok("Token sem permissão: marca para criação manual", sp.ok && sp.semPermissao && stB.length === 4 && stB.every((x) => x.status === "SEM_PERMISSAO"));
   // aprova todos para os testes de lembrete
   for (const m of MODELOS_WA)
     await receber({ entry: [{ id: `w${pnA}`, time: Date.now(), changes: [{ field: "message_template_status_update", value: { event: "APPROVED", message_template_id: t(m.nome).id, message_template_name: m.nome } }] }] });

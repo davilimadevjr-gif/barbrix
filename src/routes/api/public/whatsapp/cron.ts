@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
-/** Agendador (a cada 5 min): retoma eventos, envia lembretes e aplica a retenção. */
+/** Agendador (a cada 5 min): retoma eventos, envia lembretes, automações e aplica a retenção. */
 export const Route = createFileRoute("/api/public/whatsapp/cron")({
   server: {
     handlers: {
@@ -13,8 +13,10 @@ export const Route = createFileRoute("/api/public/whatsapp/cron")({
         const pendentes = await processarPendentes();
         const modelos = await atualizarModelosPendentes().catch(() => 0);
         const lembretes = await enviarLembretes();
+        const { processarAutomacoes } = await import("@/lib/automacoes.server");
+        const automacoes = await processarAutomacoes().catch((e) => { console.error("automacoes", e); return 0; });
         const { data: apagadas } = await supabaseAdmin.rpc("wa_limpar_retencao");
-        return Response.json({ pendentes, modelos, lembretes, apagadas });
+        return Response.json({ pendentes, modelos, lembretes, automacoes, apagadas });
       },
     },
   },

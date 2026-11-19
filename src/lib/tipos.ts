@@ -55,7 +55,7 @@ export interface Produto {
   servicos_relacionados: string[];
 }
 
-export type StatusAgendamento = "confirmado" | "pendente" | "concluido" | "cancelado";
+export type StatusAgendamento = "confirmado" | "pendente" | "concluido" | "cancelado" | "falta";
 
 export interface Agendamento {
   id: string;
@@ -83,6 +83,9 @@ export interface Cliente {
   visitas: number;
   ultimo_corte: string;
   gasto_total: number;
+  aniversario?: string | null;
+  optout?: boolean;
+  consentimento_em?: string | null;
 }
 
 export interface Horario {

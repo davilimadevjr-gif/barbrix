@@ -181,6 +181,7 @@ export async function processarEvento(id: string) {
       if (m && (ORDEM[s.status] ?? 0) > (ORDEM[m.status_entrega ?? "aceita"] ?? 0))
         await db.from("mensagens").update({ status_entrega: s.status, erro_envio: s.errors?.[0]?.message ?? s.errors?.[0]?.title ?? null }).eq("id", m.id);
       await db.from("lembretes").update({ status: s.status, erro: s.errors?.[0]?.message ?? null }).eq("wa_message_id", s.id).neq("status", "read");
+      await db.from("automacao_envios").update({ status: s.status, erro: s.errors?.[0]?.message ?? null }).eq("mensagem_id", s.id).neq("status", "read");
       if (ev.barbearia_id) {
         if (s.status === "failed" && ehErroPagamento(s.errors?.[0])) await marcarPagamento(db, ev.barbearia_id, true);
         else if (s.status === "delivered" || s.status === "read") await marcarPagamento(db, ev.barbearia_id, false);
@@ -208,6 +209,15 @@ async function tratarMensagem(barbeariaId: string, m: MsgMeta) {
   // wa_id já vem com DDI: o "+" impede prefixar 55 em número estrangeiro; o banco gera a chave canônica.
   const tel = `+${m.from}`;
   const guardarWaId = (convId: string) => db.from("conversas").update({ wa_id: m.from }).eq("id", convId);
+
+  // "PARAR": descadastra das mensagens automáticas (LGPD) e confirma
+  const textoRecebido = m.text?.body ?? m.button?.text ?? "";
+  const { ehOptout } = await import("./automacoes");
+  if (ehOptout(textoRecebido)) {
+    await db.rpc("cliente_optout", { _barbearia_id: barbeariaId, _telefone: tel, _sair: true });
+    await enviarWA(barbeariaId, m.from, { type: "text", text: { body: "Pronto! Você não vai mais receber mensagens automáticas da barbearia. Para voltar, é só pedir aqui." } });
+    return;
+  }
 
   // Botões do lembrete (Confirmar / Cancelar)
   const botao = m.button?.payload ?? m.button?.text ?? m.interactive?.button_reply?.id;
