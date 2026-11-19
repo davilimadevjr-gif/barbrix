@@ -62,7 +62,7 @@ export function normalizarRedes(r: RedesSociais): { redes: RedesSociais; erros: 
       if (!nome || nome.length > 40) throw new Error("Dê um nome (até 40 letras) para esse link.");
       if (!u) throw new Error("Informe o link.");
       redes.outro = { nome, url: u };
-    } catch (e) { erros.outro = (e as Error).message; }
+    } catch (e) { erros["outro"] = (e as Error).message; }
   }
   return { redes, erros };
 }

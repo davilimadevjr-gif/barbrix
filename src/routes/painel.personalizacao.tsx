@@ -50,7 +50,7 @@ function Personalizacao() {
     cor_destaque: barbearia.cor_destaque,
     fuso: barbearia.fuso ?? FUSO_PADRAO,
   });
-  const inicial = barbearia.redes_sociais ?? {};
+  const inicial = (barbearia.redes_sociais ?? {}) as RedesSociais;
   const [redes, setRedes] = useState<RedesSociais>({ ...inicial, outro: inicial.outro ?? { nome: "", url: "" } });
   const { redes: redesOk, erros: errosRedes } = normalizarRedes(redes);
   const [maxAbertos, setMaxAbertos] = useState(barbearia.max_agendamentos_abertos ?? 2);
@@ -227,7 +227,7 @@ function Personalizacao() {
                 />
               </Campo>
             </div>
-            {errosRedes.outro && <p className="text-xs text-destructive">{errosRedes.outro}</p>}
+            {errosRedes["outro"] && <p className="text-xs text-destructive">{errosRedes["outro"]}</p>}
           </div>
         </div>
 

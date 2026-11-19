@@ -7,7 +7,7 @@ const ICONES: Record<ChaveRede, typeof Globe> = {
 };
 
 /** Ícones clicáveis; não renderiza nada se nenhum link estiver preenchido. */
-export function IconesRedes({ redes, className = "" }: { redes?: RedesSociais | null; className?: string }) {
+export function IconesRedes({ redes, className = "" }: { redes?: RedesSociais | null | undefined; className?: string }) {
   if (!redes || !temRedes(redes)) return null;
   const itens = REDES.filter(({ chave }) => /^https:\/\//.test(redes[chave] ?? ""));
   const outro = redes.outro && /^https:\/\//.test(redes.outro.url) ? redes.outro : null;
