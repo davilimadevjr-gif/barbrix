@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import { Bell, BellRing, Check } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -51,6 +53,15 @@ export function Notificacoes() {
         .sort((a, b) => (a.created_at ?? "") < (b.created_at ?? "") ? 1 : -1),
     [agendamentos],
   );
+
+  const { data: pedidos = [], refetch: recarregarPedidos } = useQuery({
+    queryKey: ["ia-handoffs", barbearia.id],
+    refetchInterval: 30_000,
+    queryFn: async () =>
+      (await supabase.from("conversas").select("id, telefone, motivo_handoff, canal").eq("barbearia_id", barbearia.id)
+        .eq("status", "humano").eq("handoff_visto", false).order("ultima_msg_em", { ascending: false })).data ?? [],
+  });
+  const totalAvisos = naoLidos.length + pedidos.length;
 
   // Aviso instantâneo quando um cliente agenda.
   useEffect(() => {
@@ -141,14 +152,14 @@ export function Notificacoes() {
           aria-label="Notificações"
           className="relative flex h-11 w-11 items-center justify-center rounded-xl hover:bg-muted"
         >
-          {naoLidos.length > 0 ? (
+          {totalAvisos > 0 ? (
             <BellRing className="h-5 w-5 text-brand" />
           ) : (
             <Bell className="h-5 w-5" />
           )}
-          {naoLidos.length > 0 && (
+          {totalAvisos > 0 && (
             <span className="absolute right-1 top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-[11px] font-semibold text-brand-foreground">
-              {naoLidos.length}
+              {totalAvisos}
             </span>
           )}
         </button>
@@ -167,6 +178,25 @@ export function Notificacoes() {
             </Button>
           )}
         </div>
+        {pedidos.length > 0 && (
+          <ul className="divide-y divide-border border-b border-border">
+            {pedidos.map((c) => (
+              <li key={c.id} className="flex items-start gap-3 px-4 py-3">
+                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-destructive" />
+                <Link to="/painel/atendente" className="min-w-0 flex-1" onClick={() => setAberto(false)}>
+                  <p className="truncate text-sm font-medium">Cliente pediu atendimento humano</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    {c.telefone} · {c.motivo_handoff || "Atendente IA"}{c.canal === "simulador" ? " (teste)" : ""}
+                  </p>
+                </Link>
+                <button type="button" className="text-xs text-muted-foreground hover:text-foreground"
+                  onClick={async () => { await supabase.rpc("ia_painel_conversa", { _id: c.id, _acao: "visto" }); recarregarPedidos(); }}>
+                  ok
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
         <ul className="max-h-72 divide-y divide-border overflow-y-auto">
           {naoLidos.length === 0 && (
             <li className="px-4 py-6 text-center text-sm text-muted-foreground">

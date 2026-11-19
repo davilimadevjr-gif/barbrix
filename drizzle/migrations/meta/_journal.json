@@ -50,6 +50,13 @@
       "when": 1795082263504,
       "tag": "0006_sem_teste_gratis",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795085157426,
+      "tag": "0007_atendente_ia",
+      "breakpoints": true
     }
   ]
 }

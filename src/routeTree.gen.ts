@@ -22,6 +22,7 @@ import { Route as BSlugRouteImport } from './routes/b.$slug'
 import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
 import { Route as PainelAssinaturaRouteImport } from './routes/painel.assinatura'
+import { Route as PainelAtendenteRouteImport } from './routes/painel.atendente'
 import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
 import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
 import { Route as PainelHorariosRouteImport } from './routes/painel.horarios'
@@ -98,6 +99,11 @@ const PainelAssinaturaRoute = PainelAssinaturaRouteImport.update({
   path: '/assinatura',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelAtendenteRoute = PainelAtendenteRouteImport.update({
+  id: '/atendente',
+  path: '/atendente',
+  getParentRoute: () => PainelRoute,
+} as any)
 const PainelClientesRoute = PainelClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
@@ -163,6 +169,7 @@ export interface FileRoutesByFullPath {
   '/b/$slug': typeof BSlugRouteWithChildren
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
+  '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/horarios': typeof PainelHorariosRoute
@@ -186,6 +193,7 @@ export interface FileRoutesByTo {
   '/agendamento/$token': typeof AgendamentoTokenRoute
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
+  '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/horarios': typeof PainelHorariosRoute
@@ -212,6 +220,7 @@ export interface FileRoutesById {
   '/b/$slug': typeof BSlugRouteWithChildren
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
+  '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/horarios': typeof PainelHorariosRoute
@@ -239,6 +248,7 @@ export interface FileRouteTypes {
     | '/b/$slug'
     | '/painel/agenda'
     | '/painel/assinatura'
+    | '/painel/atendente'
     | '/painel/clientes'
     | '/painel/equipe'
     | '/painel/horarios'
@@ -262,6 +272,7 @@ export interface FileRouteTypes {
     | '/agendamento/$token'
     | '/painel/agenda'
     | '/painel/assinatura'
+    | '/painel/atendente'
     | '/painel/clientes'
     | '/painel/equipe'
     | '/painel/horarios'
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/b/$slug'
     | '/painel/agenda'
     | '/painel/assinatura'
+    | '/painel/atendente'
     | '/painel/clientes'
     | '/painel/equipe'
     | '/painel/horarios'
@@ -407,6 +419,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelAssinaturaRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/atendente': {
+      id: '/painel/atendente'
+      path: '/atendente'
+      fullPath: '/painel/atendente'
+      preLoaderRoute: typeof PainelAtendenteRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/clientes': {
       id: '/painel/clientes'
       path: '/clientes'
@@ -483,6 +502,7 @@ declare module '@tanstack/react-router' {
 interface PainelRouteChildren {
   PainelAgendaRoute: typeof PainelAgendaRoute
   PainelAssinaturaRoute: typeof PainelAssinaturaRoute
+  PainelAtendenteRoute: typeof PainelAtendenteRoute
   PainelClientesRoute: typeof PainelClientesRoute
   PainelEquipeRoute: typeof PainelEquipeRoute
   PainelHorariosRoute: typeof PainelHorariosRoute
@@ -495,6 +515,7 @@ interface PainelRouteChildren {
 const PainelRouteChildren: PainelRouteChildren = {
   PainelAgendaRoute: PainelAgendaRoute,
   PainelAssinaturaRoute: PainelAssinaturaRoute,
+  PainelAtendenteRoute: PainelAtendenteRoute,
   PainelClientesRoute: PainelClientesRoute,
   PainelEquipeRoute: PainelEquipeRoute,
   PainelHorariosRoute: PainelHorariosRoute,

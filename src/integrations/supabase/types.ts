@@ -27,6 +27,7 @@ export type Database = {
           id: string
           inicio: string | null
           lido: boolean
+          origem: string | null
           produto_id: string | null
           servico_id: string | null
           status: string
@@ -44,6 +45,7 @@ export type Database = {
           id?: string
           inicio?: string | null
           lido?: boolean
+          origem?: string | null
           produto_id?: string | null
           servico_id?: string | null
           status?: string
@@ -61,6 +63,7 @@ export type Database = {
           id?: string
           inicio?: string | null
           lido?: boolean
+          origem?: string | null
           produto_id?: string | null
           servico_id?: string | null
           status?: string
@@ -433,6 +436,53 @@ export type Database = {
           },
         ]
       }
+      conversas: {
+        Row: {
+          barbearia_id: string
+          canal: string
+          created_at: string
+          erros_seguidos: number
+          handoff_visto: boolean
+          id: string
+          motivo_handoff: string | null
+          status: string
+          telefone: string
+          ultima_msg_em: string
+        }
+        Insert: {
+          barbearia_id: string
+          canal: string
+          created_at?: string
+          erros_seguidos?: number
+          handoff_visto?: boolean
+          id?: string
+          motivo_handoff?: string | null
+          status?: string
+          telefone: string
+          ultima_msg_em?: string
+        }
+        Update: {
+          barbearia_id?: string
+          canal?: string
+          created_at?: string
+          erros_seguidos?: number
+          handoff_visto?: boolean
+          id?: string
+          motivo_handoff?: string | null
+          status?: string
+          telefone?: string
+          ultima_msg_em?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "conversas_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       folgas: {
         Row: {
           barbearia_id: string
@@ -518,6 +568,181 @@ export type Database = {
             columns: ["barbearia_id"]
             isOneToOne: false
             referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ia_chamadas: {
+        Row: {
+          barbearia_id: string
+          conversa_id: string | null
+          created_at: string
+          entrada: Json | null
+          id: string
+          nome: string
+          ok: boolean
+          saida: Json | null
+          tipo: string
+          tokens_entrada: number
+          tokens_saida: number
+        }
+        Insert: {
+          barbearia_id: string
+          conversa_id?: string | null
+          created_at?: string
+          entrada?: Json | null
+          id?: string
+          nome: string
+          ok?: boolean
+          saida?: Json | null
+          tipo: string
+          tokens_entrada?: number
+          tokens_saida?: number
+        }
+        Update: {
+          barbearia_id?: string
+          conversa_id?: string | null
+          created_at?: string
+          entrada?: Json | null
+          id?: string
+          nome?: string
+          ok?: boolean
+          saida?: Json | null
+          tipo?: string
+          tokens_entrada?: number
+          tokens_saida?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_chamadas_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ia_chamadas_conversa_id_fkey"
+            columns: ["conversa_id"]
+            isOneToOne: false
+            referencedRelation: "conversas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ia_config: {
+        Row: {
+          ativo: boolean
+          barbearia_id: string
+          mensagem_handoff: string
+          nome_atendente: string
+          regras_extras: string
+          saudacao: string
+          tom: string
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          barbearia_id: string
+          mensagem_handoff?: string
+          nome_atendente?: string
+          regras_extras?: string
+          saudacao?: string
+          tom?: string
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          barbearia_id?: string
+          mensagem_handoff?: string
+          nome_atendente?: string
+          regras_extras?: string
+          saudacao?: string
+          tom?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_config_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: true
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ia_uso_mensal: {
+        Row: {
+          barbearia_id: string
+          conversas: number
+          cota_avisada: boolean
+          mes: string
+          tokens: number
+        }
+        Insert: {
+          barbearia_id: string
+          conversas?: number
+          cota_avisada?: boolean
+          mes: string
+          tokens?: number
+        }
+        Update: {
+          barbearia_id?: string
+          conversas?: number
+          cota_avisada?: boolean
+          mes?: string
+          tokens?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ia_uso_mensal_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mensagens: {
+        Row: {
+          barbearia_id: string
+          conteudo: string
+          conversa_id: string
+          created_at: string
+          id: string
+          papel: string
+          wa_message_id: string | null
+        }
+        Insert: {
+          barbearia_id: string
+          conteudo: string
+          conversa_id: string
+          created_at?: string
+          id?: string
+          papel: string
+          wa_message_id?: string | null
+        }
+        Update: {
+          barbearia_id?: string
+          conteudo?: string
+          conversa_id?: string
+          created_at?: string
+          id?: string
+          papel?: string
+          wa_message_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mensagens_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mensagens_conversa_id_fkey"
+            columns: ["conversa_id"]
+            isOneToOne: false
+            referencedRelation: "conversas"
             referencedColumns: ["id"]
           },
         ]
@@ -913,6 +1138,73 @@ export type Database = {
       horarios_ocupados: {
         Args: { _barbearia_id: string; _data: string }
         Returns: string[]
+      }
+      ia_cancelar_agendamento: {
+        Args: { _barbearia_id: string; _id: string; _telefone: string }
+        Returns: Json
+      }
+      ia_chamar_humano: {
+        Args: { _conversa_id: string; _motivo: string }
+        Returns: Json
+      }
+      ia_criar_agendamento: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id: string
+          _data_hora: string
+          _nome: string
+          _servico_id: string
+          _telefone: string
+        }
+        Returns: Json
+      }
+      ia_iniciar_turno: {
+        Args: {
+          _barbearia_id: string
+          _canal: string
+          _telefone: string
+          _texto: string
+          _wa_id?: string
+        }
+        Returns: Json
+      }
+      ia_meus_agendamentos: {
+        Args: { _barbearia_id: string; _telefone: string }
+        Returns: Json
+      }
+      ia_painel_conversa: {
+        Args: { _acao: string; _id: string }
+        Returns: Json
+      }
+      ia_registrar_resposta: {
+        Args: {
+          _conversa_id: string
+          _papel: string
+          _texto: string
+          _tokens: number
+        }
+        Returns: undefined
+      }
+      ia_remarcar_agendamento: {
+        Args: {
+          _barbearia_id: string
+          _data_hora: string
+          _id: string
+          _telefone: string
+        }
+        Returns: Json
+      }
+      ia_salvar_config: {
+        Args: {
+          _ativo: boolean
+          _barbearia_id: string
+          _handoff: string
+          _nome: string
+          _regras: string
+          _saudacao: string
+          _tom: string
+        }
+        Returns: Json
       }
       limites_barbearia: {
         Args: { _id: string }

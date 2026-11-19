@@ -22,3 +22,5 @@
 - Plan limits are enforced in DB triggers (`limitar_barbeiros`, `limitar_comissao`, `limitar_unidades`, `exigir_assinatura_ativa`) reading `planos_limites` via `limites_barbearia`/`acesso_barbearia`; UI only mirrors them. Why: limits must hold even when calling the API directly.
 - Stripe environment for checkout/portal is derived server-side from the request host (preview = sandbox, published = live). Why: client cannot pick test mode to unlock live features.
 - `scripts/teste-cobranca.ts` is the billing acceptance check; run it after any billing/limits change.
+- AI attendant brain is `processarTurno` in `src/lib/atendente.server.ts` (server-only, Responses API with tool calling); every channel (simulator now, WhatsApp later) calls it with a server-derived barbearia_id and phone. Its tools call service_role-only `ia_*` DB functions that pin barbearia and phone; turn limits/quota live in `ia_iniciar_turno`. Why: the model never chooses tenant or customer.
+- `scripts/teste-atendente-ia.ts` is the AI attendant acceptance check (real model calls); run it after changing the agent, its prompt or `ia_*` functions.
