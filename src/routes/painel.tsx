@@ -23,6 +23,19 @@ import { AvisosAgenda } from "@/components/painel/avisos-agenda";
 import { AvisoAssinatura } from "@/components/painel/aviso-assinatura";
 import { InstalarApp } from "@/components/instalar-app";
 import { registrarServiceWorker } from "@/lib/pwa";
+import { useSituacao } from "@/lib/assinatura";
+import { useLocation } from "@tanstack/react-router";
+
+function ExigirPagamento({ barbeariaId }: { barbeariaId: string }) {
+  const { data } = useSituacao(barbeariaId);
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+  const semPagamento = !!data && data.acesso === "leitura" && !data.assinatura?.stripe_subscription_id;
+  useEffect(() => {
+    if (semPagamento && pathname !== "/painel/assinatura") navigate({ to: "/painel/assinatura", replace: true });
+  }, [semPagamento, pathname, navigate]);
+  return null;
+}
 
 export const Route = createFileRoute("/painel")({
   ssr: false,
@@ -122,6 +135,7 @@ function PainelLayout() {
           </div>
         </aside>
         <main className="flex-1 px-4 py-6 pb-24 md:px-9 md:py-7 md:pb-9">
+          <ExigirPagamento barbeariaId={barbearia.id} />
           <AvisoAssinatura />
           <AvisosAgenda />
           <Outlet />

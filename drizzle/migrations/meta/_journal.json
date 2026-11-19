@@ -43,6 +43,13 @@
       "when": 1795056498642,
       "tag": "0005_acesso_cancelada_leitura",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795082263504,
+      "tag": "0006_sem_teste_gratis",
+      "breakpoints": true
     }
   ]
 }

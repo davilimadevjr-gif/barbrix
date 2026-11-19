@@ -34,8 +34,8 @@ const id = b!.id as string;
 let customer = "";
 try {
   const t0 = await linha(id);
-  ok("Barbearia nova começa em teste", t0.status === "trialing" && t0.plano === "trial" && new Date(t0.trial_ends_at).getTime() > Date.now() + 6 * 86400000);
-  ok("Teste libera tudo", (await acesso(id)) === "liberado");
+  ok("Barbearia nova começa sem dias grátis", new Date(t0.trial_ends_at).getTime() <= Date.now() + 60000);
+  ok("Sem pagamento o acesso fica bloqueado", (await acesso(id)) === "leitura");
 
   // Assinar o Mensal (cartão de teste aprovado)
   const preco = (await stripe.prices.list({ lookup_keys: ["barbrix_mensal_brl"] })).data[0]!;

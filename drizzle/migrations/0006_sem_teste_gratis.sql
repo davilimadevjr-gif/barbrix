@@ -1,0 +1,1 @@
+UPDATE public.planos_limites SET dias_trial = 0 WHERE plano = 'trial';
