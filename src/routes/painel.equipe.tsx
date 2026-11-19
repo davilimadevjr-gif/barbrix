@@ -5,6 +5,9 @@ import { Link } from "@tanstack/react-router";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
+import { useQueryClient } from "@tanstack/react-query";
+import { useSituacao } from "@/lib/assinatura";
+import { BotaoUpgrade } from "@/components/painel/aviso-assinatura";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -37,7 +40,12 @@ function Equipe() {
     salvarBarbeiro,
     removerBarbeiro,
     definirServicosDoBarbeiro,
+    barbearia,
   } = useTenant();
+  const qc = useQueryClient();
+  const { data: situacao } = useSituacao(barbearia.id);
+  const maxBarb = situacao?.limites.max_barbeiros ?? null;
+  const noLimite = maxBarb !== null && (situacao?.barbeiros_ativos ?? 0) >= maxBarb;
   const [editando, setEditando] = useState<Barbeiro | null>(null);
   const [aberto, setAberto] = useState(false);
   const [excluir, setExcluir] = useState<Barbeiro | null>(null);
@@ -58,11 +66,15 @@ function Equipe() {
     <>
       <PageHeader
         titulo="Equipe"
-        sub={`${barbeiros.length} barbeiros na vitrine da página pública.`}
+        sub={`${barbeiros.length} barbeiros na vitrine${maxBarb !== null ? ` · limite do plano: ${maxBarb} ativos` : ""}.`}
         acao={
-          <Button className="rounded-full" onClick={() => abrir(null)}>
-            <Plus className="mr-1.5 h-4 w-4" /> Adicionar barbeiro
-          </Button>
+          noLimite ? (
+            <BotaoUpgrade texto="Limite atingido — fazer upgrade para o Pro" />
+          ) : (
+            <Button className="rounded-full" onClick={() => abrir(null)}>
+              <Plus className="mr-1.5 h-4 w-4" /> Adicionar barbeiro
+            </Button>
+          )
         }
       />
       {barbeiros.length === 0 && (
@@ -152,8 +164,12 @@ function Equipe() {
             avaliacao: Number(f.get("avaliacao") ?? 5) || 5,
             horarios: String(f.get("horarios") ?? ""),
             portfolio: editando?.portfolio ?? [],
-          }).catch(() => null);
-          if (!id) return void toast.error("Não foi possível salvar o barbeiro");
+          }).catch((e: { message?: string }) => {
+            toast.error(e?.message || "Não foi possível salvar o barbeiro");
+            return null;
+          });
+          if (!id) return;
+          void qc.invalidateQueries({ queryKey: ["situacao-assinatura"] });
           await definirServicosDoBarbeiro(id, faz).catch(() => toast.error("Não foi possível salvar os serviços"));
           setAberto(false);
           toast.success(

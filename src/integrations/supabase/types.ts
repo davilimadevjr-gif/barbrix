@@ -97,6 +97,65 @@ export type Database = {
           },
         ]
       }
+      assinaturas: {
+        Row: {
+          barbearia_id: string
+          cancel_at_period_end: boolean
+          created_at: string
+          current_period_end: string | null
+          environment: string
+          id: string
+          past_due_desde: string | null
+          plano: string
+          price_id: string | null
+          status: string
+          stripe_customer_id: string | null
+          stripe_subscription_id: string | null
+          trial_ends_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          barbearia_id: string
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          environment?: string
+          id?: string
+          past_due_desde?: string | null
+          plano?: string
+          price_id?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          trial_ends_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          barbearia_id?: string
+          cancel_at_period_end?: boolean
+          created_at?: string
+          current_period_end?: string | null
+          environment?: string
+          id?: string
+          past_due_desde?: string | null
+          plano?: string
+          price_id?: string | null
+          status?: string
+          stripe_customer_id?: string | null
+          stripe_subscription_id?: string | null
+          trial_ends_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assinaturas_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: true
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       barbearias: {
         Row: {
           antecedencia_max_dias: number
@@ -253,6 +312,7 @@ export type Database = {
       }
       barbeiros: {
         Row: {
+          ativo: boolean
           avaliacao: number
           barbearia_id: string
           created_at: string
@@ -264,6 +324,7 @@ export type Database = {
           portfolio: string[]
         }
         Insert: {
+          ativo?: boolean
           avaliacao?: number
           barbearia_id: string
           created_at?: string
@@ -275,6 +336,7 @@ export type Database = {
           portfolio?: string[]
         }
         Update: {
+          ativo?: boolean
           avaliacao?: number
           barbearia_id?: string
           created_at?: string
@@ -460,6 +522,45 @@ export type Database = {
           },
         ]
       }
+      planos_limites: {
+        Row: {
+          atendente_ia: boolean
+          comissao_automatica: boolean
+          dias_trial: number
+          ia_conversas_mes: number
+          max_barbeiros: number | null
+          multi_unidades: boolean
+          nome: string
+          plano: string
+          relatorios: boolean
+          updated_at: string
+        }
+        Insert: {
+          atendente_ia?: boolean
+          comissao_automatica?: boolean
+          dias_trial?: number
+          ia_conversas_mes?: number
+          max_barbeiros?: number | null
+          multi_unidades?: boolean
+          nome: string
+          plano: string
+          relatorios?: boolean
+          updated_at?: string
+        }
+        Update: {
+          atendente_ia?: boolean
+          comissao_automatica?: boolean
+          dias_trial?: number
+          ia_conversas_mes?: number
+          max_barbeiros?: number | null
+          multi_unidades?: boolean
+          nome?: string
+          plano?: string
+          relatorios?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       produtos: {
         Row: {
           barbearia_id: string
@@ -604,6 +705,27 @@ export type Database = {
           },
         ]
       }
+      stripe_eventos: {
+        Row: {
+          ambiente: string
+          id: string
+          processado_em: string
+          tipo: string
+        }
+        Insert: {
+          ambiente: string
+          id: string
+          processado_em?: string
+          tipo: string
+        }
+        Update: {
+          ambiente?: string
+          id?: string
+          processado_em?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
       tentativas_agendamento: {
         Row: {
           barbearia_id: string
@@ -701,6 +823,7 @@ export type Database = {
         Args: { _segredo: string; _token: string }
         Returns: string
       }
+      acesso_barbearia: { Args: { _id: string }; Returns: string }
       agenda_validar_slot: {
         Args: {
           _barbearia_id: string
@@ -791,6 +914,27 @@ export type Database = {
         Args: { _barbearia_id: string; _data: string }
         Returns: string[]
       }
+      limites_barbearia: {
+        Args: { _id: string }
+        Returns: {
+          atendente_ia: boolean
+          comissao_automatica: boolean
+          dias_trial: number
+          ia_conversas_mes: number
+          max_barbeiros: number | null
+          multi_unidades: boolean
+          nome: string
+          plano: string
+          relatorios: boolean
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "planos_limites"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       owns_barbearia: { Args: { _barbearia_id: string }; Returns: boolean }
       painel_atualizar_status: {
         Args: { _id: string; _status: string }
@@ -825,6 +969,11 @@ export type Database = {
         Args: { _data_hora: string; _encaixe?: boolean; _id: string }
         Returns: Json
       }
+      plano_vigente: { Args: { _id: string }; Returns: string }
+      recurso_liberado: {
+        Args: { _id: string; _recurso: string }
+        Returns: boolean
+      }
       remarcar_agendamento: {
         Args: {
           _data_hora: string
@@ -835,6 +984,7 @@ export type Database = {
         }
         Returns: Json
       }
+      situacao_assinatura: { Args: { _id: string }; Returns: Json }
       slug_disponivel: { Args: { _slug: string }; Returns: boolean }
     }
     Enums: {

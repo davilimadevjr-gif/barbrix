@@ -29,6 +29,20 @@
       "when": 1795055039203,
       "tag": "0003_motor_agenda_etapa_b",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795056195835,
+      "tag": "0004_cobranca_assinaturas_planos",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795056498642,
+      "tag": "0005_acesso_cancelada_leitura",
+      "breakpoints": true
     }
   ]
 }

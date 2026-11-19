@@ -31,6 +31,7 @@ import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
 import { Route as BSlugIndexRouteImport } from './routes/b.$slug.index'
 import { Route as BSlugLojaRouteImport } from './routes/b.$slug.loja'
 import { Route as BSlugPerfilRouteImport } from './routes/b.$slug.perfil'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -142,6 +143,12 @@ const BSlugPerfilRoute = BSlugPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => BSlugRoute,
 } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
   '/b/$slug/': typeof BSlugIndexRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -188,6 +196,7 @@ export interface FileRoutesByTo {
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
   '/b/$slug': typeof BSlugIndexRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -213,6 +222,7 @@ export interface FileRoutesById {
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
   '/b/$slug/': typeof BSlugIndexRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -239,6 +249,7 @@ export interface FileRouteTypes {
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
     | '/b/$slug/'
+    | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
     | '/b/$slug'
+    | '/api/public/payments/webhook'
   id:
     | '__root__'
     | '/'
@@ -285,6 +297,7 @@ export interface FileRouteTypes {
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
     | '/b/$slug/'
+    | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -298,6 +311,7 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   AgendamentoTokenRoute: typeof AgendamentoTokenRoute
   BSlugRoute: typeof BSlugRouteWithChildren
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -456,6 +470,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BSlugPerfilRouteImport
       parentRoute: typeof BSlugRoute
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -511,6 +532,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   AgendamentoTokenRoute: AgendamentoTokenRoute,
   BSlugRoute: BSlugRouteWithChildren,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

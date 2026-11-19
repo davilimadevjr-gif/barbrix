@@ -18,6 +18,7 @@ export interface Barbearia {
   antecedencia_min?: number;
   antecedencia_max_dias?: number;
   prazo_cancelamento_min?: number;
+  disponivel?: boolean;
 }
 
 export interface Barbeiro {

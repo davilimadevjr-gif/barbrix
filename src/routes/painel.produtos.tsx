@@ -3,6 +3,8 @@ import { useState } from "react";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
+import { useSituacao } from "@/lib/assinatura";
+import { BotaoUpgrade } from "@/components/painel/aviso-assinatura";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,7 +30,9 @@ export const Route = createFileRoute("/painel/produtos")({
 });
 
 function Produtos() {
-  const { produtos, servicos, salvarProduto, removerProduto } = useTenant();
+  const { barbearia, produtos, servicos, salvarProduto, removerProduto } = useTenant();
+  const { data: situacao } = useSituacao(barbearia.id);
+  const comissaoLiberada = situacao?.limites.comissao_automatica ?? false;
   const [editando, setEditando] = useState<Produto | null>(null);
   const [aberto, setAberto] = useState(false);
   const [excluir, setExcluir] = useState<Produto | null>(null);
@@ -108,17 +112,23 @@ function Produtos() {
         open={aberto}
         onOpenChange={setAberto}
         titulo={editando ? "Editar produto" : "Novo produto"}
-        onSubmit={(f) => {
-          salvarProduto({
+        onSubmit={async (f) => {
+          const ok = await salvarProduto({
             id: editando?.id,
             nome: String(f.get("nome") ?? "").trim() || "Novo produto",
             foto: String(f.get("foto") ?? ""),
             descricao: String(f.get("descricao") ?? ""),
             preco: Number(f.get("preco") ?? 0),
             estoque: Number(f.get("estoque") ?? 0),
-            comissao_barbeiro: Number(f.get("comissao") ?? 0),
+            comissao_barbeiro: comissaoLiberada ? Number(f.get("comissao") ?? 0) : (editando?.comissao_barbeiro ?? 0),
             servicos_relacionados: f.getAll("servicos").map(String),
-          });
+          })
+            .then(() => true)
+            .catch((e: { message?: string }) => {
+              toast.error(e?.message || "Não foi possível salvar o produto");
+              return false;
+            });
+          if (!ok) return;
           setAberto(false);
           toast.success(editando ? "Produto atualizado" : "Produto criado");
         }}
@@ -145,13 +155,20 @@ function Produtos() {
             <Input name="estoque" type="number" min="0" defaultValue={editando?.estoque ?? 10} />
           </Campo>
           <Campo label="Comissão (%)">
-            <Input
-              name="comissao"
-              type="number"
-              min="0"
-              max="100"
-              defaultValue={editando?.comissao_barbeiro ?? 10}
-            />
+            {comissaoLiberada ? (
+              <Input
+                name="comissao"
+                type="number"
+                min="0"
+                max="100"
+                defaultValue={editando?.comissao_barbeiro ?? 10}
+              />
+            ) : (
+              <div className="space-y-1">
+                <Input disabled value={editando?.comissao_barbeiro ?? 0} readOnly />
+                <BotaoUpgrade texto="Recurso Pro — fazer upgrade" />
+              </div>
+            )}
           </Campo>
         </div>
         <Campo label="Sugerir junto com os serviços">

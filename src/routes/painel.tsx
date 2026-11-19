@@ -20,6 +20,7 @@ import { useMinhaBarbearia, useSessao } from "@/lib/auth";
 import { TenantProvider } from "@/lib/tenant";
 import { Notificacoes } from "@/components/painel/notificacoes";
 import { AvisosAgenda } from "@/components/painel/avisos-agenda";
+import { AvisoAssinatura } from "@/components/painel/aviso-assinatura";
 import { InstalarApp } from "@/components/instalar-app";
 import { registrarServiceWorker } from "@/lib/pwa";
 
@@ -121,6 +122,7 @@ function PainelLayout() {
           </div>
         </aside>
         <main className="flex-1 px-4 py-6 pb-24 md:px-9 md:py-7 md:pb-9">
+          <AvisoAssinatura />
           <AvisosAgenda />
           <Outlet />
         </main>

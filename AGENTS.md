@@ -18,3 +18,7 @@
 - Cancel/reschedule tokens are HMAC-signed with the `AGENDA_TOKEN_SECRET` server secret, passed to service_role-only DB functions; never store it in the DB. Why: secrets stay in backend env.
 - `agendamentos.data_hora` (text) is legacy, kept in sync with `inicio` by trigger until stage B finishes. Why: zero-downtime migration.
 - `scripts/teste-motor-agenda.ts` is the agenda acceptance check; run it after any agenda function change.
+- Billing: Stripe state lives in `assinaturas` (one row per barbearia, written only by service_role via webhook/`sincronizarAssinatura`, which re-reads the subscription from Stripe so replays are idempotent; processed event ids in `stripe_eventos`). Why: never trust the browser for plan/status.
+- Plan limits are enforced in DB triggers (`limitar_barbeiros`, `limitar_comissao`, `limitar_unidades`, `exigir_assinatura_ativa`) reading `planos_limites` via `limites_barbearia`/`acesso_barbearia`; UI only mirrors them. Why: limits must hold even when calling the API directly.
+- Stripe environment for checkout/portal is derived server-side from the request host (preview = sandbox, published = live). Why: client cannot pick test mode to unlock live features.
+- `scripts/teste-cobranca.ts` is the billing acceptance check; run it after any billing/limits change.

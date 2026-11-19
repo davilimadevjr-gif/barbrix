@@ -26,6 +26,18 @@ export const Route = createFileRoute("/b/$slug")({
 function TenantLayout() {
   const { catalogo } = Route.useLoaderData();
   const { barbearia, captchaSiteKey: _c, ...publico } = catalogo;
+  if (barbearia.disponivel === false) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background p-6 text-center font-sans">
+        <div className="max-w-sm">
+          <p className="font-display text-2xl font-bold">{barbearia.nome}</p>
+          <p className="mt-2 text-muted-foreground">
+            O agendamento online está indisponível no momento. Fale diretamente com a barbearia.
+          </p>
+        </div>
+      </div>
+    );
+  }
   return (
     <TenantProvider barbearia={barbearia} publico={publico}>
       <Conteudo slugRota={barbearia.slug} />
