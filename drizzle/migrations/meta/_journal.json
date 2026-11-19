@@ -15,6 +15,13 @@
       "when": 1795053298468,
       "tag": "0001_lancamento_seguranca_fuso_antiabuso",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795054613740,
+      "tag": "0002_motor_agenda_etapa_a",
+      "breakpoints": true
     }
   ]
 }

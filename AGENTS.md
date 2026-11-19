@@ -14,3 +14,7 @@
 - Public pages read data only via `catalogo_publico(slug)`; business tables have no anon/public SELECT policies. Why: tenant isolation and no leakage of commission/owner data.
 - "Now" for agenda is computed with `agoraNoFuso(barbearia.fuso)`; `data_hora` stays wall-clock text in the shop's time zone. Why: devices in other zones must see the shop's time.
 - `scripts/teste-isolamento.ts` is the tenant-isolation regression check; run it after any RLS change.
+- Agenda engine lives in DB functions: `buscar_horarios(_publico)`, `criar_agendamento`, `painel_criar/remarcar/cancelar_agendamento`, `cancelar/remarcar_agendamento`; overlap is enforced by the `agendamentos_sem_sobreposicao` exclusion constraint on `tstzrange(inicio, fim)`. Why: one source of truth for availability, safe under concurrency.
+- Cancel/reschedule tokens are HMAC-signed with the `AGENDA_TOKEN_SECRET` server secret, passed to service_role-only DB functions; never store it in the DB. Why: secrets stay in backend env.
+- `agendamentos.data_hora` (text) is legacy, kept in sync with `inicio` by trigger until stage B finishes. Why: zero-downtime migration.
+- `scripts/teste-motor-agenda.ts` is the agenda acceptance check; run it after any agenda function change.

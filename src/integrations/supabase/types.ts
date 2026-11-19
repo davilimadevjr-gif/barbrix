@@ -22,7 +22,10 @@ export type Database = {
           cliente_whatsapp: string
           created_at: string
           data_hora: string
+          encaixe: boolean
+          fim: string | null
           id: string
+          inicio: string | null
           lido: boolean
           produto_id: string | null
           servico_id: string | null
@@ -36,7 +39,10 @@ export type Database = {
           cliente_whatsapp?: string
           created_at?: string
           data_hora: string
+          encaixe?: boolean
+          fim?: string | null
           id?: string
+          inicio?: string | null
           lido?: boolean
           produto_id?: string | null
           servico_id?: string | null
@@ -50,7 +56,10 @@ export type Database = {
           cliente_whatsapp?: string
           created_at?: string
           data_hora?: string
+          encaixe?: boolean
+          fim?: string | null
           id?: string
+          inicio?: string | null
           lido?: boolean
           produto_id?: string | null
           servico_id?: string | null
@@ -90,6 +99,8 @@ export type Database = {
       }
       barbearias: {
         Row: {
+          antecedencia_max_dias: number
+          antecedencia_min: number
           banner: string
           cor_destaque: string
           created_at: string
@@ -101,11 +112,15 @@ export type Database = {
           max_agendamentos_abertos: number
           nome: string
           owner_id: string | null
+          passo_grade: number
           plano: string
+          prazo_cancelamento_min: number
           slug: string
           whatsapp: string
         }
         Insert: {
+          antecedencia_max_dias?: number
+          antecedencia_min?: number
           banner?: string
           cor_destaque?: string
           created_at?: string
@@ -117,11 +132,15 @@ export type Database = {
           max_agendamentos_abertos?: number
           nome: string
           owner_id?: string | null
+          passo_grade?: number
           plano?: string
+          prazo_cancelamento_min?: number
           slug: string
           whatsapp?: string
         }
         Update: {
+          antecedencia_max_dias?: number
+          antecedencia_min?: number
           banner?: string
           cor_destaque?: string
           created_at?: string
@@ -133,11 +152,104 @@ export type Database = {
           max_agendamentos_abertos?: number
           nome?: string
           owner_id?: string | null
+          passo_grade?: number
           plano?: string
+          prazo_cancelamento_min?: number
           slug?: string
           whatsapp?: string
         }
         Relationships: []
+      }
+      barbeiro_horarios: {
+        Row: {
+          barbearia_id: string
+          barbeiro_id: string
+          created_at: string
+          dia_semana: number
+          fim: string
+          id: string
+          inicio: string
+        }
+        Insert: {
+          barbearia_id: string
+          barbeiro_id: string
+          created_at?: string
+          dia_semana: number
+          fim: string
+          id?: string
+          inicio: string
+        }
+        Update: {
+          barbearia_id?: string
+          barbeiro_id?: string
+          created_at?: string
+          dia_semana?: number
+          fim?: string
+          id?: string
+          inicio?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barbeiro_horarios_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "barbeiro_horarios_barbeiro_id_fkey"
+            columns: ["barbeiro_id"]
+            isOneToOne: false
+            referencedRelation: "barbeiros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      barbeiro_servicos: {
+        Row: {
+          barbearia_id: string
+          barbeiro_id: string
+          created_at: string
+          preco: number | null
+          servico_id: string
+        }
+        Insert: {
+          barbearia_id: string
+          barbeiro_id: string
+          created_at?: string
+          preco?: number | null
+          servico_id: string
+        }
+        Update: {
+          barbearia_id?: string
+          barbeiro_id?: string
+          created_at?: string
+          preco?: number | null
+          servico_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "barbeiro_servicos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "barbeiro_servicos_barbeiro_id_fkey"
+            columns: ["barbeiro_id"]
+            isOneToOne: false
+            referencedRelation: "barbeiros"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "barbeiro_servicos_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       barbeiros: {
         Row: {
@@ -255,6 +367,51 @@ export type Database = {
             columns: ["barbearia_id"]
             isOneToOne: false
             referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      folgas: {
+        Row: {
+          barbearia_id: string
+          barbeiro_id: string | null
+          created_at: string
+          fim: string
+          id: string
+          inicio: string
+          motivo: string
+        }
+        Insert: {
+          barbearia_id: string
+          barbeiro_id?: string | null
+          created_at?: string
+          fim: string
+          id?: string
+          inicio: string
+          motivo?: string
+        }
+        Update: {
+          barbearia_id?: string
+          barbeiro_id?: string | null
+          created_at?: string
+          fim?: string
+          id?: string
+          inicio?: string
+          motivo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "folgas_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "folgas_barbeiro_id_fkey"
+            columns: ["barbeiro_id"]
+            isOneToOne: false
+            referencedRelation: "barbeiros"
             referencedColumns: ["id"]
           },
         ]
@@ -413,6 +570,7 @@ export type Database = {
           created_at: string
           duracao: number
           id: string
+          margem_min: number
           nome: string
           preco: number
         }
@@ -422,6 +580,7 @@ export type Database = {
           created_at?: string
           duracao?: number
           id?: string
+          margem_min?: number
           nome: string
           preco?: number
         }
@@ -431,6 +590,7 @@ export type Database = {
           created_at?: string
           duracao?: number
           id?: string
+          margem_min?: number
           nome?: string
           preco?: number
         }
@@ -496,6 +656,51 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      _cliente_pode_alterar: {
+        Args: {
+          _id: string
+          _segredo: string
+          _telefone: string
+          _token: string
+        }
+        Returns: Json
+      }
+      _criar_agendamento: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id: string
+          _cliente: string
+          _data_hora: string
+          _encaixe: boolean
+          _produto_id: string
+          _servico_id: string
+          _status: string
+          _whatsapp: string
+        }
+        Returns: Json
+      }
+      _horarios_livres: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id: string
+          _data: string
+          _ignorar?: string
+          _servico_id: string
+        }
+        Returns: {
+          barbeiro_id: string
+          horario: string
+          inicio: string
+        }[]
+      }
+      _remarcar_agendamento: {
+        Args: { _data_hora: string; _encaixe: boolean; _id: string }
+        Returns: Json
+      }
+      _verificar_token: {
+        Args: { _segredo: string; _token: string }
+        Returns: string
+      }
       agenda_validar_slot: {
         Args: {
           _barbearia_id: string
@@ -517,7 +722,60 @@ export type Database = {
         }
         Returns: Json
       }
+      buscar_horarios: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id: string
+          _data: string
+          _servico_id: string
+        }
+        Returns: {
+          barbeiros: string[]
+          horario: string
+          inicio: string
+        }[]
+      }
+      buscar_horarios_publico: {
+        Args: {
+          _barbeiro_id: string
+          _data: string
+          _servico_id: string
+          _slug: string
+        }
+        Returns: {
+          barbeiros: string[]
+          horario: string
+          inicio: string
+        }[]
+      }
+      cancelar_agendamento: {
+        Args: {
+          _id: string
+          _segredo: string
+          _telefone: string
+          _token: string
+        }
+        Returns: Json
+      }
       catalogo_publico: { Args: { _slug: string }; Returns: Json }
+      criar_agendamento: {
+        Args: {
+          _barbeiro_id: string
+          _chave_ip: string
+          _cliente: string
+          _data_hora: string
+          _produto_id: string
+          _segredo: string
+          _servico_id: string
+          _slug: string
+          _whatsapp: string
+        }
+        Returns: Json
+      }
+      gerar_token_agendamento: {
+        Args: { _id: string; _segredo: string }
+        Returns: string
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -530,6 +788,35 @@ export type Database = {
         Returns: string[]
       }
       owns_barbearia: { Args: { _barbearia_id: string }; Returns: boolean }
+      painel_cancelar_agendamento: { Args: { _id: string }; Returns: Json }
+      painel_criar_agendamento: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id: string
+          _cliente: string
+          _data_hora: string
+          _encaixe?: boolean
+          _produto_id: string
+          _servico_id: string
+          _status?: string
+          _whatsapp: string
+        }
+        Returns: Json
+      }
+      painel_remarcar_agendamento: {
+        Args: { _data_hora: string; _encaixe?: boolean; _id: string }
+        Returns: Json
+      }
+      remarcar_agendamento: {
+        Args: {
+          _data_hora: string
+          _id: string
+          _segredo: string
+          _telefone: string
+          _token: string
+        }
+        Returns: Json
+      }
       slug_disponivel: { Args: { _slug: string }; Returns: boolean }
     }
     Enums: {
