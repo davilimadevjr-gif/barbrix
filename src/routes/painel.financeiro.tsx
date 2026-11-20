@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ArrowDown, ArrowUp, Download, Plus, Settings2, Trash2, Trophy } from "lucide-react";
+import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { ArrowDown, ArrowUp, Download, Plus, RefreshCw, Settings2, Trash2, Trophy } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { Campo, FormDialog } from "@/components/painel/form-dialog";
@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { GraficoDistribuicao, GraficoEvolucao, GraficoResultado, IndicadoresDashboard } from "@/components/painel/financeiro-dashboard";
+import { despesasPorCategoria } from "@/lib/financeiro-dashboard";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessao } from "@/lib/auth";
 import { brl, FUSO_PADRAO } from "@/lib/tipos";
@@ -18,10 +20,12 @@ import { useTenant } from "@/lib/tenant";
 export const Route = createFileRoute("/painel/financeiro")({
   head: () => ({
     meta: [
-      { title: "Financeiro — Barbrix" },
-      { name: "description", content: "Faturamento, atendimentos, loja e ranking da equipe por período." },
-      { property: "og:title", content: "Financeiro — Barbrix" },
-      { property: "og:description", content: "Relatórios financeiros da barbearia." },
+      { title: "Dashboard financeiro — Barbrix" },
+      { name: "description", content: "Dashboard de receitas, despesas, resultado e desempenho da barbearia com gráficos e comparação por período." },
+      { property: "og:title", content: "Dashboard financeiro — Barbrix" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:description", content: "Receitas, despesas, resultado e desempenho da equipe em um dashboard financeiro." },
     ],
   }),
   component: Financeiro,
@@ -45,6 +49,10 @@ const DIAS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 const BLOCOS = [
   { id: "kpis", aba: "geral", nome: "Indicadores (cards)" },
   { id: "evolucao", aba: "geral", nome: "Evolução diária" },
+  { id: "composicao", aba: "geral", nome: "Composição da receita" },
+  { id: "resultado", aba: "geral", nome: "Comparativo de resultado" },
+  { id: "resumo_servicos", aba: "geral", nome: "Principais serviços" },
+  { id: "resumo_pagamentos", aba: "geral", nome: "Distribuição de pagamentos" },
   { id: "despesas", aba: "geral", nome: "Despesas e lucro" },
   { id: "por_servico", aba: "barbearia", nome: "Faturamento por serviço" },
   { id: "mais_vendidos_srv", aba: "barbearia", nome: "Serviços mais vendidos" },
@@ -97,7 +105,7 @@ function Financeiro() {
     if (error) throw error;
     return data as unknown as Rel | null;
   };
-  const { data: rel, isPending } = useQuery({ queryKey: ["fin", barbearia.id, periodo], queryFn: () => buscar(periodo) });
+  const { data: rel, isPending, isError, refetch, isFetching } = useQuery({ queryKey: ["fin", barbearia.id, periodo], queryFn: () => buscar(periodo) });
   const { data: ant } = useQuery({ queryKey: ["fin", barbearia.id, anterior], queryFn: () => buscar(anterior) });
   const { data: despesas } = useQuery({
     queryKey: ["despesas", barbearia.id, periodo],
@@ -114,7 +122,10 @@ function Financeiro() {
   const padrao: Prefs = { ordem: BLOCOS.map((b) => b.id), ocultos: [] };
   const { data: prefsSalvas } = useQuery({
     queryKey: ["prefs-fin", user?.id, barbearia.id], enabled: !!user,
-    queryFn: async () => (await supabase.from("painel_prefs").select("valor").eq("user_id", user!.id).eq("barbearia_id", barbearia.id).eq("chave", "financeiro").maybeSingle()).data?.valor as Prefs | undefined,
+    queryFn: async () => {
+      if (!user) return undefined;
+      return (await supabase.from("painel_prefs").select("valor").eq("user_id", user.id).eq("barbearia_id", barbearia.id).eq("chave", "financeiro").maybeSingle()).data?.valor as Prefs | undefined;
+    },
   });
   const [prefs, setPrefs] = useState<Prefs>(padrao);
   useEffect(() => {
@@ -137,10 +148,9 @@ function Financeiro() {
   const fat = Number(k["faturamento_servicos"] ?? 0) + Number(k["faturamento_loja"] ?? 0);
   const fatAnt = Number(ka["faturamento_servicos"] ?? 0) + Number(ka["faturamento_loja"] ?? 0);
   const atend = Number(k["atendimentos"] ?? 0), ped = Number(k["pedidos"] ?? 0);
-  const ticket = atend + ped ? fat / (atend + ped) : 0;
-  const ticketAnt = Number(ka["atendimentos"] ?? 0) + Number(ka["pedidos"] ?? 0) ? fatAnt / (Number(ka["atendimentos"]) + Number(ka["pedidos"])) : 0;
   const totalDespesas = Number(k["despesas"] ?? 0);
 
+  const categoriasDespesas = despesasPorCategoria(despesas ?? []);
   const visiveis = (aba: string) => prefs.ordem.filter((id) => !prefs.ocultos.includes(id) && BLOCOS.find((b) => b.id === id)?.aba === aba);
 
   if (rel?.bloqueado) {
@@ -157,9 +167,9 @@ function Financeiro() {
 
   const vazio = (t = "Sem dados neste período.") => <p className="py-8 text-center text-sm text-muted-foreground">{t}</p>;
   const Caixa = ({ titulo, children, csv }: { titulo: string; children: React.ReactNode; csv?: () => void }) => (
-    <section className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+    <section className="min-w-0 border-t border-border pt-5 pb-3">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <h2 className="font-display font-semibold">{titulo}</h2>
+        <h2 className="font-display text-base font-semibold">{titulo}</h2>
         {csv && <Button size="sm" variant="ghost" onClick={csv}><Download className="mr-1 h-4 w-4" /> CSV</Button>}
       </div>
       {children}
@@ -167,37 +177,23 @@ function Financeiro() {
   );
 
   const blocos: Record<IdBloco, () => React.ReactNode> = {
-    kpis: () => (
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi titulo="Faturamento total" valor={brl(fat)} atual={fat} anterior={fatAnt} />
-        <Kpi titulo="Atendimentos" valor={String(atend)} atual={atend} anterior={Number(ka["atendimentos"] ?? 0)} />
-        <Kpi titulo="Pedidos da loja" valor={String(ped)} atual={ped} anterior={Number(ka["pedidos"] ?? 0)} />
-        <Kpi titulo="Ticket médio" valor={brl(ticket)} atual={ticket} anterior={ticketAnt} />
-      </div>
-    ),
+    kpis: () => <IndicadoresDashboard kpis={k} anteriores={ka} dias={diffDias(periodo.inicio, periodo.fim) + 1} dono={rel?.dono ?? false} />,
     evolucao: () => (
-      <Caixa titulo="Evolução diária" csv={() => baixarCSV("evolucao.csv", [["Dia", "Serviços (R$)", "Loja (R$)", "Atendimentos"], ...(rel?.serie ?? []).map((s) => [br(s.dia), s.servicos, s.loja, s.atendimentos])])}>
-        {fat === 0 ? vazio() : (
-          <div className="h-64">
-            <ResponsiveContainer>
-              <LineChart data={(rel?.serie ?? []).map((s) => ({ ...s, dia: br(s.dia), total: Number(s.servicos) + Number(s.loja) }))}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                <XAxis dataKey="dia" fontSize={11} /><YAxis fontSize={11} width={50} />
-                <Tooltip formatter={(v: number) => brl(v)} />
-                <Line type="monotone" dataKey="total" name="Total" stroke="var(--brand, var(--primary))" strokeWidth={2} dot={false} />
-                <Line type="monotone" dataKey="loja" name="Loja" stroke="var(--muted-foreground)" strokeWidth={1.5} dot={false} />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
-        )}
+      <Caixa titulo="Evolução do faturamento" csv={() => baixarCSV("evolucao.csv", [["Dia", "Serviços (R$)", "Loja (R$)", "Atendimentos"], ...(rel?.serie ?? []).map((s) => [br(s.dia), s.servicos, s.loja, s.atendimentos])])}>
+        <GraficoEvolucao serie={rel?.serie ?? []} anterior={ant?.serie ?? []} />
       </Caixa>
     ),
-    despesas: () => (
-      <Caixa titulo="Despesas e lucro simples">
+    composicao: () => <Caixa titulo="Origem da receita"><GraficoDistribuicao total={fat} dados={[{ nome: "Serviços", valor: Number(k["faturamento_servicos"] ?? 0) }, { nome: "Loja", valor: Number(k["faturamento_loja"] ?? 0) }]} /></Caixa>,
+    resultado: () => rel?.dono ? <Caixa titulo="Receita, despesas e resultado"><GraficoResultado faturamento={fat} despesas={totalDespesas} anterior={{ faturamento: fatAnt, despesas: Number(ka["despesas"] ?? 0) }} /><p className="mt-2 text-xs text-muted-foreground">Resultado = receita − despesas registradas. Não inclui custos não lançados.</p></Caixa> : null,
+    resumo_servicos: () => <Caixa titulo="Serviços com maior receita">{rel?.por_servico.length ? <Barras moeda dados={rel.por_servico.slice(0, 5).map((s) => ({ nome: s.nome, valor: Number(s.faturamento) }))} /> : vazio("Nenhum serviço concluído neste período.")}</Caixa>,
+    resumo_pagamentos: () => <Caixa titulo="Distribuição de pagamentos"><GraficoDistribuicao total={fat} dados={(rel?.por_pagamento ?? []).map((p) => ({ nome: FORMAS[p.forma] ?? p.forma, valor: Number(p.valor) }))} />{!rel?.por_pagamento.length && <p className="mt-3 text-center text-xs text-muted-foreground">Nenhum pagamento registrado neste período.</p>}</Caixa>,
+    despesas: () => rel?.dono ? (
+      <Caixa titulo="Despesas do período">
+        {categoriasDespesas.length > 0 && <Barras dados={categoriasDespesas} moeda />}
         <div className="mb-3 grid grid-cols-3 gap-3 text-sm">
           <div><p className="text-xs text-muted-foreground">Faturamento</p><p className="font-semibold">{brl(fat)}</p></div>
           <div><p className="text-xs text-muted-foreground">Despesas</p><p className="font-semibold">{brl(totalDespesas)}</p></div>
-          <div><p className="text-xs text-muted-foreground">Lucro</p><p className={`font-semibold ${fat - totalDespesas < 0 ? "text-destructive" : ""}`}>{brl(fat - totalDespesas)}</p></div>
+          <div><p className="text-xs text-muted-foreground">Resultado</p><p className={`font-semibold ${fat - totalDespesas < 0 ? "text-destructive" : ""}`}>{brl(fat - totalDespesas)}</p></div>
         </div>
         <ul className="divide-y divide-border text-sm">
           {(despesas ?? []).map((d) => (
@@ -214,7 +210,7 @@ function Financeiro() {
         </ul>
         <Button size="sm" variant="outline" className="mt-3 rounded-full" onClick={() => setNovaDespesa(true)}><Plus className="mr-1 h-4 w-4" /> Despesa</Button>
       </Caixa>
-    ),
+    ) : null,
     por_servico: () => (
       <Caixa titulo="Faturamento por serviço" csv={() => baixarCSV("servicos.csv", [["Serviço", "Quantidade", "Faturamento (R$)"], ...(rel?.por_servico ?? []).map((s) => [s.nome, s.quantidade, s.faturamento])])}>
         {!rel?.por_servico.length ? vazio() : <Barras dados={rel.por_servico.map((s) => ({ nome: s.nome, valor: Number(s.faturamento) }))} moeda />}
@@ -325,8 +321,8 @@ function Financeiro() {
   };
 
   const aba = (id: string) => (
-    <div className="space-y-4">
-      {isPending ? <p className="text-sm text-muted-foreground">Carregando…</p> : visiveis(id).map((b) => <div key={b}>{blocos[b]()}</div>)}
+    <div className="grid grid-cols-1 gap-x-6 gap-y-5 lg:grid-cols-3">
+      {isPending ? <div className="col-span-full grid grid-cols-2 gap-3" aria-label="Carregando financeiro">{[0, 1, 2, 3].map((i) => <div key={i} className="h-32 animate-pulse rounded-lg bg-muted motion-reduce:animate-none" />)}</div> : visiveis(id).map((b) => <div key={b} className={b === "evolucao" ? "min-w-0 lg:col-span-2" : ["composicao", "resumo_pagamentos"].includes(b) ? "min-w-0" : ["resultado", "resumo_servicos"].includes(b) ? "min-w-0 lg:col-span-2" : "col-span-full min-w-0"}>{blocos[b]()}</div>)}
       {!isPending && visiveis(id).length === 0 && vazio("Todos os blocos desta aba estão ocultos. Use “Personalizar”.")}
     </div>
   );
@@ -336,22 +332,23 @@ function Financeiro() {
       <PageHeader
         titulo="Financeiro"
         sub={`${br(periodo.inicio)} a ${br(periodo.fim)} · comparado com ${br(anterior.inicio)} a ${br(anterior.fim)}`}
-        acao={<Button variant="outline" className="rounded-full" onClick={() => setPersonalizar(true)}><Settings2 className="mr-1.5 h-4 w-4" /> Personalizar</Button>}
+        acao={<div className="flex gap-2"><Button variant="outline" size="icon" title="Atualizar indicadores" aria-label="Atualizar indicadores" disabled={isFetching} onClick={() => { qc.invalidateQueries({ queryKey: ["fin"] }); qc.invalidateQueries({ queryKey: ["despesas"] }); }}><RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin motion-reduce:animate-none" : ""}`} /></Button><Button variant="outline" onClick={() => setPersonalizar(true)}><Settings2 className="mr-1.5 h-4 w-4" /> Personalizar</Button></div>}
       />
       <div className="mb-5 flex flex-wrap items-end gap-2">
         {[["hoje", "Hoje"], ["7", "7 dias"], ["30", "30 dias"], ["mes", "Mês atual"], ["custom", "Personalizado"]].map(([v, t]) => (
-          <Button key={v} size="sm" variant={preset === v ? "default" : "outline"} className="rounded-full" onClick={() => setPreset(v!)}>{t}</Button>
+          <Button key={v} size="sm" variant={preset === v ? "default" : "outline"} className="rounded-full" onClick={() => setPreset(v ?? "30")}>{t}</Button>
         ))}
         {preset === "custom" && (
           <>
-            <Input type="date" className="w-auto" value={custom.inicio} max={custom.fim} onChange={(e) => setCustom((c) => ({ ...c, inicio: e.target.value }))} />
-            <Input type="date" className="w-auto" value={custom.fim} min={custom.inicio} onChange={(e) => setCustom((c) => ({ ...c, fim: e.target.value }))} />
+            <Input aria-label="Data inicial" type="date" className="w-auto" value={custom.inicio} max={custom.fim} onChange={(e) => setCustom((c) => ({ ...c, inicio: e.target.value }))} />
+            <Input aria-label="Data final" type="date" className="w-auto" value={custom.fim} min={custom.inicio} onChange={(e) => setCustom((c) => ({ ...c, fim: e.target.value }))} />
           </>
         )}
       </div>
+      {isError && <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm"><span>Não foi possível carregar os indicadores financeiros.</span><Button variant="outline" onClick={() => refetch()}>Tentar novamente</Button></div>}
       <Tabs defaultValue="geral">
         <TabsList className="mb-4 flex w-full overflow-x-auto sm:w-auto">
-          <TabsTrigger value="geral">Visão geral</TabsTrigger>
+          <TabsTrigger value="geral">Dashboard</TabsTrigger>
           <TabsTrigger value="barbearia">Barbearia</TabsTrigger>
           <TabsTrigger value="loja">Loja</TabsTrigger>
           <TabsTrigger value="equipe">Equipe</TabsTrigger>
@@ -368,15 +365,16 @@ function Financeiro() {
           <p className="mt-2 text-sm text-muted-foreground">Escolha o que aparece e a ordem. Fica salvo para a sua conta.</p>
           <ul className="mt-4 space-y-2">
             {prefs.ordem.map((id, i) => {
-              const b = BLOCOS.find((x) => x.id === id)!;
+              const b = BLOCOS.find((x) => x.id === id);
+              if (!b) return null;
               const oculto = prefs.ocultos.includes(id);
               return (
                 <li key={id} className="flex items-center gap-2 rounded-xl border border-border p-2 text-sm">
                   <input type="checkbox" aria-label={`Mostrar ${b.nome}`} checked={!oculto}
                     onChange={() => salvarPrefs({ ...prefs, ocultos: oculto ? prefs.ocultos.filter((x) => x !== id) : [...prefs.ocultos, id] })} />
-                  <span className="flex-1">{b.nome} <span className="text-xs text-muted-foreground">· {b.aba === "geral" ? "Visão geral" : b.aba[0]!.toUpperCase() + b.aba.slice(1)}</span></span>
-                  <Button size="icon" variant="ghost" aria-label="Subir" disabled={i === 0} onClick={() => { const o = [...prefs.ordem]; [o[i - 1], o[i]] = [o[i]!, o[i - 1]!]; salvarPrefs({ ...prefs, ordem: o }); }}><ArrowUp className="h-4 w-4" /></Button>
-                  <Button size="icon" variant="ghost" aria-label="Descer" disabled={i === prefs.ordem.length - 1} onClick={() => { const o = [...prefs.ordem]; [o[i + 1], o[i]] = [o[i]!, o[i + 1]!]; salvarPrefs({ ...prefs, ordem: o }); }}><ArrowDown className="h-4 w-4" /></Button>
+                  <span className="flex-1">{b.nome} <span className="text-xs text-muted-foreground">· {b.aba === "geral" ? "Visão geral" : b.aba.slice(0, 1).toUpperCase() + b.aba.slice(1)}</span></span>
+                  <Button size="icon" variant="ghost" aria-label="Subir" disabled={i === 0} onClick={() => { const o = [...prefs.ordem]; const anterior = o[i - 1]; if (!anterior) return; o[i - 1] = id; o[i] = anterior; salvarPrefs({ ...prefs, ordem: o }); }}><ArrowUp className="h-4 w-4" /></Button>
+                  <Button size="icon" variant="ghost" aria-label="Descer" disabled={i === prefs.ordem.length - 1} onClick={() => { const o = [...prefs.ordem]; const proximo = o[i + 1]; if (!proximo) return; o[i + 1] = id; o[i] = proximo; salvarPrefs({ ...prefs, ordem: o }); }}><ArrowDown className="h-4 w-4" /></Button>
                 </li>
               );
             })}
@@ -442,7 +440,7 @@ function Kpi({ titulo, valor, atual, anterior, inverso }: { titulo: string; valo
   const var_ = anterior ? ((atual - anterior) / anterior) * 100 : atual ? null : 0;
   const bom = var_ != null && (inverso ? var_ <= 0 : var_ >= 0);
   return (
-    <div className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
+    <div className="min-w-0 rounded-lg border border-border bg-card p-4">
       <p className="text-xs text-muted-foreground">{titulo}</p>
       <p className="mt-1 font-display text-xl font-bold">{valor}</p>
       <p className={`mt-1 text-xs ${var_ == null ? "text-muted-foreground" : bom ? "text-success" : "text-destructive"}`}>
@@ -459,8 +457,8 @@ function Barras({ dados, moeda }: { dados: { nome: string; valor: number }[]; mo
         <BarChart data={dados} layout="vertical" margin={{ left: 8, right: 16 }}>
           <XAxis type="number" fontSize={11} hide />
           <YAxis type="category" dataKey="nome" fontSize={11} width={110} />
-          <Tooltip formatter={(v: number) => (moeda ? brl(v) : v)} />
-          <Bar dataKey="valor" fill="var(--brand, var(--primary))" radius={[0, 6, 6, 0]} />
+          <Tooltip contentStyle={{ background: "var(--popover)", borderColor: "var(--border)", borderRadius: 8, color: "var(--popover-foreground)" }} formatter={(v: number) => (moeda ? brl(v) : v)} />
+          <Bar dataKey="valor" fill="var(--chart-2)" radius={[0, 6, 6, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>
