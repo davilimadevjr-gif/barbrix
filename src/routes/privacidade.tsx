@@ -19,6 +19,7 @@ export const Route = createFileRoute("/privacidade")({
         de Dados (Lei 13.709/2018).
       </p>
       <h2>1. Papéis</h2>
+      <p>O endereço público informado pela barbearia pode ser enviado ao Google Maps para localizar o estabelecimento. O mapa carrega apenas quando solicitado. Ao abri-lo ou seguir uma rota no Google Maps, Waze ou Apple Maps, o serviço escolhido recebe dados de acesso conforme sua própria política. Não coletamos nem armazenamos a localização do cliente para essas rotas. Consulte a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de Privacidade do Google</a>.</p>
       <ul>
         <li>Cada <b>barbearia</b> é a controladora dos dados dos seus clientes.</li>
         <li>O <b>Barbrix</b> é operador desses dados e controlador dos dados das contas das barbearias.</li>

@@ -54,6 +54,7 @@ export const Route = createFileRoute("/termos")({
       </p>
       <h2>7. Privacidade</h2>
       <p>O tratamento de dados pessoais está descrito na Política de Privacidade.</p>
+      <p>Mapas e rotas usam Google Maps, Waze ou Apple Maps. Ao abrir esses serviços, aplicam-se também os <a href="https://maps.google.com/help/terms_maps/" target="_blank" rel="noopener noreferrer">Termos do Google Maps</a> e os termos do aplicativo escolhido. Rotas, trânsito e tempos de viagem são fornecidos por esses serviços e podem variar.</p>
       <h2>8. Alterações e foro</h2>
       <p>
         Podemos atualizar estes Termos e avisaremos sobre mudanças relevantes. Fica eleito o foro da

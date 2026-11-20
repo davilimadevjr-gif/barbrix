@@ -4,6 +4,7 @@ import { IconesRedes } from "@/components/redes-sociais";
 import { LogoBarbearia } from "@/components/logo-barbearia";
 import { getBarbeariaPublica } from "@/lib/publico.functions";
 import { TenantProvider, useTenant } from "@/lib/tenant";
+import { LocalizacaoBarbearia } from "@/components/localizacao-barbearia";
 
 export const Route = createFileRoute("/b/$slug")({
   loader: async ({ params }) => {
@@ -11,6 +12,13 @@ export const Route = createFileRoute("/b/$slug")({
     if (!barbearia) throw notFound();
     return { catalogo: barbearia };
   },
+  head: ({ loaderData }) => ({ meta: [
+    { title: `${loaderData?.catalogo.barbearia.nome ?? "Barbearia"} — Agendamento Barbrix` },
+    { name: "description", content: "Agende seu atendimento e encontre a localização da barbearia." },
+    { property: "og:title", content: `${loaderData?.catalogo.barbearia.nome ?? "Barbearia"} — Barbrix` },
+    { property: "og:description", content: "Serviços, equipe e localização da barbearia." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
+  ] }),
   errorComponent: () => (
     <div className="flex min-h-screen items-center justify-center px-6 text-center font-sans text-sm text-muted-foreground">
       Não conseguimos carregar esta barbearia agora. Tente novamente em instantes.
@@ -105,6 +113,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-5">
         <Outlet />
+        <LocalizacaoBarbearia barbearia={barbearia} />
       </main>
       <footer className="border-t border-border/60 py-8 text-center text-xs text-muted-foreground">
         Agendamento por <span className="font-display font-semibold">Barbrix</span> ·{" "}

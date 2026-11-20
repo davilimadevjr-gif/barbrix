@@ -25,6 +25,8 @@ export const Route = createFileRoute("/b/$slug/")({
           "Escolha seu barbeiro, o serviço e o horário. Leve também os produtos que o barbeiro usa.",
       },
       { property: "og:title", content: "Agende seu horário" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
         content: "Escolha barbeiro, serviço e horário em menos de um minuto.",

@@ -20,6 +20,10 @@ export interface Barbearia {
   prazo_cancelamento_min?: number;
   disponivel?: boolean;
   redes_sociais?: import("./redes").RedesSociais;
+  fidelidade_ativa?: boolean;
+  fidelidade_inicio?: string | null;
+  google_place_id?: string | null;
+  localizacao_endereco?: string | null;
 }
 
 export interface Barbeiro {

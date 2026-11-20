@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { Automacoes } from "@/components/painel/clientes/automacoes";
+import { Fidelidade } from "@/components/painel/clientes/fidelidade";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -22,6 +23,8 @@ export const Route = createFileRoute("/painel/clientes")({
       { name: "description", content: "Clientes por recência, métricas de retorno e mensagens automáticas." },
       { property: "og:title", content: "Clientes — Barbrix" },
       { property: "og:description", content: "Recência, métricas e automações dos clientes da barbearia." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Clientes,
@@ -127,6 +130,7 @@ function Clientes() {
         <TabsList className="mb-5">
           <TabsTrigger value="lista">Clientes</TabsTrigger>
           <TabsTrigger value="automacoes">Mensagens automáticas</TabsTrigger>
+          <TabsTrigger value="fidelidade">Fidelidade</TabsTrigger>
         </TabsList>
         <TabsContent value="lista" className="space-y-5">
           <div className="flex flex-wrap items-end gap-3">
@@ -233,6 +237,7 @@ function Clientes() {
         <TabsContent value="automacoes">
           <Automacoes barbeariaId={barbearia.id} fuso={fuso} />
         </TabsContent>
+        <TabsContent value="fidelidade"><Fidelidade /></TabsContent>
       </Tabs>
 
       <Sheet open={!!ficha} onOpenChange={(v) => !v && setFicha(null)}>

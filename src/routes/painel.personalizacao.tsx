@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { ExternalLink, Star } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
@@ -13,6 +14,8 @@ import { FUSO_PADRAO, FUSOS_BR } from "@/lib/tipos";
 import { LogoBarbearia } from "@/components/logo-barbearia";
 import { IconesRedes } from "@/components/redes-sociais";
 import { REDES, normalizarRedes, type RedesSociais } from "@/lib/redes";
+import { resolverLocalizacao } from "@/lib/localizacao.functions";
+import { LocalizacaoBarbearia } from "@/components/localizacao-barbearia";
 
 export const Route = createFileRoute("/painel/personalizacao")({
   head: () => ({
@@ -25,6 +28,8 @@ export const Route = createFileRoute("/painel/personalizacao")({
       },
       { property: "og:title", content: "Personalização — Barbrix" },
       { property: "og:description", content: "Logo, banner e cor de destaque da barbearia." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Personalizacao,
@@ -40,12 +45,17 @@ const cores = [
 
 function Personalizacao() {
   const { barbearia, barbeiros, salvarBarbearia } = useTenant();
+  const localizar = useServerFn(resolverLocalizacao);
+  const [salvando, setSalvando] = useState(false);
+  const [localizacaoErro, setLocalizacaoErro] = useState("");
   const [form, setForm] = useState({
     nome: barbearia.nome,
     slug: barbearia.slug,
     logo: barbearia.logo,
     banner: barbearia.banner,
     endereco: barbearia.endereco,
+    google_place_id: barbearia.google_place_id ?? "",
+    localizacao_endereco: barbearia.localizacao_endereco ?? "",
     whatsapp: barbearia.whatsapp,
     cor_destaque: barbearia.cor_destaque,
     fuso: barbearia.fuso ?? FUSO_PADRAO,
@@ -71,14 +81,29 @@ function Personalizacao() {
             </Button>
             <Button
               className="rounded-full"
+              disabled={salvando}
               onClick={async () => {
                 try {
                 if (Object.keys(errosRedes).length) {
                   toast.error("Corrija os links das redes sociais antes de salvar.");
                   return;
                 }
+                setSalvando(true);
+                setLocalizacaoErro("");
+                let local = { google_place_id: form.google_place_id || null, localizacao_endereco: form.localizacao_endereco || null };
+                if (form.endereco.trim() && (form.endereco.trim() !== form.localizacao_endereco || !form.google_place_id)) {
+                  try {
+                    const r = await localizar({ data: { endereco: form.endereco.trim() } });
+                    local = { google_place_id: r.placeId, localizacao_endereco: r.endereco };
+                  } catch (e) {
+                    setLocalizacaoErro(e instanceof Error ? e.message : "Não foi possível confirmar o endereço no mapa.");
+                    local = { google_place_id: null, localizacao_endereco: null };
+                  }
+                } else if (!form.endereco.trim()) local = { google_place_id: null, localizacao_endereco: null };
                 await salvarBarbearia({
                   ...form,
+                  ...local,
+                  endereco: form.endereco.trim(),
                   redes_sociais: redesOk,
                   max_agendamentos_abertos: Math.min(20, Math.max(1, maxAbertos)),
                   slug: form.slug
@@ -88,14 +113,15 @@ function Personalizacao() {
                     .replace(/[^a-z0-9]+/g, "-")
                     .replace(/^-|-$/g, ""),
                 });
+                setForm(f => ({ ...f, google_place_id: local.google_place_id ?? "", localizacao_endereco: local.localizacao_endereco ?? "" }));
                 toast.success("Personalização salva");
                 } catch (e) {
                   const m = e instanceof Error ? e.message : "";
                   toast.error(m.includes("duplicate") ? "Esse link já está em uso." : m || "Não foi possível salvar");
-                }
+                } finally { setSalvando(false); }
               }}
             >
-              Salvar alterações
+              {salvando ? "Salvando..." : "Salvar alterações"}
             </Button>
           </div>
         }
@@ -113,12 +139,13 @@ function Personalizacao() {
           </Campo>
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Endereço">
-              <Input value={form.endereco} onChange={(e) => set("endereco", e.target.value)} />
+              <Input aria-label="Endereço da barbearia" maxLength={300} placeholder="Rua, número, bairro, cidade e CEP" value={form.endereco} onChange={(e) => setForm(f => ({ ...f, endereco: e.target.value, google_place_id: "", localizacao_endereco: "" }))} />
             </Campo>
             <Campo label="WhatsApp">
               <Input value={form.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} />
             </Campo>
           </div>
+          {localizacaoErro && <p role="alert" className="text-sm text-destructive">Endereço salvo, mas o mapa não foi confirmado: {localizacaoErro}</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <UploadFoto
@@ -249,6 +276,7 @@ function Personalizacao() {
               <h3 className="mt-3 font-display text-xl font-bold">{form.nome}</h3>
               <p className="text-sm text-muted-foreground">{form.endereco}</p>
               <IconesRedes redes={redesOk} className="mt-3" />
+              <LocalizacaoBarbearia barbearia={form} />
               <div className="mt-4 flex gap-3">
                 {barbeiros.slice(0, 3).map((b) => (
                   <div key={b.id} className="min-w-0 flex-1 rounded-xl border border-border p-2 text-center">

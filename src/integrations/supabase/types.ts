@@ -281,9 +281,13 @@ export type Database = {
           cor_destaque: string
           created_at: string
           endereco: string
+          fidelidade_ativa: boolean
+          fidelidade_inicio: string | null
           fuso: string
+          google_place_id: string | null
           id: string
           limite_tentativas_hora: number
+          localizacao_endereco: string | null
           logo: string
           max_agendamentos_abertos: number
           nome: string
@@ -304,9 +308,13 @@ export type Database = {
           cor_destaque?: string
           created_at?: string
           endereco?: string
+          fidelidade_ativa?: boolean
+          fidelidade_inicio?: string | null
           fuso?: string
+          google_place_id?: string | null
           id?: string
           limite_tentativas_hora?: number
+          localizacao_endereco?: string | null
           logo?: string
           max_agendamentos_abertos?: number
           nome: string
@@ -327,9 +335,13 @@ export type Database = {
           cor_destaque?: string
           created_at?: string
           endereco?: string
+          fidelidade_ativa?: boolean
+          fidelidade_inicio?: string | null
           fuso?: string
+          google_place_id?: string | null
           id?: string
           limite_tentativas_hora?: number
+          localizacao_endereco?: string | null
           logo?: string
           max_agendamentos_abertos?: number
           nome?: string
@@ -1688,6 +1700,7 @@ export type Database = {
         Args: { _barbearia_id: string; _fim: string; _inicio: string }
         Returns: Json
       }
+      configurar_fidelidade: { Args: { _ativa: boolean }; Returns: undefined }
       criar_agendamento: {
         Args: {
           _barbeiro_id: string
@@ -1842,6 +1855,15 @@ export type Database = {
           _whatsapp: string
         }
         Returns: Json
+      }
+      painel_fidelidade: {
+        Args: never
+        Returns: {
+          cliente_id: string
+          nome: string
+          pontos: number
+          whatsapp: string
+        }[]
       }
       painel_forma_pagamento: {
         Args: { _forma: string; _id: string }
