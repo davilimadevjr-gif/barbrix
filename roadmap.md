@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Mapa — corrigir envio da origem para autorização Google e impedir exposição de prévias com credenciais
 - [x] Fidelidade — ativar/desativar e pontos reais; testes de persistência, pontuação e isolamento passaram
 - [x] Localização — endereço automático no salvamento, mapa sob demanda e rotas Google Maps/Waze/Apple Maps; telas e links conferidos
 - [ ] Localização — validar busca de endereço e mapa no endereço publicado (Google Maps não permite validação no ambiente de testes)

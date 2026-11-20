@@ -1,5 +1,20 @@
 import { test, expect } from "bun:test";
-import { linksLocalizacao } from "../src/lib/localizacao";
+import { linksLocalizacao, origemPermiteMapa } from "../src/lib/localizacao";
+
+test("mapa permite o endereço oficial e prévias HTTPS sem credenciais", () => {
+  expect(origemPermiteMapa("https://barbrix.lovable.app/b/exclusive-studio")).toBe(true);
+  expect(origemPermiteMapa("https://id-preview--abc.lovable.app/b/exclusive-studio")).toBe(true);
+});
+test("mapa não expõe endereço de prévia com chave de acesso", () => {
+  expect(origemPermiteMapa("https://project-devserver-accesskey.lovableproject.com/b/teste")).toBe(false);
+  expect(origemPermiteMapa("https://user:password@barbrix.lovable.app/")).toBe(false);
+});
+test("mapa não carrega em origens não autorizadas", () => {
+  expect(origemPermiteMapa("http://localhost:8080/b/teste")).toBe(false);
+  expect(origemPermiteMapa("https://lovable.app.example.com/")).toBe(false);
+  expect(origemPermiteMapa("https://example.com/")).toBe(false);
+  expect(origemPermiteMapa("invalid")).toBe(false);
+});
 
 test("Google Maps usa endereço e identificação exata do local", () => {
   const u = new URL(linksLocalizacao("Rua São João, 123, Fortaleza", "ChIJ123").google);
