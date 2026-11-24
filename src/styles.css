@@ -99,6 +99,13 @@
   --brand-soft: color-mix(in oklab, var(--brand) 16%, white);
   --success: oklch(0.68 0.14 155);
   --warning: oklch(0.78 0.15 75);
+  --agenda-1: oklch(0.86 0.13 85);
+  --agenda-2: oklch(0.74 0.13 40);
+  --agenda-3: oklch(0.88 0.17 130);
+  --agenda-4: oklch(0.8 0.08 300);
+  --agenda-5: oklch(0.82 0.1 220);
+  --agenda-6: oklch(0.8 0.12 0);
+  --agenda-texto: oklch(0.22 0.02 60);
   --gradient-brand: linear-gradient(
     135deg,
     var(--brand),

@@ -1,16 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ERRO_TELEFONE, telefoneValido } from "@/lib/telefone";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Ban, CalendarClock, Check, CheckCheck, GripVertical, Plus, X, UserX } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
-import { PageHeader } from "@/components/painel/page-header";
-import { StatusBadge } from "@/components/painel/status-badge";
 import { Campo } from "@/components/painel/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import {
   Dialog,
   DialogContent,
@@ -19,18 +19,34 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGradeDia, useHorariosLivres } from "@/lib/agenda-painel";
 import {
+  agoraNoFuso,
   brl,
   dataBR,
   diasAPartirDe,
+  diaDaSemana,
   hojeISO,
   localParaISO,
   somarDias,
   type Agendamento,
 } from "@/lib/tipos";
 import { ErroAgenda, useTenant } from "@/lib/tenant";
+import {
+  ConfigAgenda,
+  DESTAQUES_VAZIO,
+  DetalheAgendamento,
+  GradeAgenda,
+  LateralAgenda,
+  duracaoAg,
+  hhmm,
+  minutos,
+  rotuloDia,
+  useExtrasLocais,
+  usePrefsAgenda,
+  type ColunaGrade,
+  type Destaques,
+} from "@/components/painel/agenda/agenda-visual";
 
 export const Route = createFileRoute("/painel/agenda")({
   head: () => ({
@@ -42,61 +58,121 @@ export const Route = createFileRoute("/painel/agenda")({
       },
       { property: "og:title", content: "Agenda — Barbrix" },
       { property: "og:description", content: "Agenda por dia, semana e barbeiro." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Agenda,
 });
 
-const ATIVOS = ["pendente", "confirmado", "concluido"];
+const ATIVOS = ["pendente", "confirmado", "concluido", "falta"];
+
+interface NovoEstado {
+  dia: string;
+  hora: string;
+  barbeiro: string | null;
+  cliente?: string;
+  zap?: string;
+  servico?: string;
+}
 
 function Agenda() {
-  const {
-    barbearia,
-    agendamentos,
-    barbeiros,
-    servicos,
-    folgas,
-    bloqueios,
-    atualizarStatus,
-    remarcarAgendamento,
-    salvarFolga,
-    removerFolga,
-  } = useTenant();
+  const { barbearia, agendamentos, barbeiros, servicos, folgas, bloqueios, atualizarStatus, remarcarAgendamento, salvarFolga, removerFolga } =
+    useTenant();
   const qc = useQueryClient();
   const fuso = barbearia.fuso;
-  const [visao, setVisao] = useState("dia");
-  const [barbeiro, setBarbeiro] = useState("todos");
+  const passo = barbearia.passo_grade ?? 30;
+  const [prefs, setPrefs] = usePrefsAgenda();
+  const [extras, salvarExtra] = useExtrasLocais();
+  const [visao, setVisao] = useState<"dia" | "semana">("dia");
   const [dia, setDia] = useState(hojeISO(fuso));
-  const [novo, setNovo] = useState<{ hora: string; barbeiro: string | null } | null>(null);
+  const [selecionados, setSelecionados] = useState<string[]>([]);
+  const [destaques, setDestaques] = useState<Destaques>(DESTAQUES_VAZIO);
+  const [busca, setBusca] = useState("");
+  const [config, setConfig] = useState(false);
+  const [lateralMobile, setLateralMobile] = useState(false);
+  const [aberto, setAberto] = useState<string | null>(null);
+  const [novo, setNovo] = useState<NovoEstado | null>(null);
   const [remarcar, setRemarcar] = useState<Agendamento | null>(null);
-  const [arrastando, setArrastando] = useState<string | null>(null);
+  const [agora, setAgora] = useState(() => agoraNoFuso(fuso));
 
-  const filtroBarbeiro = barbeiro === "todos" ? null : barbeiro;
-  const { data: grade = [] } = useGradeDia(barbearia.id, dia, filtroBarbeiro);
+  useEffect(() => {
+    const t = setInterval(() => setAgora(agoraNoFuso(fuso)), 60_000);
+    return () => clearInterval(t);
+  }, [fuso]);
+  useEffect(() => {
+    if (selecionados.length === 0 && barbeiros.length) setSelecionados(barbeiros.map((b) => b.id));
+  }, [barbeiros]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const { data: grade = [] } = useGradeDia(barbearia.id, dia, null);
   const atualizar = () => qc.invalidateQueries({ queryKey: ["grade", barbearia.id] });
 
-  const lista = agendamentos.filter((a) => !filtroBarbeiro || a.barbeiro_id === filtroBarbeiro);
-  const doDia = lista.filter((a) => a.data_hora.slice(0, 10) === dia && a.status !== "cancelado");
+  const visiveis = barbeiros.filter((b) => selecionados.includes(b.id));
+  const termo = busca.trim().toLowerCase();
+  const lista = agendamentos.filter(
+    (a) => ATIVOS.includes(a.status) && selecionados.includes(a.barbeiro_id) && (!termo || a.cliente.toLowerCase().includes(termo) || (a.cliente_whatsapp ?? "").includes(termo)),
+  );
+  const doDia = lista.filter((a) => a.data_hora.slice(0, 10) === dia);
+  const semana = useMemo(() => {
+    const seg = somarDias(dia, -((diaDaSemana(dia) + 6) % 7));
+    return diasAPartirDe(seg, 7);
+  }, [dia]);
 
   const inicioDia = localParaISO(`${dia}T00:00`, fuso);
   const fimDia = localParaISO(`${somarDias(dia, 1)}T00:00`, fuso);
   const folgaDoDia = folgas.find((f) => !f.barbeiro_id && f.inicio <= inicioDia && f.fim >= fimDia);
-  const bloqueioLegado = bloqueios.find((b) => b.data === dia && !b.hora);
+  const fechado = !!folgaDoDia || !!bloqueios.find((b) => b.data === dia && !b.hora);
 
-  const linhas = useMemo(() => {
-    const horas = new Set<string>([...grade.map((c) => c.horario), ...doDia.map((a) => a.data_hora.slice(11, 16))]);
-    return [...horas].sort().map((h) => {
-      const celulas = grade.filter((c) => c.horario === h);
-      return {
-        hora: h,
-        ags: doDia.filter((a) => a.data_hora.slice(11, 16) === h),
-        livres: celulas.filter((c) => c.livre).map((c) => c.barbeiro_id),
-      };
-    });
-  }, [grade, doDia]);
+  const expediente = useMemo(() => {
+    const m = new Map<string, Set<string>>();
+    for (const c of grade) {
+      if (!m.has(c.barbeiro_id)) m.set(c.barbeiro_id, new Set());
+      m.get(c.barbeiro_id)!.add(c.horario);
+    }
+    return m;
+  }, [grade]);
+  const faixa = (id: string) => {
+    const hs = [...(expediente.get(id) ?? [])].sort();
+    return hs.length ? `${hs[0]}-${hhmm(minutos(hs[hs.length - 1]!) + passo)}` : "Sem expediente";
+  };
 
-  const semana = useMemo(() => diasAPartirDe(dia, 7), [dia]);
-  const nomeBarbeiro = (id: string | null | undefined) => barbeiros.find((x) => x.id === id)?.nome ?? "—";
+  const agsGrade = visao === "dia" ? doDia : lista.filter((a) => semana.includes(a.data_hora.slice(0, 10)));
+  const [inicioMin, fimMin] = useMemo(() => {
+    const ms = grade.map((c) => minutos(c.horario));
+    let ini = ms.length ? Math.min(...ms) : 8 * 60;
+    let fim = ms.length ? Math.max(...ms) + passo : 20 * 60;
+    for (const a of agsGrade) {
+      const i = minutos(a.data_hora.slice(11, 16));
+      ini = Math.min(ini, i);
+      fim = Math.max(fim, i + duracaoAg(a, servicos, passo));
+    }
+    return [Math.floor(ini / 60) * 60, Math.ceil(fim / 60) * 60];
+  }, [grade, agsGrade, passo, servicos]);
+
+  const colunas: ColunaGrade[] =
+    visao === "dia"
+      ? visiveis.map((b) => ({
+          chave: b.id,
+          titulo: b.nome,
+          sub: fechado ? "Dia fechado" : faixa(b.id),
+          avatar: b.foto || undefined,
+          dia,
+          barbeiroId: b.id,
+          ags: doDia.filter((a) => a.barbeiro_id === b.id),
+          expediente: fechado ? new Set<string>() : (expediente.get(b.id) ?? new Set<string>()),
+        }))
+      : semana.map((d) => ({
+          chave: d,
+          titulo: rotuloDia(d),
+          sub: `${lista.filter((a) => a.data_hora.slice(0, 10) === d).length} agendamento(s)`,
+          dia: d,
+          barbeiroId: null,
+          ags: lista.filter((a) => a.data_hora.slice(0, 10) === d),
+          onTitulo: () => {
+            setDia(d);
+            setVisao("dia");
+          },
+        }));
 
   const mover = async (a: Agendamento, dataHora: string, encaixe = false) => {
     try {
@@ -121,236 +197,210 @@ function Agenda() {
       await atualizarStatus(a.id, s);
       await atualizar();
       toast.success(msg);
+      if (s === "cancelado") setAberto(null);
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível atualizar");
     }
   };
 
+  const fecharDia = async () => {
+    try {
+      await salvarFolga({ barbeiro_id: null, inicio: inicioDia, fim: fimDia, motivo: "Dia fechado" });
+      await atualizar();
+      toast.success(`${dataBR(dia)} fechado para agendamentos`);
+    } catch {
+      toast.error("Não foi possível fechar o dia");
+    }
+  };
+
+  const agAberto = agendamentos.find((a) => a.id === aberto) ?? null;
+  const faixaGeral = colunas.length && visao === "dia" ? `${hhmm(inicioMin)} - ${hhmm(fimMin)}` : `${rotuloDia(semana[0]!)} – ${rotuloDia(semana[6]!)}`;
+  const andar = (n: number) => setDia(somarDias(dia, visao === "dia" ? n : n * 7));
+
+  const lateral = (
+    <LateralAgenda
+      dia={dia}
+      onDia={(d) => {
+        setDia(d);
+        setLateralMobile(false);
+      }}
+      barbeiros={barbeiros}
+      selecionados={selecionados}
+      onSelecionados={(ids) => {
+        setSelecionados(ids);
+        setLateralMobile(false);
+      }}
+      trabalhando={new Set(expediente.keys())}
+      destaques={destaques}
+      onDestaques={(d) => {
+        setDestaques(d);
+        setLateralMobile(false);
+      }}
+      fechado={fechado}
+      onFecharDia={fecharDia}
+      onReabrirDia={
+        folgaDoDia
+          ? async () => {
+              await removerFolga(folgaDoDia.id);
+              await atualizar();
+              toast.success("Dia reaberto");
+            }
+          : undefined
+      }
+    />
+  );
+
   return (
     <>
-      <PageHeader
-        titulo="Agenda"
-        sub={`${dataBR(dia)} · ${doDia.length} ${doDia.length === 1 ? "agendamento" : "agendamentos"}`}
-        acao={
-          <div className="flex flex-wrap gap-2">
-            <Button className="min-h-11 rounded-full" onClick={() => setNovo({ hora: "", barbeiro: filtroBarbeiro })}>
-              <Plus className="mr-1.5 h-4 w-4" /> Novo agendamento
-            </Button>
-            {!folgaDoDia && (
-              <Button
-                variant="ghost"
-                className="min-h-11 rounded-full"
-                onClick={async () => {
-                  try {
-                    await salvarFolga({ barbeiro_id: null, inicio: inicioDia, fim: fimDia, motivo: "Dia fechado" });
-                    await atualizar();
-                    toast.success(`${dataBR(dia)} fechado para agendamentos`);
-                  } catch {
-                    toast.error("Não foi possível fechar o dia");
-                  }
-                }}
-              >
-                <Ban className="mr-1.5 h-4 w-4" /> Fechar o dia
-              </Button>
-            )}
-          </div>
-        }
-      />
+      <h1 className="sr-only">Agenda</h1>
+      {/* Barra superior */}
+      <div className="mb-4 flex flex-wrap items-center gap-2 border-b border-border pb-4">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-11 w-11"
+          aria-label="Mostrar ou ocultar painel lateral"
+          onClick={() => {
+            if (window.matchMedia("(min-width: 1024px)").matches) setPrefs({ lateral: !prefs.lateral });
+            else setLateralMobile(true);
+          }}
+        >
+          {prefs.lateral ? <PanelLeftClose className="h-6 w-6" /> : <PanelLeftOpen className="h-6 w-6" />}
+        </Button>
+        <select
+          aria-label="Visualização"
+          value={visao}
+          onChange={(e) => setVisao(e.target.value as "dia" | "semana")}
+          className="h-11 w-28 rounded-lg border border-border bg-card px-3 text-sm font-medium sm:w-40"
+        >
+          <option value="dia">Dia</option>
+          <option value="semana">Semana</option>
+        </select>
+        <Button variant="outline" className="h-11 font-bold uppercase" onClick={() => setDia(hojeISO(fuso))}>
+          Hoje
+        </Button>
 
-      <div className="mb-5 flex flex-wrap items-center gap-3">
-        <Tabs value={visao} onValueChange={setVisao}>
-          <TabsList>
-            <TabsTrigger value="dia">Dia</TabsTrigger>
-            <TabsTrigger value="semana">Semana</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <Input
-          type="date"
-          value={dia}
-          onChange={(e) => setDia(e.target.value || hojeISO(fuso))}
-          className="h-11 w-44 rounded-full"
-        />
-        <div className="flex flex-wrap gap-2">
-          <Chip ativo={barbeiro === "todos"} onClick={() => setBarbeiro("todos")}>
-            Todos
-          </Chip>
-          {barbeiros.map((b) => (
-            <Chip key={b.id} ativo={barbeiro === b.id} onClick={() => setBarbeiro(b.id)}>
-              {b.nome}
-            </Chip>
-          ))}
+        <div className="order-last flex w-full items-center justify-center gap-1.5 md:order-none md:mx-auto md:w-auto">
+          <Button variant="outline" size="icon" className="h-12 w-12" aria-label="Anterior" onClick={() => andar(-1)}>
+            <ChevronLeft className="h-5 w-5" />
+          </Button>
+          <Popover>
+            <PopoverTrigger asChild>
+              <button className="flex h-12 min-w-44 items-center justify-center gap-3 rounded-md border border-border bg-card px-4 hover:bg-muted/50">
+                <span className="text-center leading-tight">
+                  <span className="block font-semibold">{rotuloDia(dia)}</span>
+                  <span className="block text-xs text-muted-foreground">{faixaGeral}</span>
+                </span>
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="center">
+              <Calendar
+                mode="single"
+                weekStartsOn={1}
+                selected={new Date(`${dia}T12:00:00`)}
+                defaultMonth={new Date(`${dia}T12:00:00`)}
+                onSelect={(d) => d && setDia(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`)}
+              />
+            </PopoverContent>
+          </Popover>
+          <Button variant="outline" size="icon" className="h-12 w-12" aria-label="Próximo" onClick={() => andar(1)}>
+            <ChevronRight className="h-5 w-5" />
+          </Button>
+        </div>
+
+        <div className="ml-auto flex items-center gap-1 md:ml-0">
+          <Button variant="ghost" size="icon" className="h-11 w-11" aria-label="Configurações do calendário" onClick={() => setConfig(true)}>
+            <Settings className="h-6 w-6" />
+          </Button>
+          <div className="relative hidden sm:block">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar cliente" className="h-11 w-48 pl-9" />
+          </div>
+        </div>
+      </div>
+      <div className="relative mb-3 sm:hidden">
+        <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar cliente" className="h-11 pl-9" />
+      </div>
+
+      <div className="flex gap-4">
+        {prefs.lateral && <aside className="hidden w-64 shrink-0 border-r border-border lg:block">{lateral}</aside>}
+        <div className="min-w-0 flex-1">
+          {fechado && visao === "dia" && (
+            <p className="mb-3 rounded-xl border border-dashed border-border bg-muted/40 px-4 py-3 text-sm">
+              <b>{dataBR(dia)} está fechado.</b> Nenhum cliente consegue agendar neste dia.
+            </p>
+          )}
+          {colunas.length === 0 ? (
+            <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground">
+              Selecione ao menos um barbeiro no painel lateral.
+            </div>
+          ) : (
+            <GradeAgenda
+              colunas={colunas}
+              inicioMin={inicioMin}
+              fimMin={fimMin}
+              passo={passo}
+              servicos={servicos}
+              prefs={prefs}
+              agoraMin={agora.minutos}
+              diaHoje={agora.dataISO}
+              extras={extras}
+              destaques={destaques}
+              onAbrir={(a) => setAberto(a.id)}
+              onNovo={(d, hora, b) => setNovo({ dia: d, hora, barbeiro: b })}
+              onSoltar={(a, d, hora) => {
+                if (a.data_hora !== `${d}T${hora}`) void mover(a, `${d}T${hora}`);
+              }}
+            />
+          )}
+          <p className="mt-2 text-xs text-muted-foreground">Toque num espaço vazio para agendar ou arraste um agendamento para remarcar.</p>
         </div>
       </div>
 
-      {visao === "dia" ? (
-        folgaDoDia || bloqueioLegado ? (
-          <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center">
-            <p className="font-medium">{dataBR(dia)} está fechado</p>
-            <p className="mt-1 text-sm text-muted-foreground">Nenhum cliente consegue agendar neste dia.</p>
-            {folgaDoDia && (
-              <Button
-                variant="outline"
-                className="mt-4 min-h-11 rounded-full"
-                onClick={async () => {
-                  await removerFolga(folgaDoDia.id);
-                  await atualizar();
-                  toast.success("Dia reaberto");
-                }}
-              >
-                Reabrir o dia
-              </Button>
-            )}
-          </div>
-        ) : linhas.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground">
-            Nenhum expediente configurado para este dia. Ajuste em “Horários”.
-          </div>
-        ) : (
-          <div className="space-y-3">
-            <p className="text-xs text-muted-foreground">
-              Arraste um agendamento até um horário livre para remarcar.
-            </p>
-            {linhas.map((l) => (
-              <div
-                key={l.hora}
-                className="flex items-start gap-3 md:gap-4"
-                onDragOver={(e) => {
-                  if (arrastando) e.preventDefault();
-                }}
-                onDrop={async (e) => {
-                  e.preventDefault();
-                  const a = agendamentos.find((x) => x.id === arrastando);
-                  setArrastando(null);
-                  if (a && a.data_hora !== `${dia}T${l.hora}`) await mover(a, `${dia}T${l.hora}`);
-                }}
-              >
-                <span className="w-12 shrink-0 pt-4 text-sm text-muted-foreground md:w-14">{l.hora}</span>
-                <div className="flex flex-1 flex-col gap-2">
-                  {l.ags.map((ag) => {
-                    const srv = servicos.find((x) => x.id === ag.servico_id);
-                    return (
-                      <div
-                        key={ag.id}
-                        draggable
-                        onDragStart={() => setArrastando(ag.id)}
-                        onDragEnd={() => setArrastando(null)}
-                        className="flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]"
-                      >
-                        <GripVertical className="hidden h-4 w-4 cursor-grab text-muted-foreground md:block" />
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate font-medium">
-                            {ag.cliente}
-                            {ag.encaixe && <span className="ml-2 text-xs text-muted-foreground">(encaixe)</span>}
-                          </p>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {srv?.nome} · {nomeBarbeiro(ag.barbeiro_id)} · {brl(ag.total)}
-                          </p>
-                        </div>
-                        <StatusBadge status={ag.status} />
-                        {ag.status === "concluido" && (
-                          <select
-                            aria-label="Forma de pagamento"
-                            className="h-9 rounded-md border border-input bg-background px-2 text-xs"
-                            defaultValue={(ag as { forma_pagamento?: string | null }).forma_pagamento ?? ""}
-                            onChange={async (e) => {
-                              const { data, error } = await supabase.rpc("painel_forma_pagamento", { _id: ag.id, _forma: (e.target.value || null) as string });
-                              const r = data as { ok?: boolean; erro?: string } | null;
-                              if (error || !r?.ok) toast.error(r?.erro ?? "Não foi possível salvar.");
-                              else toast.success("Forma de pagamento salva");
-                            }}
-                          >
-                            <option value="">Pagamento?</option>
-                            <option value="dinheiro">Dinheiro</option>
-                            <option value="pix">Pix</option>
-                            <option value="debito">Débito</option>
-                            <option value="credito">Crédito</option>
-                            <option value="outro">Outro</option>
-                          </select>
-                        )}
-                        <div className="flex gap-1">
-                          <Button size="icon" variant="ghost" aria-label="Confirmar" onClick={() => status(ag, "confirmado", `${ag.cliente} confirmado`)}>
-                            <Check className="h-4 w-4" />
-                          </Button>
-                          <Button size="icon" variant="ghost" aria-label="Concluir" onClick={() => status(ag, "concluido", `${ag.cliente} concluído`)}>
-                            <CheckCheck className="h-4 w-4" />
-                          </Button>
-                          <Button size="icon" variant="ghost" aria-label="Marcar falta" title="Cliente faltou" onClick={() => status(ag, "falta", `${ag.cliente} marcado como falta`)}>
-                            <UserX className="h-4 w-4" />
-                          </Button>
-                          <Button size="icon" variant="ghost" aria-label="Remarcar" onClick={() => setRemarcar(ag)}>
-                            <CalendarClock className="h-4 w-4" />
-                          </Button>
-                          <Button size="icon" variant="ghost" aria-label="Cancelar" onClick={() => status(ag, "cancelado", `${ag.cliente} cancelado`)}>
-                            <X className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    );
-                  })}
-                  {l.livres.length > 0 && (
-                    <button
-                      onClick={() => setNovo({ hora: l.hora, barbeiro: filtroBarbeiro ?? l.livres[0] ?? null })}
-                      className={`rounded-2xl border border-dashed p-4 text-left text-sm text-muted-foreground transition-colors hover:border-brand hover:text-foreground ${
-                        arrastando ? "border-brand" : "border-border"
-                      }`}
-                    >
-                      Livre
-                      {!filtroBarbeiro && ` · ${l.livres.map(nomeBarbeiro).join(", ")}`} · toque para agendar
-                    </button>
-                  )}
-                  {l.ags.length === 0 && l.livres.length === 0 && (
-                    <div className="rounded-2xl border border-dashed border-border bg-muted/50 p-4 text-sm text-muted-foreground">
-                      Ocupado ou em folga
-                    </div>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
-        )
-      ) : (
-        <div className="overflow-x-auto">
-          <div className="grid min-w-[720px] grid-cols-7 gap-3">
-            {semana.map((d) => {
-              const doDiaSemana = lista
-                .filter((a) => a.data_hora.slice(0, 10) === d && ATIVOS.includes(a.status))
-                .sort((a, b) => a.data_hora.localeCompare(b.data_hora));
-              return (
-                <div key={d}>
-                  <button
-                    onClick={() => {
-                      setDia(d);
-                      setVisao("dia");
-                    }}
-                    className="mb-2 text-sm font-medium hover:text-brand"
-                  >
-                    {dataBR(d).slice(0, 5)}
-                  </button>
-                  <div className="space-y-2">
-                    {doDiaSemana.length === 0 && <p className="text-xs text-muted-foreground">Sem agendamentos</p>}
-                    {doDiaSemana.map((a) => (
-                      <button
-                        key={a.id}
-                        onClick={() => setRemarcar(a)}
-                        className="w-full rounded-xl border border-border bg-card p-3 text-left text-xs"
-                      >
-                        <p className="font-medium">{a.data_hora.slice(11, 16)}</p>
-                        <p className="truncate text-muted-foreground">{a.cliente}</p>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      <Button
+        size="icon"
+        aria-label="Novo agendamento"
+        className="fixed bottom-6 right-6 z-40 h-14 w-14 rounded-full shadow-[var(--shadow-soft)]"
+        onClick={() => setNovo({ dia, hora: "", barbeiro: visao === "dia" && visiveis.length === 1 ? visiveis[0]!.id : null })}
+      >
+        <Plus className="h-7 w-7" />
+      </Button>
+
+      <Sheet open={lateralMobile} onOpenChange={setLateralMobile}>
+        <SheetContent side="left" className="w-[300px] overflow-y-auto p-0 pt-10">
+          <SheetTitle className="sr-only">Filtros da agenda</SheetTitle>
+          {lateral}
+        </SheetContent>
+      </Sheet>
+
+      <ConfigAgenda aberto={config} onFechar={() => setConfig(false)} prefs={prefs} onPrefs={setPrefs} />
+
+      <DetalheAgendamento
+        ag={agAberto}
+        servicos={servicos}
+        barbeiros={barbeiros}
+        passo={passo}
+        extras={extras}
+        onExtra={salvarExtra}
+        onFechar={() => setAberto(null)}
+        onStatus={status}
+        onRemarcar={(a) => setRemarcar(a)}
+        onReservarNovamente={(a) => {
+          setAberto(null);
+          setNovo({ dia, hora: "", barbeiro: a.barbeiro_id, cliente: a.cliente, zap: a.cliente_whatsapp ?? "", servico: a.servico_id });
+        }}
+      />
 
       {novo && (
         <NovoAgendamento
-          dia={dia}
+          dia={novo.dia}
           hora={novo.hora}
           barbeiroInicial={novo.barbeiro}
+          clienteInicial={novo.cliente}
+          zapInicial={novo.zap}
+          servicoInicial={novo.servico}
           onFechar={() => setNovo(null)}
           onSalvo={atualizar}
         />
@@ -372,20 +422,26 @@ function NovoAgendamento({
   dia: diaInicial,
   hora: horaInicial,
   barbeiroInicial,
+  clienteInicial,
+  zapInicial,
+  servicoInicial,
   onFechar,
   onSalvo,
 }: {
   dia: string;
   hora: string;
   barbeiroInicial: string | null;
+  clienteInicial?: string | undefined;
+  zapInicial?: string | undefined;
+  servicoInicial?: string | undefined;
   onFechar: () => void;
   onSalvo: () => void;
 }) {
   const { barbearia, barbeiros, servicos, criarAgendamento } = useTenant();
-  const [cliente, setCliente] = useState("");
-  const [zap, setZap] = useState("");
+  const [cliente, setCliente] = useState(clienteInicial ?? "");
+  const [zap, setZap] = useState(zapInicial ?? "");
   const [barbeiro, setBarbeiro] = useState<string>(barbeiroInicial ?? "qualquer");
-  const [servico, setServico] = useState(servicos[0]?.id ?? "");
+  const [servico, setServico] = useState(servicoInicial ?? servicos[0]?.id ?? "");
   const [dia, setDia] = useState(diaInicial);
   const [hora, setHora] = useState(horaInicial);
   const [encaixe, setEncaixe] = useState(false);
@@ -586,18 +642,5 @@ function RemarcarDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Chip({ ativo, onClick, children }: { ativo: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`min-h-10 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
-        ativo ? "border-brand bg-brand-soft text-foreground" : "border-border text-muted-foreground hover:bg-muted"
-      }`}
-    >
-      {children}
-    </button>
   );
 }
