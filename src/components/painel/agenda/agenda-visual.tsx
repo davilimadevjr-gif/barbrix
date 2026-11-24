@@ -329,7 +329,11 @@ export interface ColunaGrade {
   /** Horários (HH:mm) dentro do expediente; vazio = sem informação (sem hachura). */
   expediente?: Set<string>;
   onTitulo?: () => void;
+  /** Folgas/bloqueios do barbeiro (ou da barbearia) neste dia, em minutos locais. */
+  blocos?: { id: string; de: number; ate: number; motivo: string }[];
 }
+
+export type AcaoSlot = "agendamento" | "bloqueio" | "folga";
 
 const HORA_PX = 96;
 
@@ -347,6 +351,8 @@ export function GradeAgenda({
   onAbrir,
   onNovo,
   onSoltar,
+  onAcao,
+  onBloco,
 }: {
   colunas: ColunaGrade[];
   inicioMin: number;
@@ -361,8 +367,17 @@ export function GradeAgenda({
   onAbrir: (a: Agendamento) => void;
   onNovo: (dia: string, hora: string, barbeiro: string | null) => void;
   onSoltar: (a: Agendamento, dia: string, hora: string, barbeiro: string | null) => void;
+  onAcao?: (acao: AcaoSlot, dia: string, hora: string, barbeiro: string | null) => void;
+  onBloco?: (id: string, motivo: string) => void;
 }) {
   const arrastando = useRef<Agendamento | null>(null);
+  const [menu, setMenu] = useState<{ chave: string; dia: string; min: number; barbeiro: string | null; direita: boolean } | null>(null);
+  useEffect(() => {
+    if (!menu) return;
+    const fechar = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
+    window.addEventListener("keydown", fechar);
+    return () => window.removeEventListener("keydown", fechar);
+  }, [menu]);
   const [alvo, setAlvo] = useState<string | null>(null);
   const horas = useMemo(() => {
     const l: number[] = [];
@@ -414,6 +429,15 @@ export function GradeAgenda({
               {hhmm(h).replace(/^0/, "")}
             </span>
           ))}
+          {colunas.some((c) => c.dia === diaHoje) && agoraMin >= base && agoraMin <= fimMin && (
+            <span
+              aria-label={`Agora ${hhmm(agoraMin)}`}
+              className="absolute right-1 z-20 -translate-y-1/2 rounded-full border border-destructive/40 bg-card px-1.5 text-[11px] font-semibold tabular-nums text-destructive"
+              style={{ top: y(agoraMin) }}
+            >
+              {hhmm(agoraMin)}
+            </span>
+          )}
         </div>
 
         {colunas.map((c) => {
@@ -434,7 +458,11 @@ export function GradeAgenda({
               className={`relative border-l border-border ${alvo === c.chave ? "bg-brand-soft/40" : ""}`}
               style={{ height: altura }}
               onClick={(e) => {
-                if (e.target === e.currentTarget) onNovo(c.dia, horaDoClique(e), c.barbeiroId);
+                if (e.target !== e.currentTarget) return;
+                const hora = horaDoClique(e);
+                if (!onAcao) return onNovo(c.dia, hora, c.barbeiroId);
+                const r = e.currentTarget.getBoundingClientRect();
+                setMenu({ chave: c.chave, dia: c.dia, min: minutos(hora), barbeiro: c.barbeiroId, direita: r.right + 300 < window.innerWidth });
               }}
               onDragOver={(e) => {
                 const a = arrastando.current;
@@ -470,9 +498,60 @@ export function GradeAgenda({
                   }}
                 />
               ))}
+              {(c.blocos ?? []).map((b) => {
+                const de = Math.max(b.de, base), ate = Math.min(b.ate, fimMin);
+                if (ate <= de) return null;
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => onBloco?.(b.id, b.motivo)}
+                    title="Toque para remover"
+                    className="absolute inset-x-1 z-[4] overflow-hidden rounded-md border border-dashed border-muted-foreground/50 px-2 py-1 text-left text-xs text-muted-foreground hover:border-foreground"
+                    style={{ top: y(de) + 1, height: Math.max(y(ate) - y(de) - 2, 18), background: "repeating-linear-gradient(135deg, var(--muted) 0 6px, var(--card) 6px 12px)" }}
+                  >
+                    <span className="rounded bg-card/90 px-1 font-medium">{hhmm(b.de)} - {hhmm(b.ate)} · {b.motivo || "Bloqueio"}</span>
+                  </button>
+                );
+              })}
+              {menu?.chave === c.chave && (
+                <>
+                  <div className="fixed inset-0 z-30" onClick={() => setMenu(null)} />
+                  <div
+                    className="pointer-events-none absolute inset-x-1 z-40 rounded-md border-2 border-dashed border-foreground/60 bg-card px-2 py-0.5 text-xs font-semibold shadow-md"
+                    style={{ top: y(menu.min) + 1, height: Math.max((passo / 60) * HORA_PX - 2, 20) }}
+                  >
+                    {hhmm(menu.min)} - {hhmm(menu.min + passo)}
+                  </div>
+                  <div
+                    role="menu"
+                    className={`absolute z-50 w-64 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl ${menu.direita ? "left-full ml-2" : "right-full mr-2"}`}
+                    style={{ top: Math.max(0, y(menu.min) - 40) }}
+                  >
+                    {([
+                      ["agendamento", "Novo agendamento"],
+                      ["bloqueio", "Novo bloqueio de horário"],
+                      ["folga", "Adicionar folga"],
+                    ] as const).map(([k, t]) => (
+                      <button
+                        key={k}
+                        role="menuitem"
+                        type="button"
+                        className="block w-full border-b border-border px-4 py-5 text-center text-sm font-bold uppercase tracking-wide last:border-0 hover:bg-muted"
+                        onClick={() => {
+                          setMenu(null);
+                          onAcao?.(k, menu.dia, hhmm(menu.min), menu.barbeiro);
+                        }}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               {ehHoje && agoraMin >= base && agoraMin <= fimMin && (
-                <div className="pointer-events-none absolute inset-x-0 z-10 border-t-2 border-destructive" style={{ top: y(agoraMin) }}>
-                  <span className="absolute -left-1 -top-[5px] h-2 w-2 rounded-full bg-destructive" />
+                <div className="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-destructive" style={{ top: y(agoraMin) }}>
+                  <span className="absolute -left-1 -top-[3px] h-2 w-2 rounded-full bg-destructive" />
                 </div>
               )}
               {c.ags.map((a) => {

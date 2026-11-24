@@ -45,8 +45,10 @@ import {
   useExtrasLocais,
   usePrefsAgenda,
   type ColunaGrade,
+  type AcaoSlot,
   type Destaques,
 } from "@/components/painel/agenda/agenda-visual";
+import { BuscaCliente, CartaoCliente, PainelBloqueio, PainelFolga, PainelLateral } from "@/components/painel/agenda/paineis-agenda";
 
 export const Route = createFileRoute("/painel/agenda")({
   head: () => ({
@@ -95,10 +97,17 @@ function Agenda() {
   const [novo, setNovo] = useState<NovoEstado | null>(null);
   const [remarcar, setRemarcar] = useState<Agendamento | null>(null);
   const [agora, setAgora] = useState(() => agoraNoFuso(fuso));
+  const [painel, setPainel] = useState<{ tipo: Exclude<AcaoSlot, "agendamento">; dia: string; hora: string; barbeiro: string | null } | null>(null);
 
+  // Linha do "agora": atualiza na virada de cada minuto.
   useEffect(() => {
-    const t = setInterval(() => setAgora(agoraNoFuso(fuso)), 60_000);
-    return () => clearInterval(t);
+    let t: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      setAgora(agoraNoFuso(fuso));
+      t = setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
+    };
+    tick();
+    return () => clearTimeout(t);
   }, [fuso]);
   useEffect(() => {
     if (selecionados.length === 0 && barbeiros.length) setSelecionados(barbeiros.map((b) => b.id));
@@ -149,6 +158,17 @@ function Agenda() {
     return [Math.floor(ini / 60) * 60, Math.ceil(fim / 60) * 60];
   }, [grade, agsGrade, passo, servicos]);
 
+  const blocosDe = (d: string, barbeiroId: string | null) => {
+    const ini = localParaISO(`${d}T00:00`, fuso), fim = localParaISO(`${somarDias(d, 1)}T00:00`, fuso);
+    return folgas
+      .filter((f) => (barbeiroId ? f.barbeiro_id === barbeiroId : !f.barbeiro_id) && f.inicio < fim && f.fim > ini)
+      .filter((f) => f.barbeiro_id || !(f.inicio <= ini && f.fim >= fim))
+      .map((f) => {
+        const a = agoraNoFuso(fuso, new Date(f.inicio)), b = agoraNoFuso(fuso, new Date(f.fim));
+        return { id: f.id, motivo: f.motivo, de: a.dataISO < d ? 0 : a.minutos, ate: b.dataISO > d ? 24 * 60 : b.minutos };
+      });
+  };
+
   const colunas: ColunaGrade[] =
     visao === "dia"
       ? visiveis.map((b) => ({
@@ -160,6 +180,7 @@ function Agenda() {
           barbeiroId: b.id,
           ags: doDia.filter((a) => a.barbeiro_id === b.id),
           expediente: fechado ? new Set<string>() : (expediente.get(b.id) ?? new Set<string>()),
+          blocos: [...blocosDe(dia, b.id), ...blocosDe(dia, null)],
         }))
       : semana.map((d) => ({
           chave: d,
@@ -350,12 +371,17 @@ function Agenda() {
               destaques={destaques}
               onAbrir={(a) => setAberto(a.id)}
               onNovo={(d, hora, b) => setNovo({ dia: d, hora, barbeiro: b })}
+              onAcao={(acao, d, hora, b) => (acao === "agendamento" ? setNovo({ dia: d, hora, barbeiro: b }) : setPainel({ tipo: acao, dia: d, hora, barbeiro: b }))}
+              onBloco={async (id, motivo) => {
+                if (!window.confirm(`Remover "${motivo || "bloqueio"}" da agenda?`)) return;
+                try { await removerFolga(id); await atualizar(); toast.success("Removido da agenda"); } catch { toast.error("Não foi possível remover"); }
+              }}
               onSoltar={(a, d, hora) => {
                 if (a.data_hora !== `${d}T${hora}`) void mover(a, `${d}T${hora}`);
               }}
             />
           )}
-          <p className="mt-2 text-xs text-muted-foreground">Toque num espaço vazio para agendar ou arraste um agendamento para remarcar.</p>
+          <p className="mt-2 text-xs text-muted-foreground">Toque num espaço vazio para agendar, bloquear um horário ou dar folga; arraste um agendamento para remarcar.</p>
         </div>
       </div>
 
@@ -405,6 +431,10 @@ function Agenda() {
           onSalvo={atualizar}
         />
       )}
+      {painel?.tipo === "bloqueio" && (
+        <PainelBloqueio dia={painel.dia} hora={painel.hora} barbeiro={painel.barbeiro} passo={passo} onFechar={() => setPainel(null)} onSalvo={atualizar} />
+      )}
+      {painel?.tipo === "folga" && <PainelFolga dia={painel.dia} barbeiro={painel.barbeiro} onFechar={() => setPainel(null)} onSalvo={atualizar} />}
       {remarcar && (
         <RemarcarDialog
           ag={remarcar}
@@ -446,6 +476,8 @@ function NovoAgendamento({
   const [hora, setHora] = useState(horaInicial);
   const [encaixe, setEncaixe] = useState(false);
   const [salvando, setSalvando] = useState(false);
+  const [buscando, setBuscando] = useState(false);
+  const [novoCliente, setNovoCliente] = useState(false);
   const { data: livres = [], isFetching } = useHorariosLivres(
     barbearia.id,
     servico,
@@ -461,7 +493,7 @@ function NovoAgendamento({
     setSalvando(true);
     try {
       await criarAgendamento({
-        cliente: cliente.trim(),
+        cliente: cliente.trim().length >= 2 ? cliente.trim() : "Cliente de chegada",
         cliente_whatsapp: zap,
         barbeiro_id: barbeiro === "qualquer" ? null : barbeiro,
         servico_id: servico,
@@ -479,20 +511,40 @@ function NovoAgendamento({
     }
   };
 
+  const rodape = (
+    <>
+      <Button variant="outline" className="h-12 uppercase" onClick={onFechar}>Descartar</Button>
+      <Button className="h-12 uppercase" disabled={salvando || !servico || !hora} onClick={salvar}>Salvar</Button>
+    </>
+  );
+  if (buscando)
+    return (
+      <PainelLateral titulo="Novo agendamento" onFechar={onFechar} rodape={rodape}>
+        <BuscaCliente
+          onVoltar={() => setBuscando(false)}
+          onEscolher={(c) => { setCliente(c.nome); setZap(c.whatsapp); setNovoCliente(false); setBuscando(false); }}
+          onNovo={(t) => { setCliente(/\d{4}/.test(t) ? "" : t.trim()); setZap(/\d{4}/.test(t) ? t : ""); setNovoCliente(true); setBuscando(false); }}
+        />
+      </PainelLateral>
+    );
+
   return (
-    <Dialog open onOpenChange={(v) => !v && onFechar()}>
-      <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="font-display">Novo agendamento</DialogTitle>
-          <DialogDescription>Os horários vêm da agenda; o encaixe permite um horário fora da grade.</DialogDescription>
-        </DialogHeader>
+    <PainelLateral titulo="Novo agendamento" onFechar={onFechar} rodape={rodape}>
         <div className="space-y-4">
-          <Campo label="Cliente">
-            <Input value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nome do cliente" />
-          </Campo>
-          <Campo label="WhatsApp">
-            <Input value={zap} onChange={(e) => setZap(e.target.value)} placeholder="(00) 00000-0000" />
-          </Campo>
+          {novoCliente ? (
+            <div className="space-y-3 rounded-xl border border-border p-4">
+              <p className="text-sm font-semibold">Novo cliente</p>
+              <Campo label="Nome">
+                <Input value={cliente} onChange={(e) => setCliente(e.target.value)} placeholder="Nome do cliente" />
+              </Campo>
+              <Campo label="WhatsApp">
+                <Input value={zap} onChange={(e) => setZap(e.target.value)} placeholder="(00) 00000-0000" />
+              </Campo>
+              <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setBuscando(true)}>Buscar cliente cadastrado</button>
+            </div>
+          ) : (
+            <CartaoCliente nome={cliente} zap={zap} onAbrir={() => setBuscando(true)} onLimpar={() => { setCliente(""); setZap(""); }} />
+          )}
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Barbeiro">
               <select
@@ -565,16 +617,7 @@ function NovoAgendamento({
             </div>
           )}
         </div>
-        <DialogFooter className="gap-2">
-          <Button variant="outline" className="rounded-full" onClick={onFechar}>
-            Cancelar
-          </Button>
-          <Button className="rounded-full" disabled={salvando || cliente.trim().length < 2 || !servico} onClick={salvar}>
-            Salvar
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    </PainelLateral>
   );
 }
 
