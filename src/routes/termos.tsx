@@ -4,10 +4,10 @@ import { PaginaLegal } from "@/components/pagina-legal";
 export const Route = createFileRoute("/termos")({
   head: () => ({
     meta: [
-      { title: "Termos de Uso — Barbrix" },
-      { name: "description", content: "Regras de uso da plataforma Barbrix de agendamento para negócios de beleza e bem-estar." },
-      { property: "og:title", content: "Termos de Uso — Barbrix" },
-      { property: "og:description", content: "Regras de uso da plataforma Barbrix." },
+      { title: "Termos de Uso — Operah" },
+      { name: "description", content: "Regras de uso da plataforma Operah de agendamento para negócios de beleza e bem-estar." },
+      { property: "og:title", content: "Termos de Uso — Operah" },
+      { property: "og:description", content: "Regras de uso da plataforma Operah." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -15,10 +15,10 @@ export const Route = createFileRoute("/termos")({
   component: () => (
     <PaginaLegal titulo="Termos de Uso">
       <p>
-        Estes Termos regulam o uso do Barbrix, plataforma de agendamento online, loja e gestão para
+        Estes Termos regulam o uso do Operah, plataforma de agendamento online, loja e gestão para
         barbearias. Ao criar uma conta ou fazer um agendamento, você concorda com eles.
       </p>
-      <h2>1. Quem usa o Barbrix</h2>
+      <h2>1. Quem usa o Operah</h2>
       <ul>
         <li><b>Estabelecimento (assinante):</b> cria a conta, cadastra equipe, serviços, produtos e horários.</li>
         <li><b>Cliente final:</b> agenda horários na página pública do estabelecimento, sem precisar de conta.</li>
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/termos")({
       </p>
       <h2>6. Responsabilidade</h2>
       <p>
-        O Barbrix fornece a ferramenta. O atendimento, os serviços e os produtos são de
+        O Operah fornece a ferramenta. O atendimento, os serviços e os produtos são de
         responsabilidade de cada barbearia.
       </p>
       <h2>7. Privacidade</h2>

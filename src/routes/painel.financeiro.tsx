@@ -21,9 +21,9 @@ import { cap } from "@/lib/segmentos";
 export const Route = createFileRoute("/painel/financeiro")({
   head: () => ({
     meta: [
-      { title: "Dashboard financeiro — Barbrix" },
+      { title: "Dashboard financeiro — Operah" },
       { name: "description", content: "Dashboard de receitas, despesas, resultado e desempenho do estabelecimento com gráficos e comparação por período." },
-      { property: "og:title", content: "Dashboard financeiro — Barbrix" },
+      { property: "og:title", content: "Dashboard financeiro — Operah" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:description", content: "Receitas, despesas, resultado e desempenho da equipe em um dashboard financeiro." },

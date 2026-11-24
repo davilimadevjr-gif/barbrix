@@ -54,12 +54,12 @@ import { BuscaCliente, CartaoCliente, PainelBloqueio, PainelFolga, PainelLateral
 export const Route = createFileRoute("/painel/agenda")({
   head: () => ({
     meta: [
-      { title: "Agenda — Barbrix" },
+      { title: "Agenda — Operah" },
       {
         name: "description",
         content: "Visualize a agenda por dia ou semana, por profissional, remarque e faça encaixes.",
       },
-      { property: "og:title", content: "Agenda — Barbrix" },
+      { property: "og:title", content: "Agenda — Operah" },
       { property: "og:description", content: "Agenda por dia, semana e profissional." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

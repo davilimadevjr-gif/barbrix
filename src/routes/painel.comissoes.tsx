@@ -15,9 +15,9 @@ import { cap } from "@/lib/segmentos";
 export const Route = createFileRoute("/painel/comissoes")({
   head: () => ({
     meta: [
-      { title: "Comissões dos profissionais — Barbrix" },
+      { title: "Comissões dos profissionais — Operah" },
       { name: "description", content: "Defina o percentual de cada profissional e acompanhe comissões a pagar e pagas." },
-      { property: "og:title", content: "Comissões dos profissionais — Barbrix" },
+      { property: "og:title", content: "Comissões dos profissionais — Operah" },
       { property: "og:description", content: "Percentual individual, cálculo automático e histórico de comissões." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

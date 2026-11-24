@@ -79,13 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Barbrix — Agenda e loja para estabelecimentos" },
+      { title: "Operah — Agenda e loja para estabelecimentos" },
       {
         name: "description",
         content:
           "Plataforma de agendamento com loja de produtos integrada para barbearias.",
       },
-      { property: "og:title", content: "Barbrix — Agenda e loja para estabelecimentos" },
+      { property: "og:title", content: "Operah — Agenda e loja para estabelecimentos" },
       {
         property: "og:description",
         content:
@@ -96,7 +96,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#161616" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Barbrix" },
+      { name: "apple-mobile-web-app-title", content: "Operah" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

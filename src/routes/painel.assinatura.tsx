@@ -23,9 +23,9 @@ export const Route = createFileRoute("/painel/assinatura")({
   }),
   head: () => ({
     meta: [
-      { title: "Assinatura — Barbrix" },
+      { title: "Assinatura — Operah" },
       { name: "description", content: "Plano atual, próxima cobrança, faturas e gestão da assinatura do estabelecimento." },
-      { property: "og:title", content: "Assinatura — Barbrix" },
+      { property: "og:title", content: "Assinatura — Operah" },
       { property: "og:description", content: "Plano atual, faturas e gestão da assinatura." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -163,7 +163,7 @@ function Assinatura() {
   return (
     <>
       <PaymentTestModeBanner />
-      <PageHeader titulo="Assinatura" sub="Plano do seu negócio no Barbrix." />
+      <PageHeader titulo="Assinatura" sub="Plano do seu negócio no Operah." />
       {s?.acesso === "leitura" && !a?.stripe_subscription_id && (
         <div className="mb-5 rounded-2xl border border-brand bg-brand-soft p-4 text-sm">
           Falta só o pagamento. Escolha um plano para liberar seu painel e sua página de agendamento.

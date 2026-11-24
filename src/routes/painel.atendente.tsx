@@ -22,9 +22,9 @@ import { ConexaoWhatsApp, DadosDoCliente, MetricasIA } from "@/components/painel
 export const Route = createFileRoute("/painel/atendente")({
   head: () => ({
     meta: [
-      { title: "Atendente IA — Barbrix" },
+      { title: "Atendente IA — Operah" },
       { name: "description", content: "Configure o Atendente IA do estabelecimento e teste no simulador de conversa." },
-      { property: "og:title", content: "Atendente IA — Barbrix" },
+      { property: "og:title", content: "Atendente IA — Operah" },
       { property: "og:description", content: "Personalidade, regras e simulador do Atendente IA." },
     ],
   }),

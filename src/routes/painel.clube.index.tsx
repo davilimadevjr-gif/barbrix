@@ -5,9 +5,9 @@ import { PageHeader } from "@/components/painel/page-header";
 export const Route = createFileRoute("/painel/clube/")({
   head: () => ({
     meta: [
-      { title: "Cartões presente, pacotes e assinaturas — Barbrix" },
+      { title: "Cartões presente, pacotes e assinaturas — Operah" },
       { name: "description", content: "Fidelidade, cartões presente, assinaturas e pacotes de serviços do estabelecimento." },
-      { property: "og:title", content: "Cartões presente, pacotes e assinaturas — Barbrix" },
+      { property: "og:title", content: "Cartões presente, pacotes e assinaturas — Operah" },
       { property: "og:description", content: "Fidelidade, cartões presente, assinaturas e pacotes de serviços do estabelecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

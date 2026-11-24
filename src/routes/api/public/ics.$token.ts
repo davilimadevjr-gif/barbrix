@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/ics/$token")({
         if (!d?.ok) return new Response("Link inválido ou expirado", { status: 404 });
         const ini = new Date(d.inicio);
         const fim = new Date(ini.getTime() + (d.servico?.duracao ?? 30) * 60_000);
-        const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Barbrix//PT-BR", "BEGIN:VEVENT", `UID:${d.id}@barbrix`,
+        const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Operah//PT-BR", "BEGIN:VEVENT", `UID:${d.id}@barbrix`,
           `DTSTAMP:${fmt(new Date())}`, `DTSTART:${fmt(ini)}`, `DTEND:${fmt(fim)}`,
           `SUMMARY:${esc(`${d.servico?.nome ?? "Horário"} — ${d.barbearia.nome}`)}`,
           `DESCRIPTION:${esc(d.barbeiro?.nome ? `Com ${d.barbeiro.nome}` : "")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");

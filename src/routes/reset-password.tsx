@@ -11,10 +11,10 @@ export const Route = createFileRoute("/reset-password")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Criar nova senha — Barbrix" },
+      { title: "Criar nova senha — Operah" },
       { name: "description", content: "Defina uma nova senha para acessar o painel do seu negócio." },
-      { property: "og:title", content: "Criar nova senha — Barbrix" },
-      { property: "og:description", content: "Defina uma nova senha para sua conta Barbrix." },
+      { property: "og:title", content: "Criar nova senha — Operah" },
+      { property: "og:description", content: "Defina uma nova senha para sua conta Operah." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -65,7 +65,7 @@ function NovaSenha() {
     <div className="flex min-h-screen items-center justify-center bg-background px-5 py-12 font-sans">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2 font-display font-bold">
-          <Scissors className="h-4 w-4" /> Barbrix
+          <Scissors className="h-4 w-4" /> Operah
         </Link>
         <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-soft)]">
           <h1 className="font-display text-2xl font-bold tracking-tight">Criar nova senha</h1>

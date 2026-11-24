@@ -20,12 +20,12 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Entrar — Barbrix" },
+      { title: "Entrar — Operah" },
       {
         name: "description",
-        content: "Acesse o painel do seu negócio no Barbrix ou crie sua conta gratuitamente.",
+        content: "Acesse o painel do seu negócio no Operah ou crie sua conta gratuitamente.",
       },
-      { property: "og:title", content: "Entrar — Barbrix" },
+      { property: "og:title", content: "Entrar — Operah" },
       { property: "og:description", content: "Acesse o painel do seu negócio." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -121,7 +121,7 @@ function Auth() {
     <div className="flex min-h-screen items-center justify-center bg-background px-5 py-12 font-sans">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2 font-display font-bold">
-          <Scissors className="h-4 w-4" /> Barbrix
+          <Scissors className="h-4 w-4" /> Operah
         </Link>
 
         <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-soft)]">

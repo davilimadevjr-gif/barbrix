@@ -46,7 +46,7 @@ export function InstalarApp() {
     <div className="fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-lg md:left-auto md:w-96">
       <img src="/icon-512.png" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium">Instalar o Barbrix</p>
+        <p className="text-sm font-medium">Instalar o Operah</p>
         <p className="text-xs text-muted-foreground">
           {evento
             ? "Abre em tela cheia, como um aplicativo."

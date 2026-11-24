@@ -1,4 +1,4 @@
-// Fonte única dos modelos (templates) do WhatsApp do Barbrix. Seguro para navegador e servidor.
+// Fonte única dos modelos (templates) do WhatsApp do Operah. Seguro para navegador e servidor.
 // Ao mudar qualquer texto, aumente VERSAO_MODELOS: o servidor reenvia o modelo à Meta na próxima sincronização.
 export const VERSAO_MODELOS = 2;
 

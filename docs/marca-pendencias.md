@@ -1,5 +1,5 @@
 # Pontos a trocar quando a nova marca for definida
-- Nome "Barbrix": página inicial (src/routes/index.tsx), títulos em __root.tsx e head() das rotas, cabeçalho/rodapé, manifest/PWA (public/manifest*), e-mails de autenticação.
+- Nome "Operah": página inicial (src/routes/index.tsx), títulos em __root.tsx e head() das rotas, cabeçalho/rodapé, manifest/PWA (public/manifest*), e-mails de autenticação.
 - Logotipo e ícones (public/, favicon, ícones do PWA).
 - Domínio barbrix.lovable.app e link "barbrix.com/b/" no cadastro inicial.
 - Termos de uso e privacidade (src/routes/termos.tsx, privacidade.tsx).

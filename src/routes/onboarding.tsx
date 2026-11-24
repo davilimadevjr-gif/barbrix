@@ -13,13 +13,13 @@ import { UploadFoto } from "@/components/painel/upload-foto";
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
     meta: [
-      { title: "Criar meu estabelecimento — Barbrix" },
+      { title: "Criar meu estabelecimento — Operah" },
       {
         name: "description",
         content:
           "Cadastre seu estabelecimento, equipe, serviços e produtos em poucos minutos e ative sua página de agendamento.",
       },
-      { property: "og:title", content: "Criar meu estabelecimento — Barbrix" },
+      { property: "og:title", content: "Criar meu estabelecimento — Operah" },
       {
         property: "og:description",
         content: "Cadastro guiado do estabelecimento, equipe, serviços e produtos.",
@@ -162,7 +162,7 @@ function Onboarding() {
       <header className="border-b border-border/60">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
           <Link to="/" className="flex items-center gap-2 font-display font-bold">
-            <Scissors className="h-4 w-4" /> Barbrix
+            <Scissors className="h-4 w-4" /> Operah
           </Link>
           <span className="text-sm text-muted-foreground">
             Passo {Math.min(passo + 1, passos.length)} de {passos.length}
@@ -216,7 +216,7 @@ function Onboarding() {
               </Campo>
               <Campo label="Endereço do link">
                 <div className="flex items-center gap-1 rounded-xl border border-input bg-card px-3">
-                  <span className="text-sm text-muted-foreground">barbrix.com/b/</span>
+                  <span className="text-sm text-muted-foreground">operah.com/b/</span>
                   <Input
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
@@ -315,7 +315,7 @@ function Onboarding() {
               Seu teste grátis começou. A cobrança ainda não está ativada.
             </p>
             <p className="mt-4 rounded-xl bg-muted px-4 py-3 font-mono text-sm">
-              barbrix.com/b/{slug || "meu-negocio"}
+              operah.com/b/{slug || "meu-negocio"}
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Button className="rounded-full" onClick={() => navigate({ to: "/painel" })}>

@@ -21,13 +21,13 @@ import { LocalizacaoBarbearia } from "@/components/localizacao-barbearia";
 export const Route = createFileRoute("/painel/personalizacao")({
   head: () => ({
     meta: [
-      { title: "Personalização — Barbrix" },
+      { title: "Personalização — Operah" },
       {
         name: "description",
         content:
           "Ajuste logo, banner e cor de destaque e veja o resultado ao vivo na página pública.",
       },
-      { property: "og:title", content: "Personalização — Barbrix" },
+      { property: "og:title", content: "Personalização — Operah" },
       { property: "og:description", content: "Logo, banner e cor de destaque do estabelecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -135,7 +135,7 @@ function Personalizacao() {
           </Campo>
           <Campo label="Link público">
             <div className="flex items-center gap-2">
-              <span className="text-sm text-muted-foreground">barbrix.com/b/</span>
+              <span className="text-sm text-muted-foreground">operah.com/b/</span>
               <Input value={form.slug} onChange={(e) => set("slug", e.target.value)} />
             </div>
           </Campo>

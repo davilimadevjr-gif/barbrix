@@ -1,4 +1,4 @@
-// Avisos push do Barbrix (roda junto com o cache do app instalável).
+// Avisos push do Operah (roda junto com o cache do app instalável).
 self.addEventListener("push", (event) => {
   let titulo = "Novo agendamento";
   let corpo = "Um cliente acabou de reservar um horário.";

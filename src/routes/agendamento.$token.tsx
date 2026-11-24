@@ -17,10 +17,10 @@ export const Route = createFileRoute("/agendamento/$token")({
   loader: ({ params }) => detalhesPorToken({ data: { token: params.token } }),
   head: () => ({
     meta: [
-      { title: "Meu agendamento — Barbrix" },
+      { title: "Meu agendamento — Operah" },
       { name: "description", content: "Veja, cancele ou remarque seu horário no estabelecimento." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Meu agendamento — Barbrix" },
+      { property: "og:title", content: "Meu agendamento — Operah" },
       { property: "og:description", content: "Veja, cancele ou remarque seu horário." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

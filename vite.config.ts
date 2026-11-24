@@ -22,8 +22,8 @@ export default defineConfig({
         outDir: "dist/client",
         devOptions: { enabled: false },
         manifest: {
-          name: "Barbrix — Agenda da barbearia",
-          short_name: "Barbrix",
+          name: "Operah — Agenda da barbearia",
+          short_name: "Operah",
           description: "Agendamentos, loja e clientes da sua barbearia.",
           start_url: "/painel",
           scope: "/",

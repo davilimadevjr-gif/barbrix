@@ -20,12 +20,12 @@ import type { Barbeiro } from "@/lib/tipos";
 export const Route = createFileRoute("/painel/equipe")({
   head: () => ({
     meta: [
-      { title: "Equipe — Barbrix" },
+      { title: "Equipe — Operah" },
       {
         name: "description",
         content: "Gerencie os profissionais da sua equipe, especialidades e horários de trabalho.",
       },
-      { property: "og:title", content: "Equipe — Barbrix" },
+      { property: "og:title", content: "Equipe — Operah" },
       { property: "og:description", content: "Profissionais, especialidades e horários." },
     ],
   }),

@@ -14,12 +14,12 @@ import { useTenant } from "@/lib/tenant";
 export const Route = createFileRoute("/painel/servicos")({
   head: () => ({
     meta: [
-      { title: "Serviços — Barbrix" },
+      { title: "Serviços — Operah" },
       {
         name: "description",
         content: "Cadastre e edite serviços do estabelecimento com preço, duração e categoria.",
       },
-      { property: "og:title", content: "Serviços — Barbrix" },
+      { property: "og:title", content: "Serviços — Operah" },
       { property: "og:description", content: "Preço, duração e categoria dos serviços." },
     ],
   }),

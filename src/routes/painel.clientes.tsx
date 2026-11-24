@@ -20,9 +20,9 @@ import { cap } from "@/lib/segmentos";
 export const Route = createFileRoute("/painel/clientes")({
   head: () => ({
     meta: [
-      { title: "Clientes — Barbrix" },
+      { title: "Clientes — Operah" },
       { name: "description", content: "Clientes por recência, métricas de retorno e mensagens automáticas." },
-      { property: "og:title", content: "Clientes — Barbrix" },
+      { property: "og:title", content: "Clientes — Operah" },
       { property: "og:description", content: "Recência, métricas e automações dos clientes do estabelecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

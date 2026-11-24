@@ -10,9 +10,9 @@ export const Route = createFileRoute("/admin")({
   ssr: false,
   head: () => ({
     meta: [
-      { title: "Super Admin — Barbrix" },
-      { name: "description", content: "Visão interna dos estabelecimentos assinantes do Barbrix." },
-      { property: "og:title", content: "Super Admin — Barbrix" },
+      { title: "Super Admin — Operah" },
+      { name: "description", content: "Visão interna dos estabelecimentos assinantes do Operah." },
+      { property: "og:title", content: "Super Admin — Operah" },
       { property: "og:description", content: "Visão interna dos estabelecimentos assinantes." },
       { name: "robots", content: "noindex" },
     ],
@@ -70,7 +70,7 @@ function Admin() {
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-background px-6 text-center font-sans">
         <h1 className="font-display text-xl font-bold">Acesso restrito</h1>
         <p className="text-sm text-muted-foreground">
-          Esta área é só da equipe Barbrix.
+          Esta área é só da equipe Operah.
         </p>
         <Link to="/painel" className="text-sm underline">
           Voltar ao meu painel

@@ -22,12 +22,12 @@ import {
 export const Route = createFileRoute("/painel/horarios")({
   head: () => ({
     meta: [
-      { title: "Horários de atendimento — Barbrix" },
+      { title: "Horários de atendimento — Operah" },
       {
         name: "description",
         content: "Expediente por profissional com pausas, folgas, passo da grade, antecedência e prazo de cancelamento.",
       },
-      { property: "og:title", content: "Horários de atendimento — Barbrix" },
+      { property: "og:title", content: "Horários de atendimento — Operah" },
       { property: "og:description", content: "Configure a disponibilidade do seu negócio." },
     ],
   }),

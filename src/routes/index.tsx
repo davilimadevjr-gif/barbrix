@@ -13,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
-import heroImg from "@/assets/hero-barbearia.jpg";
+import heroImg from "@/assets/hero-beleza.jpg";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -25,13 +25,13 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Barbrix — Agenda + loja de produtos para estabelecimentos" },
+      { title: "Operah — Agenda + loja de produtos para estabelecimentos" },
       {
         name: "description",
         content:
           "Sistema de agendamento multi-tenant para estabelecimentos: agenda online, vitrine dos profissionais e loja de produtos no mesmo fluxo. A partir de R$50/mês.",
       },
-      { property: "og:title", content: "Barbrix — Agenda + loja para estabelecimentos" },
+      { property: "og:title", content: "Operah — Agenda + loja para estabelecimentos" },
       {
         property: "og:description",
         content:
@@ -49,7 +49,7 @@ const diferenciais = [
     icon: ShoppingBag,
     titulo: "Loja dentro do agendamento",
     texto:
-      "O cliente marca o corte e já leva a pomada que o profissional usa. Venda no mesmo fluxo, não numa aba esquecida.",
+      "O cliente marca o horário e já leva o produto que o profissional usa. Venda no mesmo fluxo, não numa aba esquecida.",
   },
   {
     icon: Users,
@@ -71,7 +71,7 @@ const diferenciais = [
   {
     icon: Trophy,
     titulo: "Fidelidade visual",
-    texto: "\"Faltam 2 cortes para 1 grátis\" direto na tela, sem app separado.",
+    texto: "\"Faltam 2 atendimentos para 1 grátis\" direto na tela, sem app separado.",
   },
   {
     icon: Store,
@@ -119,19 +119,19 @@ const planos = [
 const depoimentos = [
   {
     nome: "Rafael M.",
-    barbearia: "Navalha & Co.",
+    barbearia: "Studio Bella",
     texto:
-      "Em 2 meses a venda de pomada subiu 40%. O cliente compra na hora de marcar o horário.",
+      "Em 2 meses a venda de produtos subiu 40%. O cliente compra na hora de marcar o horário.",
   },
   {
     nome: "Caio R.",
-    barbearia: "Studio Barba Real",
+    barbearia: "Clínica Pele Viva",
     texto: "Parei de responder WhatsApp o dia todo. A agenda se organiza sozinha.",
   },
   {
     nome: "Duda A.",
-    barbearia: "Corte Alto",
-    texto: "Meus clientes escolhem por barbeiro. O perfil com portfólio fez diferença.",
+    barbearia: "Espaço Lumi",
+    texto: "Meus clientes escolhem pelo profissional. O perfil com portfólio fez diferença.",
   },
 ];
 
@@ -144,7 +144,7 @@ function Landing() {
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
               <Scissors className="h-4 w-4" />
             </span>
-            <span className="font-display text-lg font-bold tracking-tight">Barbrix</span>
+            <span className="font-display text-lg font-bold tracking-tight">Operah</span>
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
             <a href="#diferenciais" className="hover:text-foreground">Diferenciais</a>
@@ -171,7 +171,7 @@ function Landing() {
             <Sparkles className="h-3.5 w-3.5" /> Agenda + loja no mesmo fluxo
           </span>
           <h1 className="mt-5 font-display text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
-            A seu negócio com agenda online e loja própria.
+            O seu negócio com agenda online e loja própria.
           </h1>
           <p className="mt-5 max-w-lg text-base text-muted-foreground md:text-lg">
             Página exclusiva com a sua marca, vitrine dos profissionais e venda de produtos
@@ -180,7 +180,7 @@ function Landing() {
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" className="rounded-full">
               <Link to="/auth" search={{ modo: "criar" }}>
-                Criar minha barbearia <ArrowRight className="ml-1 h-4 w-4" />
+                Criar meu negócio <ArrowRight className="ml-1 h-4 w-4" />
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="rounded-full">
@@ -218,7 +218,7 @@ function Landing() {
             Não é só marcar horário.
           </h2>
           <p className="mt-3 max-w-xl text-muted-foreground">
-            Os sistemas de hoje parecem planilha. O Barbrix parece a sua marca — e vende
+            Os sistemas de hoje parecem planilha. O Operah parece a sua marca — e vende
             por você.
           </p>
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -286,7 +286,7 @@ function Landing() {
                     </Link>
                   ) : (
                     <a
-                      href={`https://wa.me/${WHATSAPP_COMERCIAL}?text=${encodeURIComponent("Olá! Quero um plano sob medida do Barbrix.")}`}
+                      href={`https://wa.me/${WHATSAPP_COMERCIAL}?text=${encodeURIComponent("Olá! Quero um plano sob medida do Operah.")}`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -356,9 +356,9 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2 text-foreground">
             <Scissors className="h-4 w-4" />
-            <span className="font-display font-bold">Barbrix</span>
+            <span className="font-display font-bold">Operah</span>
           </div>
-          <p>contato@barbrix.com.br · (85) 99999-0000</p>
+          <p>contato@operah.com.br · (85) 99999-0000</p>
           <Link to="/admin" className="hover:text-foreground">Área interna</Link>
         </div>
       </footer>
