@@ -96,6 +96,7 @@ function Agenda() {
   const [lateralMobile, setLateralMobile] = useState(false);
   const [aberto, setAberto] = useState<string | null>(null);
   const [novo, setNovo] = useState<NovoEstado | null>(null);
+  const [revelarId, setRevelarId] = useState<string | null>(null);
   const [remarcar, setRemarcar] = useState<Agendamento | null>(null);
   const [agora, setAgora] = useState(() => agoraNoFuso(fuso));
   const [painel, setPainel] = useState<{ tipo: Exclude<AcaoSlot, "agendamento">; dia: string; hora: string; barbeiro: string | null } | null>(null);
@@ -370,6 +371,7 @@ function Agenda() {
               diaHoje={agora.dataISO}
               extras={extras}
               destaques={destaques}
+              revelarId={revelarId}
               onAbrir={(a) => setAberto(a.id)}
               onNovo={(d, hora, b) => setNovo({ dia: d, hora, barbeiro: b })}
               onAcao={(acao, d, hora, b) => (acao === "agendamento" ? setNovo({ dia: d, hora, barbeiro: b }) : setPainel({ tipo: acao, dia: d, hora, barbeiro: b }))}
@@ -429,7 +431,14 @@ function Agenda() {
           zapInicial={novo.zap}
           servicoInicial={novo.servico}
           onFechar={() => setNovo(null)}
-          onSalvo={atualizar}
+          onSalvo={async (id, data, profissional) => {
+            await atualizar();
+            if (!window.matchMedia("(max-width: 639px)").matches) return;
+            setDia(data);
+            setBusca("");
+            if (profissional) setSelecionados((atuais) => atuais.includes(profissional) ? atuais : [...atuais, profissional]);
+            setRevelarId(id ?? null);
+          }}
         />
       )}
       {painel?.tipo === "bloqueio" && (
@@ -466,7 +475,7 @@ function NovoAgendamento({
   zapInicial?: string | undefined;
   servicoInicial?: string | undefined;
   onFechar: () => void;
-  onSalvo: () => void;
+  onSalvo: (id: string | undefined, dia: string, profissional: string | undefined) => Promise<void>;
 }) {
   const { barbearia, barbeiros, servicos, criarAgendamento } = useTenant();
   const tt = useTermos();
@@ -494,7 +503,7 @@ function NovoAgendamento({
     if (encaixe && barbeiro === "qualquer") return void toast.error("Escolha o profissional para o encaixe");
     setSalvando(true);
     try {
-      await criarAgendamento({
+      const criado = await criarAgendamento({
         cliente: cliente.trim().length >= 2 ? cliente.trim() : "Cliente de chegada",
         cliente_whatsapp: zap,
         barbeiro_id: barbeiro === "qualquer" ? null : barbeiro,
@@ -503,8 +512,8 @@ function NovoAgendamento({
         encaixe,
         status: "confirmado",
       });
-      onSalvo();
       onFechar();
+      await onSalvo(criado.id, dia, criado.barbeiro_id);
       toast.success("Agendamento criado");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível agendar");

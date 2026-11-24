@@ -27,6 +27,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
+import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { formatarTelefone, telefoneCanonico } from "@/lib/telefone";
 import { useTermos } from "@/lib/tenant";
 import { cap } from "@/lib/segmentos";
@@ -358,6 +359,7 @@ export function GradeAgenda({
   onSoltar,
   onAcao,
   onBloco,
+  revelarId,
 }: {
   colunas: ColunaGrade[];
   inicioMin: number;
@@ -374,9 +376,12 @@ export function GradeAgenda({
   onSoltar: (a: Agendamento, dia: string, hora: string, barbeiro: string | null) => void;
   onAcao?: (acao: AcaoSlot, dia: string, hora: string, barbeiro: string | null) => void;
   onBloco?: (id: string, motivo: string) => void;
+  revelarId?: string | null;
 }) {
+  const gradeRef = useRef<HTMLDivElement>(null);
+  const reveladoRef = useRef<string | null>(null);
   const arrastando = useRef<Agendamento | null>(null);
-  const [menu, setMenu] = useState<{ chave: string; dia: string; min: number; barbeiro: string | null; direita: boolean } | null>(null);
+  const [menu, setMenu] = useState<{ chave: string; dia: string; min: number; barbeiro: string | null; lado: "right" | "left" | "bottom" } | null>(null);
   useEffect(() => {
     if (!menu) return;
     const fechar = (e: KeyboardEvent) => e.key === "Escape" && setMenu(null);
@@ -384,6 +389,23 @@ export function GradeAgenda({
     return () => window.removeEventListener("keydown", fechar);
   }, [menu]);
   const [alvo, setAlvo] = useState<string | null>(null);
+  useEffect(() => {
+    if (!revelarId || reveladoRef.current === revelarId || !window.matchMedia("(max-width: 639px)").matches) return;
+    const cartao = Array.from(gradeRef.current?.querySelectorAll<HTMLElement>("[data-agendamento-id]") ?? [])
+      .find((el) => el.dataset["agendamentoId"] === revelarId);
+    if (!cartao) return;
+    const frame = requestAnimationFrame(() => {
+      cartao.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
+      const grade = gradeRef.current;
+      if (grade) {
+        const regua = Number.parseFloat(getComputedStyle(grade.firstElementChild ?? grade).getPropertyValue("--agenda-regua")) || 56;
+        const esquerda = cartao.getBoundingClientRect().left - grade.getBoundingClientRect().left + grade.scrollLeft;
+        grade.scrollLeft = Math.max(0, esquerda - regua - 9);
+      }
+      reveladoRef.current = revelarId;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [revelarId, colunas]);
   const horas = useMemo(() => {
     const l: number[] = [];
     for (let m = Math.floor(inicioMin / 60) * 60; m < fimMin; m += 60) l.push(m);
@@ -404,8 +426,8 @@ export function GradeAgenda({
   };
 
   return (
-    <div className="overflow-auto rounded-2xl border border-border bg-card">
-      <div className="min-w-fit" style={{ display: "grid", gridTemplateColumns: `64px repeat(${colunas.length}, ${minColuna})` }}>
+    <div ref={gradeRef} className="isolate min-w-0 overflow-auto rounded-2xl border border-border bg-card [contain:inline-size]">
+      <div className={`grid w-full [--agenda-regua:56px] sm:[--agenda-regua:64px] sm:[--agenda-coluna:var(--agenda-desktop-track)] ${colunas.length === 1 ? "[--agenda-coluna:minmax(0,1fr)]" : "[--agenda-coluna:minmax(220px,1fr)]"}`} style={{ "--agenda-desktop-track": minColuna, gridTemplateColumns: `var(--agenda-regua) repeat(${colunas.length}, var(--agenda-coluna))` } as React.CSSProperties}>
         {/* Cabeçalho */}
         <div className="sticky left-0 top-0 z-30 border-b border-border bg-card" />
         {colunas.map((c) => (
@@ -413,7 +435,7 @@ export function GradeAgenda({
             key={c.chave}
             onClick={c.onTitulo}
             disabled={!c.onTitulo}
-            className="sticky top-0 z-20 flex items-center gap-3 border-b border-l border-border bg-card px-4 py-3 text-left shadow-[0_6px_10px_-8px_color-mix(in_oklab,var(--foreground)_25%,transparent)] enabled:hover:bg-muted/50"
+            className="sticky top-0 z-20 flex min-w-0 items-center gap-3 border-b border-l border-border bg-card px-4 py-3 text-left shadow-[0_6px_10px_-8px_color-mix(in_oklab,var(--foreground)_25%,transparent)] enabled:hover:bg-muted/50"
           >
             {c.avatar ? (
               <img src={c.avatar} alt="" className="h-10 w-10 shrink-0 rounded-full object-cover" />
@@ -461,14 +483,15 @@ export function GradeAgenda({
           return (
             <div
               key={c.chave}
-              className={`relative border-l border-border ${alvo === c.chave ? "bg-brand-soft/40" : ""}`}
+              className={`relative min-w-0 overflow-clip border-l border-border ${alvo === c.chave ? "bg-brand-soft/40" : ""}`}
               style={{ height: altura }}
               onClick={(e) => {
                 if (e.target !== e.currentTarget) return;
                 const hora = horaDoClique(e);
                 if (!onAcao) return onNovo(c.dia, hora, c.barbeiroId);
                 const r = e.currentTarget.getBoundingClientRect();
-                setMenu({ chave: c.chave, dia: c.dia, min: minutos(hora), barbeiro: c.barbeiroId, direita: r.right + 300 < window.innerWidth });
+                const lado = r.right + 280 < window.innerWidth ? "right" : r.left > 280 ? "left" : "bottom";
+                setMenu({ chave: c.chave, dia: c.dia, min: minutos(hora), barbeiro: c.barbeiroId, lado });
               }}
               onDragOver={(e) => {
                 const a = arrastando.current;
@@ -521,39 +544,46 @@ export function GradeAgenda({
                 );
               })}
               {menu?.chave === c.chave && (
-                <>
-                  <div className="fixed inset-0 z-30" onClick={() => setMenu(null)} />
-                  <div
-                    className="pointer-events-none absolute inset-x-1 z-40 rounded-md border-2 border-dashed border-foreground/60 bg-card px-2 py-0.5 text-xs font-semibold shadow-md"
-                    style={{ top: y(menu.min) + 1, height: Math.max((passo / 60) * HORA_PX - 2, 20) }}
-                  >
-                    {hhmm(menu.min)} - {hhmm(menu.min + passo)}
-                  </div>
-                  <div
+                <Popover open onOpenChange={(open) => { if (!open) setMenu(null); }}>
+                  <PopoverAnchor asChild>
+                    <div
+                      className="pointer-events-none absolute inset-x-1 z-40 rounded-md border-2 border-dashed border-foreground/60 bg-card px-2 py-0.5 text-xs font-semibold shadow-md"
+                      style={{ top: y(menu.min) + 1, height: Math.max((passo / 60) * HORA_PX - 2, 20) }}
+                    >
+                      {hhmm(menu.min)} - {hhmm(menu.min + passo)}
+                    </div>
+                  </PopoverAnchor>
+                  <PopoverContent
                     role="menu"
-                    className={`absolute z-50 w-64 overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-xl ${menu.direita ? "left-full ml-2" : "right-full mr-2"}`}
-                    style={{ top: Math.max(0, y(menu.min) - 40) }}
+                    aria-label="Ações do horário"
+                    side={menu.lado}
+                    align="start"
+                    alignOffset={menu.lado === "bottom" ? 0 : -40}
+                    sideOffset={8}
+                    collisionPadding={12}
+                    className="w-64 max-w-[calc(100vw-24px)] overflow-hidden rounded-xl p-0 shadow-xl"
                   >
                     {([
                       ["agendamento", "Novo agendamento"],
                       ["bloqueio", "Novo bloqueio de horário"],
                       ["folga", "Adicionar folga"],
                     ] as const).map(([k, t]) => (
-                      <button
+                      <Button
                         key={k}
                         role="menuitem"
+                        variant="ghost"
                         type="button"
-                        className="block w-full border-b border-border px-4 py-5 text-center text-sm font-bold uppercase tracking-wide last:border-0 hover:bg-muted"
+                        className="h-auto w-full whitespace-normal rounded-none border-b border-border px-4 py-5 text-center text-sm font-bold uppercase last:border-0"
                         onClick={() => {
                           setMenu(null);
                           onAcao?.(k, menu.dia, hhmm(menu.min), menu.barbeiro);
                         }}
                       >
                         {t}
-                      </button>
+                      </Button>
                     ))}
-                  </div>
-                </>
+                  </PopoverContent>
+                </Popover>
               )}
               {ehHoje && agoraMin >= base && agoraMin <= fimMin && (
                 <div className="pointer-events-none absolute inset-x-0 z-10 h-0.5 -translate-y-1/2 bg-destructive" style={{ top: y(agoraMin) }}>
@@ -571,6 +601,8 @@ export function GradeAgenda({
                 return (
                   <button
                     key={a.id}
+                    data-agendamento-id={a.id}
+                    title={`${a.data_hora.slice(11, 16)} - ${hhmm(ini + dur)} · ${a.cliente} · ${srv?.nome ?? ""}`}
                     draggable
                     onDragStart={() => (arrastando.current = a)}
                     onDragEnd={() => {
@@ -583,7 +615,7 @@ export function GradeAgenda({
                     } ${a.status === "falta" ? "line-through decoration-1" : ""}`}
                     style={{
                       top: y(ini) + 2,
-                      height: h,
+                      height: Math.min(h, Math.max(0, altura - y(ini) - 2)),
                       color: "var(--agenda-texto)",
                       background: vivido ? cor : `color-mix(in oklab, ${cor} 28%, var(--card))`,
                       borderLeft: vivido ? undefined : `4px solid ${cor}`,
@@ -598,7 +630,13 @@ export function GradeAgenda({
                     <span className="block font-semibold">
                       {a.data_hora.slice(11, 16)} - {hhmm(ini + dur)}
                     </span>
-                    <span className={`block pr-12 ${h > 60 ? "" : "truncate"}`}>
+                    {h >= 52 && (
+                      <span className="block sm:hidden">
+                        <b className="block truncate">{a.cliente}</b>
+                        <span className="block truncate opacity-80">{srv?.nome}</span>
+                      </span>
+                    )}
+                    <span className={`${h >= 52 ? "hidden sm:block" : "block"} pr-12 ${h > 60 ? "" : "truncate"}`}>
                       <b className={h > 60 ? "mt-1 block uppercase" : ""}>{a.cliente}</b>
                       {h > 60 ? <span className="block opacity-80">{srv?.nome}</span> : <> · {srv?.nome}</>}
                     </span>
