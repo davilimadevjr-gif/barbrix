@@ -51,7 +51,7 @@ export function CartaoPresentePublico({ barbearia }: { barbearia: Barbearia }) {
   return (
     <article className="rounded-2xl border border-border bg-card p-5">
       <div className="flex items-center gap-2"><Gift className="h-5 w-5 text-brand" /><h3 className="font-display text-lg font-semibold">Cartão presente</h3></div>
-      <p className="mt-1 text-sm text-muted-foreground">Presenteie alguém com um corte na {barbearia.nome}. O saldo pode ser usado em serviços e produtos.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Presenteie alguém com um atendimento em {barbearia.nome}. O saldo pode ser usado em serviços e produtos.</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {valores.map((v) => (
           <a key={v} href={linkWhatsapp(barbearia.whatsapp, `Olá! Quero comprar um cartão presente de ${brl(Number(v))} da ${barbearia.nome}.`)} target="_blank" rel="noreferrer"
