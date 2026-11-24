@@ -13,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
-import heroImg from "@/assets/hero-beleza.jpg";
+import heroImg from "@/assets/hero-operah.jpg";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -199,7 +199,7 @@ function Landing() {
         <div className="relative">
           <img
             src={heroImg}
-            alt="Interior claro e moderno de um estabelecimento"
+            alt="Agenda do Operah aberta em um notebook e em um celular"
             width={1400}
             height={1000}
             className="w-full rounded-3xl object-cover shadow-[var(--shadow-soft)]"
