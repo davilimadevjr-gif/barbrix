@@ -30,6 +30,7 @@ import { InstalarApp } from "@/components/instalar-app";
 import { registrarServiceWorker } from "@/lib/pwa";
 import { useSituacao } from "@/lib/assinatura";
 import { useLocation } from "@tanstack/react-router";
+import { modulosAtivos } from "@/lib/modulos";
 
 function ExigirPagamento({ barbeariaId }: { barbeariaId: string }) {
   const { data } = useSituacao(barbeariaId);
@@ -53,13 +54,13 @@ const nav = [
   { to: "/painel/horarios", label: "Horários", icon: Clock },
   { to: "/painel/equipe", label: "Equipe", icon: Users },
   { to: "/painel/servicos", label: "Serviços", icon: Scissors },
-  { to: "/painel/produtos", label: "Produtos", icon: Package },
-  { to: "/painel/atendente", label: "Atendente IA", icon: Bot },
-  { to: "/painel/conversas", label: "Conversas", icon: MessagesSquare },
+  { modulo: "produtos", to: "/painel/produtos", label: "Produtos", icon: Package },
+  { modulo: "atendente", to: "/painel/atendente", label: "Atendente IA", icon: Bot },
+  { modulo: "conversas", to: "/painel/conversas", label: "Conversas", icon: MessagesSquare },
   { to: "/painel/clientes", label: "Clientes", icon: UserSquare2 },
-  { to: "/painel/clube", label: "Cartões e pacotes", icon: IdCard },
-  { to: "/painel/financeiro", label: "Financeiro", icon: Wallet },
-  { to: "/painel/comissoes", label: "Comissões", icon: BadgePercent },
+  { modulo: "clube", to: "/painel/clube", label: "Cartões e pacotes", icon: IdCard },
+  { modulo: "financeiro", to: "/painel/financeiro", label: "Financeiro", icon: Wallet },
+  { modulo: "comissoes", to: "/painel/comissoes", label: "Comissões", icon: BadgePercent },
   { to: "/painel/personalizacao", label: "Personalização", icon: Palette },
   { to: "/painel/assinatura", label: "Assinatura", icon: CreditCard },
 ] as const;
@@ -101,6 +102,8 @@ function PainelLayout() {
     );
   }
 
+  const ativos: string[] = modulosAtivos(barbearia.segmento, barbearia.modulos);
+
   return (
     <TenantProvider barbearia={barbearia}>
       <div className="min-h-screen bg-background font-sans text-foreground md:flex">
@@ -114,7 +117,7 @@ function PainelLayout() {
             <Notificacoes />
           </div>
           <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
-            {nav.map((n) => (
+            {nav.filter((n) => !("modulo" in n) || ativos.includes(n.modulo)).map((n) => (
               <Link
                 key={n.to}
                 to={n.to}

@@ -155,6 +155,13 @@
       "when": 1795532524313,
       "tag": "0021_segmentos_catalogo",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1795533502685,
+      "tag": "0022_modulos_menu",
+      "breakpoints": true
     }
   ]
 }

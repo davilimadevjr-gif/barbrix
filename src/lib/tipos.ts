@@ -28,6 +28,7 @@ export interface Barbearia {
   cartao_presente_valores?: number[];
   segmento?: import("./segmentos").Segmento;
   segmento_outro?: string | null;
+  modulos?: string[] | null;
 }
 
 export interface Barbeiro {

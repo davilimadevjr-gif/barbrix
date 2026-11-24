@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { UploadFoto } from "@/components/painel/upload-foto";
 import { useTenant } from "@/lib/tenant";
 import { SeletorSegmento } from "@/components/seletor-segmento";
+import { MODULOS, modulosAtivos, modulosPadrao } from "@/lib/modulos";
 import { FUSO_PADRAO, FUSOS_BR } from "@/lib/tipos";
 import { LogoBarbearia } from "@/components/logo-barbearia";
 import { IconesRedes } from "@/components/redes-sociais";
@@ -66,6 +67,7 @@ function Personalizacao() {
   const inicial = (barbearia.redes_sociais ?? {}) as RedesSociais;
   const [redes, setRedes] = useState<RedesSociais>({ ...inicial, outro: inicial.outro ?? { nome: "", url: "" } });
   const { redes: redesOk, erros: errosRedes } = normalizarRedes(redes);
+  const [modulos, setModulos] = useState<string[]>(modulosAtivos(barbearia.segmento, barbearia.modulos));
   const [maxAbertos, setMaxAbertos] = useState(barbearia.max_agendamentos_abertos ?? 2);
 
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
@@ -108,6 +110,7 @@ function Personalizacao() {
                   ...local,
                   endereco: form.endereco.trim(),
                   redes_sociais: redesOk,
+                  modulos,
                   segmento_outro: form.segmento === "outros" && form.segmento_outro.trim() ? form.segmento_outro.trim() : null,
                   max_agendamentos_abertos: Math.min(20, Math.max(1, maxAbertos)),
                   slug: form.slug
@@ -186,6 +189,19 @@ function Personalizacao() {
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Tipo de negócio">
               <SeletorSegmento valor={form.segmento} outro={form.segmento_outro} onChange={(v) => set("segmento", v)} onOutro={(v) => set("segmento_outro", v)} />
+            </Campo>
+            <Campo label="Partes do menu">
+              <div className="space-y-2 rounded-md border border-input p-3">
+                {MODULOS.map((m) => (
+                  <label key={m.id} className="flex items-center gap-2 text-sm">
+                    <input type="checkbox" checked={modulos.includes(m.id)} onChange={(e) => setModulos((l) => (e.target.checked ? [...l, m.id] : l.filter((x) => x !== m.id)))} />
+                    {m.rotulo}
+                  </label>
+                ))}
+                <button type="button" className="text-xs text-muted-foreground underline" onClick={() => setModulos(modulosPadrao(form.segmento))}>
+                  Usar o padrão do tipo de negócio
+                </button>
+              </div>
             </Campo>
             <Campo label="Fuso horário">
               <select

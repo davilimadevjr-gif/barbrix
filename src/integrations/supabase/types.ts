@@ -310,6 +310,7 @@ export type Database = {
           localizacao_endereco: string | null
           logo: string
           max_agendamentos_abertos: number
+          modulos: string[] | null
           nome: string
           owner_id: string | null
           passo_grade: number
@@ -341,6 +342,7 @@ export type Database = {
           localizacao_endereco?: string | null
           logo?: string
           max_agendamentos_abertos?: number
+          modulos?: string[] | null
           nome: string
           owner_id?: string | null
           passo_grade?: number
@@ -372,6 +374,7 @@ export type Database = {
           localizacao_endereco?: string | null
           logo?: string
           max_agendamentos_abertos?: number
+          modulos?: string[] | null
           nome?: string
           owner_id?: string | null
           passo_grade?: number
