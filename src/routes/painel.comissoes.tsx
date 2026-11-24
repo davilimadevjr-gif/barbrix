@@ -87,7 +87,7 @@ function Comissoes() {
         )}
       </div>
 
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Kpi t="Gerado em serviços" v={r["gerado"]} />
         <Kpi t="Comissões no período" v={r["comissoes"]} />
         <Kpi t="A pagar" v={r["a_pagar"]} destaque />
@@ -135,7 +135,7 @@ function CartaoBarbeiro({ b, dono, inicio, fim, barbeariaId, aoMudar }: { b: Lin
     toast.success(`Pagamento de ${brl(Number(res.valor ?? 0))} registrado para ${b.nome}`); aoMudar();
   };
   return (
-    <div className="grid gap-4 rounded-2xl border border-border bg-card p-4 md:grid-cols-[minmax(0,1.2fr)_minmax(0,2fr)_auto] md:items-center">
+    <div className="grid gap-4 rounded-2xl border border-border bg-card p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start 2xl:grid-cols-[minmax(12rem,1fr)_minmax(0,2fr)_auto] 2xl:items-center">
       <div>
         <p className="font-medium">{b.nome}</p>
         {dono ? (
@@ -146,19 +146,19 @@ function CartaoBarbeiro({ b, dono, inicio, fim, barbeariaId, aoMudar }: { b: Lin
         ) : <p className="mt-1 text-sm text-muted-foreground">Seu percentual: {Number(b.percentual_atual)}%</p>}
         <p className="mt-1 text-xs text-muted-foreground">Corte de R$ 40 → {brl(exemplo)} para o barbeiro</p>
       </div>
-      <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+      <div className="order-last grid grid-cols-2 gap-2 text-sm sm:col-span-2 md:grid-cols-4 2xl:order-none 2xl:col-span-1">
         <Mini t="Atendimentos" v={String(b.atendimentos)} />
         <Mini t="Gerado" v={brl(Number(b.gerado))} />
         <Mini t="Comissão" v={brl(Number(b.comissao))} />
         <Mini t="A pagar" v={brl(Number(b.a_pagar))} />
       </div>
-      {dono && <Button variant="outline" className="rounded-full" disabled={Number(b.a_pagar) <= 0} onClick={pagar}><CheckCircle2 className="mr-1.5 h-4 w-4" /> Marcar como pago</Button>}
+      {dono && <Button variant="outline" className="w-full rounded-full sm:w-auto" disabled={Number(b.a_pagar) <= 0} onClick={pagar}><CheckCircle2 className="mr-1.5 h-4 w-4" /> Marcar como pago</Button>}
     </div>
   );
 }
 
 function Mini({ t, v }: { t: string; v: string }) {
-  return <div className="rounded-xl bg-muted/60 px-3 py-2"><p className="text-[11px] text-muted-foreground">{t}</p><p className="font-medium">{v}</p></div>;
+  return <div className="min-w-0 rounded-xl bg-muted/60 px-3 py-2"><p className="truncate text-[11px] text-muted-foreground">{t}</p><p className="truncate font-medium tabular-nums">{v}</p></div>;
 }
 
 function Historico({ itens, fuso }: { itens: Hist[]; fuso: string }) {
