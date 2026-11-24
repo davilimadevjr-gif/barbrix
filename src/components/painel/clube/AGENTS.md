@@ -1,0 +1,1 @@
+- Price, validity, items, package usage and gift-card balance are enforced by DB triggers (migration 0017); check `scripts/teste-clube.ts`. Why: browser never sets price or balance.
