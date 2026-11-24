@@ -319,6 +319,7 @@ export type Database = {
           recencia_risco_dias: number
           redes_sociais: Json
           segmento: string
+          segmento_outro: string | null
           slug: string
           whatsapp: string
         }
@@ -349,6 +350,7 @@ export type Database = {
           recencia_risco_dias?: number
           redes_sociais?: Json
           segmento?: string
+          segmento_outro?: string | null
           slug: string
           whatsapp?: string
         }
@@ -379,6 +381,7 @@ export type Database = {
           recencia_risco_dias?: number
           redes_sociais?: Json
           segmento?: string
+          segmento_outro?: string | null
           slug?: string
           whatsapp?: string
         }

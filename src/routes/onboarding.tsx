@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessao } from "@/lib/auth";
-import { LISTA_SEGMENTOS, termos, type Segmento } from "@/lib/segmentos";
+import { termos, type Segmento } from "@/lib/segmentos";
+import { SeletorSegmento } from "@/components/seletor-segmento";
 import { UploadFoto } from "@/components/painel/upload-foto";
 
 export const Route = createFileRoute("/onboarding")({
@@ -52,6 +53,7 @@ function Onboarding() {
   const [produtos, setProdutos] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
   const [salvando, setSalvando] = useState(false);
   const [segmento, setSegmento] = useState<Segmento>("barbearia");
+  const [segmentoOutro, setSegmentoOutro] = useState("");
   const t = termos(segmento);
   const escolherSegmento = (s: Segmento) => {
     setSegmento(s);
@@ -90,6 +92,7 @@ function Onboarding() {
           endereco: endereco.trim(),
           whatsapp: whatsapp.trim(),
           segmento,
+          segmento_outro: segmentoOutro.trim() || null,
         })
         .select("id")
         .single();
@@ -186,15 +189,7 @@ function Onboarding() {
           <Section titulo="Dados do negócio" sub="Isso vira a identidade da sua página pública.">
             <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Tipo de negócio">
-              <select
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                value={segmento}
-                onChange={(e) => escolherSegmento(e.target.value as Segmento)}
-              >
-                {LISTA_SEGMENTOS.map((s) => (
-                  <option key={s.segmento} value={s.segmento}>{s.rotulo}</option>
-                ))}
-              </select>
+              <SeletorSegmento valor={segmento} outro={segmentoOutro} onChange={(v) => escolherSegmento(v)} onOutro={setSegmentoOutro} />
             </Campo>
 
               <Campo label="Nome do negócio">

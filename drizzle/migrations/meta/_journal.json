@@ -148,6 +148,13 @@
       "when": 1795529888955,
       "tag": "0020_segmento_estabelecimento",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1795532524313,
+      "tag": "0021_segmentos_catalogo",
+      "breakpoints": true
     }
   ]
 }

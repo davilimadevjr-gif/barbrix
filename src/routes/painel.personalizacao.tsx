@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UploadFoto } from "@/components/painel/upload-foto";
 import { useTenant } from "@/lib/tenant";
-import { LISTA_SEGMENTOS } from "@/lib/segmentos";
+import { SeletorSegmento } from "@/components/seletor-segmento";
 import { FUSO_PADRAO, FUSOS_BR } from "@/lib/tipos";
 import { LogoBarbearia } from "@/components/logo-barbearia";
 import { IconesRedes } from "@/components/redes-sociais";
@@ -61,6 +61,7 @@ function Personalizacao() {
     cor_destaque: barbearia.cor_destaque,
     fuso: barbearia.fuso ?? FUSO_PADRAO,
     segmento: barbearia.segmento ?? "barbearia",
+    segmento_outro: barbearia.segmento_outro ?? "",
   });
   const inicial = (barbearia.redes_sociais ?? {}) as RedesSociais;
   const [redes, setRedes] = useState<RedesSociais>({ ...inicial, outro: inicial.outro ?? { nome: "", url: "" } });
@@ -107,6 +108,7 @@ function Personalizacao() {
                   ...local,
                   endereco: form.endereco.trim(),
                   redes_sociais: redesOk,
+                  segmento_outro: form.segmento === "outros" && form.segmento_outro.trim() ? form.segmento_outro.trim() : null,
                   max_agendamentos_abertos: Math.min(20, Math.max(1, maxAbertos)),
                   slug: form.slug
                     .toLowerCase()
@@ -183,15 +185,7 @@ function Personalizacao() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Tipo de negócio">
-              <select
-                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
-                value={form.segmento}
-                onChange={(e) => set("segmento", e.target.value)}
-              >
-                {LISTA_SEGMENTOS.map((s) => (
-                  <option key={s.segmento} value={s.segmento}>{s.rotulo}</option>
-                ))}
-              </select>
+              <SeletorSegmento valor={form.segmento} outro={form.segmento_outro} onChange={(v) => set("segmento", v)} onOutro={(v) => set("segmento_outro", v)} />
             </Campo>
             <Campo label="Fuso horário">
               <select
