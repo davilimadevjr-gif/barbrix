@@ -10,3 +10,4 @@
 - [ ] Login de barbeiro (convite + painel restrito) — aguarda decisão do dono sobre o que o barbeiro pode ver
 - [ ] Conectar Google Maps no novo workspace
 - [x] Produtos — custo, lucro unitário/potencial, barbeiro responsável, barbeiro da venda, relatórios de produtos
+- [x] Cartões presente, pacotes e assinaturas (venda no balcão, usos e saldo)

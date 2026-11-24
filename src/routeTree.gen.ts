@@ -24,6 +24,7 @@ import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
 import { Route as PainelAssinaturaRouteImport } from './routes/painel.assinatura'
 import { Route as PainelAtendenteRouteImport } from './routes/painel.atendente'
 import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
+import { Route as PainelClubeRouteImport } from './routes/painel.clube'
 import { Route as PainelConversasRouteImport } from './routes/painel.conversas'
 import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
 import { Route as PainelFinanceiroRouteImport } from './routes/painel.financeiro'
@@ -34,6 +35,10 @@ import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
 import { Route as BSlugIndexRouteImport } from './routes/b.$slug.index'
 import { Route as BSlugLojaRouteImport } from './routes/b.$slug.loja'
 import { Route as BSlugPerfilRouteImport } from './routes/b.$slug.perfil'
+import { Route as PainelClubeIndexRouteImport } from './routes/painel.clube.index'
+import { Route as PainelClubeAssinaturasRouteImport } from './routes/painel.clube.assinaturas'
+import { Route as PainelClubePacotesRouteImport } from './routes/painel.clube.pacotes'
+import { Route as PainelClubePresenteRouteImport } from './routes/painel.clube.presente'
 import { Route as ApiPublicIcsTokenRouteImport } from './routes/api/public/ics.$token'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicWhatsappCronRouteImport } from './routes/api/public/whatsapp/cron'
@@ -114,6 +119,11 @@ const PainelClientesRoute = PainelClientesRouteImport.update({
   path: '/clientes',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelClubeRoute = PainelClubeRouteImport.update({
+  id: '/clube',
+  path: '/clube',
+  getParentRoute: () => PainelRoute,
+} as any)
 const PainelConversasRoute = PainelConversasRouteImport.update({
   id: '/conversas',
   path: '/conversas',
@@ -164,6 +174,26 @@ const BSlugPerfilRoute = BSlugPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => BSlugRoute,
 } as any)
+const PainelClubeIndexRoute = PainelClubeIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => PainelClubeRoute,
+} as any)
+const PainelClubeAssinaturasRoute = PainelClubeAssinaturasRouteImport.update({
+  id: '/assinaturas',
+  path: '/assinaturas',
+  getParentRoute: () => PainelClubeRoute,
+} as any)
+const PainelClubePacotesRoute = PainelClubePacotesRouteImport.update({
+  id: '/pacotes',
+  path: '/pacotes',
+  getParentRoute: () => PainelClubeRoute,
+} as any)
+const PainelClubePresenteRoute = PainelClubePresenteRouteImport.update({
+  id: '/presente',
+  path: '/presente',
+  getParentRoute: () => PainelClubeRoute,
+} as any)
 const ApiPublicIcsTokenRoute = ApiPublicIcsTokenRouteImport.update({
   id: '/api/public/ics/$token',
   path: '/api/public/ics/$token',
@@ -202,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
+  '/painel/clube': typeof PainelClubeRouteWithChildren
   '/painel/conversas': typeof PainelConversasRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/financeiro': typeof PainelFinanceiroRoute
@@ -212,7 +243,11 @@ export interface FileRoutesByFullPath {
   '/painel/': typeof PainelIndexRoute
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
+  '/painel/clube/assinaturas': typeof PainelClubeAssinaturasRoute
+  '/painel/clube/pacotes': typeof PainelClubePacotesRoute
+  '/painel/clube/presente': typeof PainelClubePresenteRoute
   '/b/$slug/': typeof BSlugIndexRoute
+  '/painel/clube/': typeof PainelClubeIndexRoute
   '/api/public/ics/$token': typeof ApiPublicIcsTokenRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/cron': typeof ApiPublicWhatsappCronRoute
@@ -241,7 +276,11 @@ export interface FileRoutesByTo {
   '/painel': typeof PainelIndexRoute
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
+  '/painel/clube/assinaturas': typeof PainelClubeAssinaturasRoute
+  '/painel/clube/pacotes': typeof PainelClubePacotesRoute
+  '/painel/clube/presente': typeof PainelClubePresenteRoute
   '/b/$slug': typeof BSlugIndexRoute
+  '/painel/clube': typeof PainelClubeIndexRoute
   '/api/public/ics/$token': typeof ApiPublicIcsTokenRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/cron': typeof ApiPublicWhatsappCronRoute
@@ -263,6 +302,7 @@ export interface FileRoutesById {
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
+  '/painel/clube': typeof PainelClubeRouteWithChildren
   '/painel/conversas': typeof PainelConversasRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/financeiro': typeof PainelFinanceiroRoute
@@ -273,7 +313,11 @@ export interface FileRoutesById {
   '/painel/': typeof PainelIndexRoute
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
+  '/painel/clube/assinaturas': typeof PainelClubeAssinaturasRoute
+  '/painel/clube/pacotes': typeof PainelClubePacotesRoute
+  '/painel/clube/presente': typeof PainelClubePresenteRoute
   '/b/$slug/': typeof BSlugIndexRoute
+  '/painel/clube/': typeof PainelClubeIndexRoute
   '/api/public/ics/$token': typeof ApiPublicIcsTokenRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/cron': typeof ApiPublicWhatsappCronRoute
@@ -296,6 +340,7 @@ export interface FileRouteTypes {
     | '/painel/assinatura'
     | '/painel/atendente'
     | '/painel/clientes'
+    | '/painel/clube'
     | '/painel/conversas'
     | '/painel/equipe'
     | '/painel/financeiro'
@@ -306,7 +351,11 @@ export interface FileRouteTypes {
     | '/painel/'
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
+    | '/painel/clube/assinaturas'
+    | '/painel/clube/pacotes'
+    | '/painel/clube/presente'
     | '/b/$slug/'
+    | '/painel/clube/'
     | '/api/public/ics/$token'
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/cron'
@@ -335,7 +384,11 @@ export interface FileRouteTypes {
     | '/painel'
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
+    | '/painel/clube/assinaturas'
+    | '/painel/clube/pacotes'
+    | '/painel/clube/presente'
     | '/b/$slug'
+    | '/painel/clube'
     | '/api/public/ics/$token'
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/cron'
@@ -356,6 +409,7 @@ export interface FileRouteTypes {
     | '/painel/assinatura'
     | '/painel/atendente'
     | '/painel/clientes'
+    | '/painel/clube'
     | '/painel/conversas'
     | '/painel/equipe'
     | '/painel/financeiro'
@@ -366,7 +420,11 @@ export interface FileRouteTypes {
     | '/painel/'
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
+    | '/painel/clube/assinaturas'
+    | '/painel/clube/pacotes'
+    | '/painel/clube/presente'
     | '/b/$slug/'
+    | '/painel/clube/'
     | '/api/public/ics/$token'
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/cron'
@@ -497,6 +555,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelClientesRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/clube': {
+      id: '/painel/clube'
+      path: '/clube'
+      fullPath: '/painel/clube'
+      preLoaderRoute: typeof PainelClubeRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/conversas': {
       id: '/painel/conversas'
       path: '/conversas'
@@ -567,6 +632,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BSlugPerfilRouteImport
       parentRoute: typeof BSlugRoute
     }
+    '/painel/clube/': {
+      id: '/painel/clube/'
+      path: '/'
+      fullPath: '/painel/clube/'
+      preLoaderRoute: typeof PainelClubeIndexRouteImport
+      parentRoute: typeof PainelClubeRoute
+    }
+    '/painel/clube/assinaturas': {
+      id: '/painel/clube/assinaturas'
+      path: '/assinaturas'
+      fullPath: '/painel/clube/assinaturas'
+      preLoaderRoute: typeof PainelClubeAssinaturasRouteImport
+      parentRoute: typeof PainelClubeRoute
+    }
+    '/painel/clube/pacotes': {
+      id: '/painel/clube/pacotes'
+      path: '/pacotes'
+      fullPath: '/painel/clube/pacotes'
+      preLoaderRoute: typeof PainelClubePacotesRouteImport
+      parentRoute: typeof PainelClubeRoute
+    }
+    '/painel/clube/presente': {
+      id: '/painel/clube/presente'
+      path: '/presente'
+      fullPath: '/painel/clube/presente'
+      preLoaderRoute: typeof PainelClubePresenteRouteImport
+      parentRoute: typeof PainelClubeRoute
+    }
     '/api/public/ics/$token': {
       id: '/api/public/ics/$token'
       path: '/api/public/ics/$token'
@@ -598,11 +691,30 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface PainelClubeRouteChildren {
+  PainelClubeAssinaturasRoute: typeof PainelClubeAssinaturasRoute
+  PainelClubePacotesRoute: typeof PainelClubePacotesRoute
+  PainelClubePresenteRoute: typeof PainelClubePresenteRoute
+  PainelClubeIndexRoute: typeof PainelClubeIndexRoute
+}
+
+const PainelClubeRouteChildren: PainelClubeRouteChildren = {
+  PainelClubeAssinaturasRoute: PainelClubeAssinaturasRoute,
+  PainelClubePacotesRoute: PainelClubePacotesRoute,
+  PainelClubePresenteRoute: PainelClubePresenteRoute,
+  PainelClubeIndexRoute: PainelClubeIndexRoute,
+}
+
+const PainelClubeRouteWithChildren = PainelClubeRoute._addFileChildren(
+  PainelClubeRouteChildren,
+)
+
 interface PainelRouteChildren {
   PainelAgendaRoute: typeof PainelAgendaRoute
   PainelAssinaturaRoute: typeof PainelAssinaturaRoute
   PainelAtendenteRoute: typeof PainelAtendenteRoute
   PainelClientesRoute: typeof PainelClientesRoute
+  PainelClubeRoute: typeof PainelClubeRouteWithChildren
   PainelConversasRoute: typeof PainelConversasRoute
   PainelEquipeRoute: typeof PainelEquipeRoute
   PainelFinanceiroRoute: typeof PainelFinanceiroRoute
@@ -618,6 +730,7 @@ const PainelRouteChildren: PainelRouteChildren = {
   PainelAssinaturaRoute: PainelAssinaturaRoute,
   PainelAtendenteRoute: PainelAtendenteRoute,
   PainelClientesRoute: PainelClientesRoute,
+  PainelClubeRoute: PainelClubeRouteWithChildren,
   PainelConversasRoute: PainelConversasRoute,
   PainelEquipeRoute: PainelEquipeRoute,
   PainelFinanceiroRoute: PainelFinanceiroRoute,

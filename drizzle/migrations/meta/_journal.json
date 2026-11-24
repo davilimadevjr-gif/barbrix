@@ -120,6 +120,13 @@
       "when": 1795525336184,
       "tag": "0016_produtos_lucro_vendas",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1795527116801,
+      "tag": "0017_cartoes_pacotes_assinaturas",
+      "breakpoints": true
     }
   ]
 }

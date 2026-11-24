@@ -539,6 +539,101 @@ export type Database = {
           },
         ]
       }
+      cartao_usos: {
+        Row: {
+          barbearia_id: string
+          cartao_id: string
+          created_at: string
+          descricao: string
+          id: string
+          valor: number
+        }
+        Insert: {
+          barbearia_id: string
+          cartao_id: string
+          created_at?: string
+          descricao?: string
+          id?: string
+          valor: number
+        }
+        Update: {
+          barbearia_id?: string
+          cartao_id?: string
+          created_at?: string
+          descricao?: string
+          id?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cartao_usos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "cartao_usos_cartao_id_fkey"
+            columns: ["cartao_id"]
+            isOneToOne: false
+            referencedRelation: "cartoes_presente"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      cartoes_presente: {
+        Row: {
+          barbearia_id: string
+          codigo: string
+          comprador: string
+          created_at: string
+          forma_pagamento: string | null
+          id: string
+          mensagem: string
+          presenteado: string
+          saldo: number
+          status: string
+          validade: string | null
+          valor: number
+        }
+        Insert: {
+          barbearia_id: string
+          codigo?: string
+          comprador?: string
+          created_at?: string
+          forma_pagamento?: string | null
+          id?: string
+          mensagem?: string
+          presenteado: string
+          saldo: number
+          status?: string
+          validade?: string | null
+          valor: number
+        }
+        Update: {
+          barbearia_id?: string
+          codigo?: string
+          comprador?: string
+          created_at?: string
+          forma_pagamento?: string | null
+          id?: string
+          mensagem?: string
+          presenteado?: string
+          saldo?: number
+          status?: string
+          validade?: string | null
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cartoes_presente_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       clientes: {
         Row: {
           aniversario: string | null
@@ -591,6 +686,215 @@ export type Database = {
             columns: ["barbearia_id"]
             isOneToOne: false
             referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clube_plano_servicos: {
+        Row: {
+          barbearia_id: string
+          plano_id: string
+          quantidade: number | null
+          servico_id: string
+        }
+        Insert: {
+          barbearia_id: string
+          plano_id: string
+          quantidade?: number | null
+          servico_id: string
+        }
+        Update: {
+          barbearia_id?: string
+          plano_id?: string
+          quantidade?: number | null
+          servico_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clube_plano_servicos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clube_plano_servicos_plano_id_fkey"
+            columns: ["plano_id"]
+            isOneToOne: false
+            referencedRelation: "clube_planos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clube_plano_servicos_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clube_planos: {
+        Row: {
+          ativo: boolean
+          barbearia_id: string
+          created_at: string
+          descricao: string
+          duracao_dias: number
+          id: string
+          nome: string
+          preco: number
+          tipo: string
+        }
+        Insert: {
+          ativo?: boolean
+          barbearia_id: string
+          created_at?: string
+          descricao?: string
+          duracao_dias?: number
+          id?: string
+          nome: string
+          preco: number
+          tipo: string
+        }
+        Update: {
+          ativo?: boolean
+          barbearia_id?: string
+          created_at?: string
+          descricao?: string
+          duracao_dias?: number
+          id?: string
+          nome?: string
+          preco?: number
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clube_planos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clube_usos: {
+        Row: {
+          barbearia_id: string
+          created_at: string
+          id: string
+          servico_id: string | null
+          venda_id: string
+        }
+        Insert: {
+          barbearia_id: string
+          created_at?: string
+          id?: string
+          servico_id?: string | null
+          venda_id: string
+        }
+        Update: {
+          barbearia_id?: string
+          created_at?: string
+          id?: string
+          servico_id?: string | null
+          venda_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clube_usos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clube_usos_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clube_usos_venda_id_fkey"
+            columns: ["venda_id"]
+            isOneToOne: false
+            referencedRelation: "clube_vendas"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      clube_vendas: {
+        Row: {
+          barbearia_id: string
+          cliente_id: string | null
+          cliente_nome: string
+          created_at: string
+          forma_pagamento: string | null
+          id: string
+          inicio: string
+          itens: Json
+          numero: number
+          plano_id: string | null
+          plano_nome: string
+          preco: number
+          status: string
+          tipo: string
+          validade: string | null
+        }
+        Insert: {
+          barbearia_id: string
+          cliente_id?: string | null
+          cliente_nome: string
+          created_at?: string
+          forma_pagamento?: string | null
+          id?: string
+          inicio?: string
+          itens?: Json
+          numero?: number
+          plano_id?: string | null
+          plano_nome?: string
+          preco?: number
+          status?: string
+          tipo?: string
+          validade?: string | null
+        }
+        Update: {
+          barbearia_id?: string
+          cliente_id?: string | null
+          cliente_nome?: string
+          created_at?: string
+          forma_pagamento?: string | null
+          id?: string
+          inicio?: string
+          itens?: Json
+          numero?: number
+          plano_id?: string | null
+          plano_nome?: string
+          preco?: number
+          status?: string
+          tipo?: string
+          validade?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "clube_vendas_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clube_vendas_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clube_vendas_plano_id_fkey"
+            columns: ["plano_id"]
+            isOneToOne: false
+            referencedRelation: "clube_planos"
             referencedColumns: ["id"]
           },
         ]
