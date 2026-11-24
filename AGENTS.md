@@ -36,3 +36,4 @@
 - Financial dashboard charts use existing report aggregates; presentation helpers align equal-length comparison days and group recorded expenses without introducing business queries. Why: charts stay consistent with authorized reports and require no schema changes.
 - Product sales: `registrar_venda_produto` + stock triggers; profit from `produtos_relatorio` with sale-time price/cost snapshots; check `scripts/teste-produtos.ts`. Why: stable profit, no negative stock.
 - Commissions: trigger `agendamentos_comissao` snapshots rate/value on concluded+paid appointments; `comissoes_relatorio`/`pagar_comissoes`. Why: history keeps old rates.
+- Segment vocabulary only in `src/lib/segmentos.ts` (`barbearias.segmento`); tables keep old names. Why: shared core.

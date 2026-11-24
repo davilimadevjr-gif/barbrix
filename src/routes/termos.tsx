@@ -21,9 +21,9 @@ export const Route = createFileRoute("/termos")({
       <h2>1. Quem usa o Barbrix</h2>
       <ul>
         <li><b>Barbearia (assinante):</b> cria a conta, cadastra equipe, serviços, produtos e horários.</li>
-        <li><b>Cliente final:</b> agenda horários na página pública da barbearia, sem precisar de conta.</li>
+        <li><b>Cliente final:</b> agenda horários na página pública do estabelecimento, sem precisar de conta.</li>
       </ul>
-      <h2>2. Responsabilidades da barbearia</h2>
+      <h2>2. Responsabilidades do estabelecimento</h2>
       <ul>
         <li>Manter os dados da conta corretos e a senha em segredo.</li>
         <li>Usar os dados dos clientes apenas para atender, confirmar e lembrar agendamentos.</li>
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/termos")({
       <h2>3. Uso proibido</h2>
       <ul>
         <li>Agendamentos falsos, em massa ou automatizados.</li>
-        <li>Tentar acessar dados de outra barbearia ou burlar as proteções da plataforma.</li>
+        <li>Tentar acessar dados de outro estabelecimento ou burlar as proteções da plataforma.</li>
         <li>Enviar conteúdo ilegal, ofensivo ou que viole direitos de terceiros.</li>
       </ul>
       <p>Podemos limitar tentativas de agendamento e suspender contas que violem estes Termos.</p>

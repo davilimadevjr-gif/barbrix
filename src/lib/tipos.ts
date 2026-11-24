@@ -26,6 +26,7 @@ export interface Barbearia {
   localizacao_endereco?: string | null;
   cartao_presente_publico?: boolean;
   cartao_presente_valores?: number[];
+  segmento?: import("./segmentos").Segmento;
 }
 
 export interface Barbeiro {

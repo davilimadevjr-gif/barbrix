@@ -6,9 +6,9 @@ export const Route = createFileRoute("/painel/clube/")({
   head: () => ({
     meta: [
       { title: "Cartões presente, pacotes e assinaturas — Barbrix" },
-      { name: "description", content: "Fidelidade, cartões presente, assinaturas e pacotes de serviços da barbearia." },
+      { name: "description", content: "Fidelidade, cartões presente, assinaturas e pacotes de serviços do estabelecimento." },
       { property: "og:title", content: "Cartões presente, pacotes e assinaturas — Barbrix" },
-      { property: "og:description", content: "Fidelidade, cartões presente, assinaturas e pacotes de serviços da barbearia." },
+      { property: "og:description", content: "Fidelidade, cartões presente, assinaturas e pacotes de serviços do estabelecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

@@ -22,7 +22,7 @@ export const Route = createFileRoute("/painel/clientes")({
       { title: "Clientes — Barbrix" },
       { name: "description", content: "Clientes por recência, métricas de retorno e mensagens automáticas." },
       { property: "og:title", content: "Clientes — Barbrix" },
-      { property: "og:description", content: "Recência, métricas e automações dos clientes da barbearia." },
+      { property: "og:description", content: "Recência, métricas e automações dos clientes do estabelecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -160,7 +160,7 @@ function Clientes() {
               {Object.entries(ROTULO).map(([k, v]) => <option key={k} value={k}>{v.t}</option>)}
             </select>
             <select aria-label="Barbeiro" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
-              <option value="todos">Todos os barbeiros</option>
+              <option value="todos">Todos os profissionais</option>
               {barbeiros.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
             </select>
             <select aria-label="Ordenar" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}>
@@ -252,7 +252,7 @@ function Clientes() {
                   ["Total gasto", brl(m?.gasto ?? 0)],
                   ["Ticket médio", brl(m?.ticket_medio ?? 0)],
                   ["Intervalo médio", m?.intervalo_medio_dias != null ? `${String(m.intervalo_medio_dias).replace(".", ",")} dias` : "—"],
-                  ["Barbeiro preferido", m?.barbeiro_preferido ?? "—"],
+                  ["Profissional preferido", m?.barbeiro_preferido ?? "—"],
                   ["Serviço preferido", m?.servico_preferido ?? "—"],
                   ["Próxima visita", m?.proxima_visita ? new Date(m.proxima_visita).toLocaleString("pt-BR", { timeZone: fuso, dateStyle: "short", timeStyle: "short" }) : "—"],
                   ["Última visita", m?.ultima_visita ? `${fmtData(m.ultima_visita)} (há ${m.dias_sem_vir} dias)` : "Sem visitas"],

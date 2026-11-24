@@ -56,7 +56,7 @@ export const Route = createFileRoute("/painel/agenda")({
       { title: "Agenda — Barbrix" },
       {
         name: "description",
-        content: "Visualize a agenda por dia ou semana, por barbeiro, remarque e faça encaixes.",
+        content: "Visualize a agenda por dia ou semana, por profissional, remarque e faça encaixes.",
       },
       { property: "og:title", content: "Agenda — Barbrix" },
       { property: "og:description", content: "Agenda por dia, semana e barbeiro." },
@@ -355,7 +355,7 @@ function Agenda() {
           )}
           {colunas.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-border bg-muted/40 p-8 text-center text-sm text-muted-foreground">
-              Selecione ao menos um barbeiro no painel lateral.
+              Selecione ao menos um profissional no painel lateral.
             </div>
           ) : (
             <GradeAgenda
@@ -489,7 +489,7 @@ function NovoAgendamento({
   const salvar = async () => {
     if (!hora) return void toast.error("Escolha o horário");
     if (zap.trim() && !telefoneValido(zap)) return void toast.error(ERRO_TELEFONE);
-    if (encaixe && barbeiro === "qualquer") return void toast.error("Escolha o barbeiro para o encaixe");
+    if (encaixe && barbeiro === "qualquer") return void toast.error("Escolha o profissional para o encaixe");
     setSalvando(true);
     try {
       await criarAgendamento({

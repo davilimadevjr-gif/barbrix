@@ -25,17 +25,17 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Barbrix — Agenda + loja de produtos para barbearias" },
+      { title: "Barbrix — Agenda + loja de produtos para estabelecimentos" },
       {
         name: "description",
         content:
-          "Sistema de agendamento multi-tenant para barbearias: agenda online, vitrine dos barbeiros e loja de produtos no mesmo fluxo. A partir de R$50/mês.",
+          "Sistema de agendamento multi-tenant para estabelecimentos: agenda online, vitrine dos profissionais e loja de produtos no mesmo fluxo. A partir de R$50/mês.",
       },
-      { property: "og:title", content: "Barbrix — Agenda + loja para barbearias" },
+      { property: "og:title", content: "Barbrix — Agenda + loja para estabelecimentos" },
       {
         property: "og:description",
         content:
-          "Agenda online, vitrine dos barbeiros e loja de produtos no mesmo fluxo.",
+          "Agenda online, vitrine dos profissionais e loja de produtos no mesmo fluxo.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -49,11 +49,11 @@ const diferenciais = [
     icon: ShoppingBag,
     titulo: "Loja dentro do agendamento",
     texto:
-      "O cliente marca o corte e já leva a pomada que o barbeiro usa. Venda no mesmo fluxo, não numa aba esquecida.",
+      "O cliente marca o corte e já leva a pomada que o profissional usa. Venda no mesmo fluxo, não numa aba esquecida.",
   },
   {
     icon: Users,
-    titulo: "Vitrine do barbeiro",
+    titulo: "Vitrine do profissional",
     texto:
       "Cada profissional tem mini perfil com foto, especialidade, avaliação e portfólio antes/depois.",
   },
@@ -76,7 +76,7 @@ const diferenciais = [
   {
     icon: Store,
     titulo: "Marca própria",
-    texto: "Logo, banner e cor de destaque da barbearia em uma página só dela.",
+    texto: "Logo, banner e cor de destaque do estabelecimento em uma página só sua.",
   },
 ];
 
@@ -89,7 +89,7 @@ const planos = [
     itens: [
       "Agenda ilimitada",
       "Página pública com sua marca",
-      "Até 5 barbeiros",
+      "Até 5 profissionais",
       "Loja de produtos integrada",
       "Suporte por WhatsApp",
     ],
@@ -101,7 +101,7 @@ const planos = [
     destaque: false,
     itens: [
       "Tudo do Mensal",
-      "Barbeiros ilimitados",
+      "Profissionais ilimitados",
       "Relatórios de faturamento",
       "Comissão automática por produto",
       "Multi-unidades",
@@ -112,7 +112,7 @@ const planos = [
     id: null,
     preco: "Falar",
     destaque: false,
-    itens: ["Rede de barbearias", "Domínio próprio", "Onboarding assistido", "SLA dedicado"],
+    itens: ["Rede de estabelecimentos", "Domínio próprio", "Onboarding assistido", "SLA dedicado"],
   },
 ];
 
@@ -171,10 +171,10 @@ function Landing() {
             <Sparkles className="h-3.5 w-3.5" /> Agenda + loja no mesmo fluxo
           </span>
           <h1 className="mt-5 font-display text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
-            A sua barbearia com agenda online e loja própria.
+            A seu negócio com agenda online e loja própria.
           </h1>
           <p className="mt-5 max-w-lg text-base text-muted-foreground md:text-lg">
-            Página exclusiva com a sua marca, vitrine dos barbeiros e venda de produtos
+            Página exclusiva com a sua marca, vitrine dos profissionais e venda de produtos
             dentro do agendamento. Tudo por R$50 por mês.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -189,7 +189,7 @@ function Landing() {
           </div>
           <div className="mt-8 flex items-center gap-6 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <Star className="h-4 w-4 fill-brand text-brand" /> 4.9 de 320 barbearias
+              <Star className="h-4 w-4 fill-brand text-brand" /> 4.9 de 320 estabelecimentos
             </span>
             <span className="flex items-center gap-1.5">
               <CalendarCheck className="h-4 w-4" /> Sem fidelidade
@@ -199,7 +199,7 @@ function Landing() {
         <div className="relative">
           <img
             src={heroImg}
-            alt="Interior claro e moderno de uma barbearia"
+            alt="Interior claro e moderno de um estabelecimento"
             width={1400}
             height={1000}
             className="w-full rounded-3xl object-cover shadow-[var(--shadow-soft)]"
@@ -325,7 +325,7 @@ function Landing() {
             <AccordionItem value="1">
               <AccordionTrigger>Preciso instalar algum aplicativo?</AccordionTrigger>
               <AccordionContent>
-                Não. Sua barbearia recebe um link próprio e o cliente agenda pelo navegador do
+                Não. Seu negócio recebe um link próprio e o cliente agenda pelo navegador do
                 celular.
               </AccordionContent>
             </AccordionItem>
@@ -333,11 +333,11 @@ function Landing() {
               <AccordionTrigger>Posso vender produtos pelo sistema?</AccordionTrigger>
               <AccordionContent>
                 Sim. A loja é integrada ao fluxo de agendamento e o cliente pode retirar na
-                barbearia ou anexar ao próximo horário.
+                estabelecimento ou anexar ao próximo horário.
               </AccordionContent>
             </AccordionItem>
             <AccordionItem value="3">
-              <AccordionTrigger>Cada barbearia tem sua própria página?</AccordionTrigger>
+              <AccordionTrigger>Cada estabelecimento tem sua própria página?</AccordionTrigger>
               <AccordionContent>
                 Sim. Cada assinante tem seu endereço, logo, banner e cor de destaque próprios.
               </AccordionContent>

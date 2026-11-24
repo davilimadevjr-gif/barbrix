@@ -8,7 +8,7 @@ export const resolverLocalizacao = createServerFn({ method: "POST" })
   .inputValidator((i) => z.object({ endereco: z.string().trim().min(8, "Informe rua, número e cidade.").max(300) }).parse(i))
   .handler(async ({ data, context }) => {
     const { data: b, error } = await context.supabase.from("barbearias").select("id,google_place_id,localizacao_endereco").eq("owner_id", context.userId).order("created_at").limit(1).maybeSingle();
-    if (error || !b) throw new Error("Barbearia não encontrada ou sem permissão.");
+    if (error || !b) throw new Error("Estabelecimento não encontrado ou sem permissão.");
     if (b.google_place_id && b.localizacao_endereco === data.endereco) return { placeId: b.google_place_id, endereco: data.endereco };
     const key = process.env["GOOGLE_MAPS_API_KEY"];
     const auth = process.env["LOVABLE_API_KEY"];

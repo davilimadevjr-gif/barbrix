@@ -79,13 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Barbrix — Agenda e loja para barbearias" },
+      { title: "Barbrix — Agenda e loja para estabelecimentos" },
       {
         name: "description",
         content:
           "Plataforma de agendamento com loja de produtos integrada para barbearias.",
       },
-      { property: "og:title", content: "Barbrix — Agenda e loja para barbearias" },
+      { property: "og:title", content: "Barbrix — Agenda e loja para estabelecimentos" },
       {
         property: "og:description",
         content:

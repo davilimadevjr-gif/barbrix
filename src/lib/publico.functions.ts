@@ -51,7 +51,7 @@ export const getBarbeariaPublica = createServerFn({ method: "GET" })
     const { data: catalogo, error } = await clientePublico().rpc("catalogo_publico", {
       _slug: data.slug,
     });
-    if (error) throw new Error("Não foi possível carregar a barbearia");
+    if (error) throw new Error("Não foi possível carregar o estabelecimento");
     if (!catalogo) return null;
     return {
       ...(catalogo as unknown as Omit<CatalogoPublico, "captchaSiteKey">),

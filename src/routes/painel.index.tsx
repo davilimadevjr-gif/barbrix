@@ -12,13 +12,13 @@ import { useTenant } from "@/lib/tenant";
 export const Route = createFileRoute("/painel/")({
   head: () => ({
     meta: [
-      { title: "Dashboard da barbearia — Barbrix" },
+      { title: "Dashboard do estabelecimento — Barbrix" },
       {
         name: "description",
         content: "Resumo do dia: agendamentos, faturamento estimado e produtos vendidos.",
       },
-      { property: "og:title", content: "Dashboard da barbearia — Barbrix" },
-      { property: "og:description", content: "Resumo do dia da sua barbearia." },
+      { property: "og:title", content: "Dashboard do estabelecimento — Barbrix" },
+      { property: "og:description", content: "Resumo do dia do seu negócio." },
     ],
   }),
   component: Dashboard,
@@ -42,7 +42,7 @@ function Dashboard() {
     { label: "Agendamentos hoje", valor: String(ativos.length), icon: CalendarDays },
     { label: "Faturamento estimado", valor: brl(faturamento), icon: TrendingUp },
     { label: "Produtos vendidos", valor: String(comProduto), icon: Package },
-    { label: "Barbeiros ativos", valor: String(barbeiros.length), icon: Users },
+    { label: "Profissionais ativos", valor: String(barbeiros.length), icon: Users },
   ];
 
   return (

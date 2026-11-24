@@ -24,10 +24,10 @@ export const Route = createFileRoute("/painel/horarios")({
       { title: "Horários de atendimento — Barbrix" },
       {
         name: "description",
-        content: "Expediente por barbeiro com pausas, folgas, passo da grade, antecedência e prazo de cancelamento.",
+        content: "Expediente por profissional com pausas, folgas, passo da grade, antecedência e prazo de cancelamento.",
       },
       { property: "og:title", content: "Horários de atendimento — Barbrix" },
-      { property: "og:description", content: "Configure a disponibilidade da sua barbearia." },
+      { property: "og:description", content: "Configure a disponibilidade do seu negócio." },
     ],
   }),
   component: Horarios,
@@ -115,13 +115,13 @@ function ExpedienteBarbeiros() {
 
   return (
     <section>
-      <h2 className="font-display text-lg font-semibold">Expediente por barbeiro</h2>
+      <h2 className="font-display text-lg font-semibold">Expediente por profissional</h2>
       <p className="text-sm text-muted-foreground">
         Adicione mais de um intervalo no mesmo dia para criar a pausa de almoço (ex.: 09:00–12:00 e 14:00–19:00).
       </p>
       {barbeiros.length === 0 ? (
         <p className="mt-4 rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-          Cadastre um barbeiro em “Equipe” para configurar o expediente.
+          Cadastre um profissional em “Equipe” para configurar o expediente.
         </p>
       ) : (
         <>
@@ -232,7 +232,7 @@ function Folgas() {
           <li key={f.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
             <div className="min-w-0 flex-1">
               <p className="font-medium">
-                {f.barbeiro_id ? barbeiros.find((b) => b.id === f.barbeiro_id)?.nome ?? "Barbeiro" : "Barbearia toda"}
+                {f.barbeiro_id ? barbeiros.find((b) => b.id === f.barbeiro_id)?.nome ?? "Barbeiro" : "Estabelecimento toda"}
               </p>
               <p className="text-sm text-muted-foreground">
                 {fmt(f.inicio)} até {fmt(f.fim)}
@@ -247,7 +247,7 @@ function Folgas() {
         {legados.map((b) => (
           <li key={b.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
             <div className="min-w-0 flex-1">
-              <p className="font-medium">Barbearia toda</p>
+              <p className="font-medium">Estabelecimento toda</p>
               <p className="text-sm text-muted-foreground">
                 {dataBR(b.data)} {b.hora ?? "dia inteiro"}
                 {b.motivo ? ` · ${b.motivo}` : ""}
@@ -264,7 +264,7 @@ function Folgas() {
         open={aberto}
         onOpenChange={setAberto}
         titulo="Nova folga"
-        descricao={`Horários no fuso da barbearia (${fuso ?? "America/Fortaleza"}).`}
+        descricao={`Horários no fuso do estabelecimento (${fuso ?? "America/Fortaleza"}).`}
         onSubmit={async (f) => {
           const ini = String(f.get("inicio"));
           const fim = String(f.get("fim"));
@@ -286,7 +286,7 @@ function Folgas() {
       >
         <Campo label="Para quem">
           <select name="barbeiro" className={selectCls} defaultValue="">
-            <option value="">Barbearia toda</option>
+            <option value="">Estabelecimento toda</option>
             {barbeiros.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.nome}
@@ -318,9 +318,9 @@ function ExpedientePadrao() {
     <section>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="font-display text-lg font-semibold">Expediente padrão da barbearia</h2>
+          <h2 className="font-display text-lg font-semibold">Expediente padrão do estabelecimento</h2>
           <p className="text-sm text-muted-foreground">
-            Copiado automaticamente para cada barbeiro novo. Depois, ajuste o de cada um acima.
+            Copiado automaticamente para cada profissional novo. Depois, ajuste o de cada um acima.
           </p>
         </div>
         <Button

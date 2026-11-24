@@ -10,13 +10,13 @@ import { useTenant } from "@/lib/tenant";
 export const Route = createFileRoute("/b/$slug/loja")({
   head: ({ params }) => ({
     meta: [
-      { title: `Loja da barbearia — ${params.slug}` },
+      { title: `Loja do estabelecimento — ${params.slug}` },
       {
         name: "description",
-        content: "Pomadas, óleos e kits usados pelos barbeiros. Retire na loja ou leve no próximo corte.",
+        content: "Pomadas, óleos e kits usados pelos barbeiros. Retire na loja ou leve no próximo atendimento.",
       },
-      { property: "og:title", content: "Loja da barbearia" },
-      { property: "og:description", content: "Produtos usados pelos barbeiros, prontos para levar." },
+      { property: "og:title", content: "Loja do estabelecimento" },
+      { property: "og:description", content: "Produtos usados pelos profissionais, prontos para levar." },
     ],
   }),
   component: Loja,
@@ -45,9 +45,9 @@ function Loja() {
   return (
     <div className="space-y-8">
       <div>
-        <h2 className="font-display text-xl font-bold tracking-tight">Loja da barbearia</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">Loja do estabelecimento</h2>
         <p className="mt-1 text-sm text-muted-foreground">
-          Os mesmos produtos que os barbeiros usam na cadeira.
+          Os mesmos produtos que os profissionais usam na cadeira.
         </p>
       </div>
 
@@ -113,8 +113,8 @@ function Loja() {
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {(
               [
-                { key: "retirar", label: "Retirar na barbearia", icon: Store },
-                { key: "agendamento", label: "Levar no próximo corte", icon: ShoppingBag },
+                { key: "retirar", label: "Retirar no estabelecimento", icon: Store },
+                { key: "agendamento", label: "Levar no próximo atendimento", icon: ShoppingBag },
               ] as const
             ).map((o) => (
               <button

@@ -7,28 +7,29 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessao } from "@/lib/auth";
+import { LISTA_SEGMENTOS, termos, type Segmento } from "@/lib/segmentos";
 import { UploadFoto } from "@/components/painel/upload-foto";
 
 export const Route = createFileRoute("/onboarding")({
   head: () => ({
     meta: [
-      { title: "Criar minha barbearia — Barbrix" },
+      { title: "Criar meu estabelecimento — Barbrix" },
       {
         name: "description",
         content:
-          "Cadastre sua barbearia, equipe, serviços e produtos em poucos minutos e ative sua página de agendamento.",
+          "Cadastre seu estabelecimento, equipe, serviços e produtos em poucos minutos e ative sua página de agendamento.",
       },
-      { property: "og:title", content: "Criar minha barbearia — Barbrix" },
+      { property: "og:title", content: "Criar meu estabelecimento — Barbrix" },
       {
         property: "og:description",
-        content: "Cadastro guiado da barbearia, equipe, serviços e produtos.",
+        content: "Cadastro guiado do estabelecimento, equipe, serviços e produtos.",
       },
     ],
   }),
   component: Onboarding,
 });
 
-const passos = ["Barbearia", "Equipe", "Serviços", "Produtos", "Pronto"];
+const passos = ["Negócio", "Equipe", "Serviços", "Produtos", "Pronto"];
 
 interface Linha {
   a: string;
@@ -50,6 +51,17 @@ function Onboarding() {
   const [servicos, setServicos] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
   const [produtos, setProdutos] = useState<Linha[]>([{ a: "", b: "", c: "" }]);
   const [salvando, setSalvando] = useState(false);
+  const [segmento, setSegmento] = useState<Segmento>("barbearia");
+  const t = termos(segmento);
+  const escolherSegmento = (s: Segmento) => {
+    setSegmento(s);
+    // Sugere serviços do segmento só se a lista ainda estiver vazia.
+    setServicos((atual) =>
+      atual.some((l) => l.a.trim())
+        ? atual
+        : termos(s).sugestoes.map((x) => ({ a: x.nome, b: String(x.duracao), c: String(x.preco) })).concat(termos(s).sugestoes.length ? [] : [{ a: "", b: "", c: "" }]),
+    );
+  };
 
   useEffect(() => {
     if (!carregando && !user) {
@@ -60,7 +72,7 @@ function Onboarding() {
   const finalizar = async () => {
     if (!user) return;
     if (!nome.trim() || !slug.trim()) {
-      toast.error("Informe o nome e o endereço do link da barbearia.");
+      toast.error("Informe o nome e o endereço do link do seu negócio.");
       setPasso(0);
       return;
     }
@@ -77,6 +89,7 @@ function Onboarding() {
           cor_destaque: cor,
           endereco: endereco.trim(),
           whatsapp: whatsapp.trim(),
+          segmento,
         })
         .select("id")
         .single();
@@ -170,9 +183,21 @@ function Onboarding() {
         </div>
 
         {passo === 0 && (
-          <Section titulo="Dados da barbearia" sub="Isso vira a identidade da sua página pública.">
+          <Section titulo="Dados do negócio" sub="Isso vira a identidade da sua página pública.">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Campo label="Nome da barbearia">
+            <Campo label="Tipo de negócio">
+              <select
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                value={segmento}
+                onChange={(e) => escolherSegmento(e.target.value as Segmento)}
+              >
+                {LISTA_SEGMENTOS.map((s) => (
+                  <option key={s.segmento} value={s.segmento}>{s.rotulo}</option>
+                ))}
+              </select>
+            </Campo>
+
+              <Campo label="Nome do negócio">
                 <Input
                   value={nome}
                   placeholder="Navalha & Co."
@@ -196,7 +221,7 @@ function Onboarding() {
                     value={slug}
                     onChange={(e) => setSlug(e.target.value)}
                     className="border-0 px-0 shadow-none focus-visible:ring-0"
-                    placeholder="minha-barbearia"
+                    placeholder="meu-negocio"
                   />
                 </div>
               </Campo>
@@ -246,7 +271,7 @@ function Onboarding() {
         )}
 
         {passo === 1 && (
-          <Section titulo="Equipe" sub="Adicione os barbeiros. Cada um ganha um perfil na vitrine.">
+          <Section titulo="Equipe" sub={`Adicione os ${t.profissionais}. Cada um ganha um perfil na vitrine.`}>
             <Repetidor
               linhas={equipe}
               setLinhas={setEquipe}
@@ -284,20 +309,20 @@ function Onboarding() {
               <PartyPopper className="h-6 w-6" />
             </span>
             <h2 className="mt-5 font-display text-2xl font-bold">
-              {nome || "Sua barbearia"} está no ar!
+              {nome || "Seu negócio"} está no ar!
             </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               Seu teste grátis começou. A cobrança ainda não está ativada.
             </p>
             <p className="mt-4 rounded-xl bg-muted px-4 py-3 font-mono text-sm">
-              barbrix.com/b/{slug || "minha-barbearia"}
+              barbrix.com/b/{slug || "meu-negocio"}
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
               <Button className="rounded-full" onClick={() => navigate({ to: "/painel" })}>
                 Ir para o painel <ArrowRight className="ml-1 h-4 w-4" />
               </Button>
               <Button asChild variant="outline" className="rounded-full">
-                <Link to="/b/$slug" params={{ slug: slug || "minha-barbearia" }}>
+                <Link to="/b/$slug" params={{ slug: slug || "meu-negocio" }}>
                   Ver página pública
                 </Link>
               </Button>

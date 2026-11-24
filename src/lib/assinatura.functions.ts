@@ -21,7 +21,7 @@ async function minhaBarbearia(ctx: { supabase: any; userId: string }) {
     .order("created_at")
     .limit(1)
     .maybeSingle();
-  if (!data) throw new Error("Barbearia não encontrada.");
+  if (!data) throw new Error("Estabelecimento não encontrado.");
   const { data: assin } = await ctx.supabase
     .from("assinaturas")
     .select("*")

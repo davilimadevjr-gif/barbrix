@@ -8,8 +8,8 @@ export const Route = createFileRoute("/b/$slug/planos")({
   head: ({ params }) => ({
     meta: [
       { title: `Planos e vantagens — ${params.slug}` },
-      { name: "description", content: "Assinaturas, pacotes, cartão presente e fidelidade da barbearia." },
-      { property: "og:title", content: "Planos e vantagens da barbearia" },
+      { name: "description", content: "Assinaturas, pacotes, cartão presente e fidelidade do estabelecimento." },
+      { property: "og:title", content: "Planos e vantagens do estabelecimento" },
       { property: "og:description", content: "Economize com assinaturas e pacotes, presenteie com cartão presente e acumule pontos." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -27,7 +27,7 @@ function Planos() {
   const vazio = planos.length === 0 && !barbearia.cartao_presente_publico && !barbearia.fidelidade_ativa;
   return (
     <div className="space-y-8">
-      {vazio && <p className="py-10 text-center text-sm text-muted-foreground">Esta barbearia ainda não tem planos disponíveis.</p>}
+      {vazio && <p className="py-10 text-center text-sm text-muted-foreground">Este estabelecimento ainda não tem planos disponíveis.</p>}
       {barbearia.fidelidade_ativa && <SeloFidelidade />}
       {assinaturas.length > 0 && (
         <section>

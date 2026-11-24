@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { agendarPublico, buscarHorariosPublico } from "@/lib/publico.functions";
 import { CaptchaInvisivel, type CaptchaRef } from "@/components/captcha-invisivel";
 import { brl, dataBR, DIAS_SEMANA, diaDaSemana, diasAPartirDe, hojeISO, prazoTexto } from "@/lib/tipos";
+import { termos } from "@/lib/segmentos";
 import { useTenant } from "@/lib/tenant";
 import { FaixaVantagens, SeloFidelidade } from "@/components/vitrine-planos";
 
@@ -23,14 +24,14 @@ export const Route = createFileRoute("/b/$slug/")({
       {
         name: "description",
         content:
-          "Escolha seu barbeiro, o serviço e o horário. Leve também os produtos que o barbeiro usa.",
+          "Escolha seu profissional, o serviço e o horário. Leve também os produtos que o profissional usa.",
       },
       { property: "og:title", content: "Agende seu horário" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       {
         property: "og:description",
-        content: "Escolha barbeiro, serviço e horário em menos de um minuto.",
+        content: "Escolha profissional, serviço e horário em menos de um minuto.",
       },
     ],
   }),
@@ -41,6 +42,7 @@ function Agendar() {
   const { barbearia, barbeiros, servicos, produtos, barbeiroServicos } = useTenant();
   const { catalogo } = rotaBarbearia.useLoaderData();
   const captcha = useRef<CaptchaRef>(null);
+  const tt = termos(barbearia.segmento);
   const dias = useMemo(
     () => diasAPartirDe(hojeISO(barbearia.fuso), Math.min(14, (barbearia.antecedencia_max_dias ?? 60) + 1)),
     [barbearia.fuso, barbearia.antecedencia_max_dias],
@@ -201,7 +203,7 @@ function Agendar() {
   return (
     <div className="space-y-8">
       <section>
-        <Titulo n={1} texto="Escolha o barbeiro" />
+        <Titulo n={1} texto={`Escolha o ${tt.profissional}`} />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <button
             onClick={() => {
@@ -258,7 +260,7 @@ function Agendar() {
         {barbearia.fidelidade_ativa && <div className="mb-3"><SeloFidelidade /></div>}
         {servicos.length === 0 && (
           <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
-            Esta barbearia ainda não cadastrou serviços.
+            Este estabelecimento ainda não cadastrou serviços.
           </p>
         )}
         <div className="space-y-3">
@@ -278,7 +280,7 @@ function Agendar() {
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Clock className="h-3 w-3" /> {s.duracao} min · {s.categoria}
                   {!servicoAtendido(s.id) &&
-                    (barbeiro === "qualquer" ? " · sem barbeiro no momento" : " · este barbeiro não faz")}
+                    (barbeiro === "qualquer" ? " · sem profissional no momento" : " · este profissional não faz")}
                 </p>
               </div>
               <span className="font-display font-semibold">{brl(s.preco)}</span>
@@ -367,8 +369,8 @@ function Agendar() {
         ) : srvSemBarbeiro ? (
           <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             {barbeiro === "qualquer"
-              ? "Este serviço está sem barbeiro disponível no momento. Escolha outro serviço ou fale com a barbearia pelo WhatsApp."
-              : "Este barbeiro não faz este serviço. Escolha \"Qualquer disponível\" ou outro barbeiro."}
+              ? "Este serviço está sem profissional disponível no momento. Escolha outro serviço ou fale com o estabelecimento pelo WhatsApp."
+              : "Este profissional não faz este serviço. Escolha \"Qualquer disponível\" ou outro profissional."}
           </p>
         ) : isFetching && livresDoDia.length === 0 ? (
           <p className="p-6 text-center text-sm text-muted-foreground">Buscando horários…</p>

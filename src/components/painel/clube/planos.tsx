@@ -179,7 +179,7 @@ function EditorPlano({ tipo, plano, onFechar, onSalvo }: { tipo: Tipo; plano: Pl
             <p className="text-sm text-muted-foreground">
               {tipo === "pacote" ? "Defina o nome, o preço e a quantidade de sessões de cada serviço. As sessões valem até o fim da duração." : "Insira o nome, uma breve descrição e o preço. Durante a duração da assinatura, o número de visitas aos serviços incluídos é ILIMITADO."}
             </p>
-            <Campo label={tipo === "pacote" ? "Nome do pacote" : "Nome da assinatura"}><Input value={nome} maxLength={80} onChange={(e) => setNome(e.target.value)} placeholder={tipo === "pacote" ? "Pacote 4 cortes" : "Plano gold"} /></Campo>
+            <Campo label={tipo === "pacote" ? "Nome do pacote" : "Nome da assinatura"}><Input value={nome} maxLength={80} onChange={(e) => setNome(e.target.value)} placeholder={tipo === "pacote" ? "Pacote 4 atendimentos" : "Plano gold"} /></Campo>
             <Campo label="Descrição"><Textarea rows={4} maxLength={500} value={descricao} onChange={(e) => setDescricao(e.target.value)} /></Campo>
             <Campo label="Preço de venda (R$)"><Input inputMode="decimal" value={preco} onChange={(e) => setPreco(e.target.value)} placeholder="0,00" /></Campo>
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={ativo} onChange={(e) => setAtivo(e.target.checked)} className="h-4 w-4 accent-[var(--brand)]" /> Disponível para venda</label>

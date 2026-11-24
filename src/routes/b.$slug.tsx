@@ -13,20 +13,20 @@ export const Route = createFileRoute("/b/$slug")({
     return { catalogo: barbearia };
   },
   head: ({ loaderData }) => ({ meta: [
-    { title: `${loaderData?.catalogo.barbearia.nome ?? "Barbearia"} — Agendamento Barbrix` },
-    { name: "description", content: "Agende seu atendimento e encontre a localização da barbearia." },
-    { property: "og:title", content: `${loaderData?.catalogo.barbearia.nome ?? "Barbearia"} — Barbrix` },
-    { property: "og:description", content: "Serviços, equipe e localização da barbearia." },
+    { title: `${loaderData?.catalogo.barbearia.nome ?? "Estabelecimento"} — Agendamento Barbrix` },
+    { name: "description", content: "Agende seu atendimento e encontre a localização do estabelecimento." },
+    { property: "og:title", content: `${loaderData?.catalogo.barbearia.nome ?? "Estabelecimento"} — Barbrix` },
+    { property: "og:description", content: "Serviços, equipe e localização do estabelecimento." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
   errorComponent: () => (
     <div className="flex min-h-screen items-center justify-center px-6 text-center font-sans text-sm text-muted-foreground">
-      Não conseguimos carregar esta barbearia agora. Tente novamente em instantes.
+      Não conseguimos carregar este estabelecimento agora. Tente novamente em instantes.
     </div>
   ),
   notFoundComponent: () => (
     <div className="flex min-h-screen items-center justify-center px-6 text-center font-sans text-sm text-muted-foreground">
-      Barbearia não encontrada.
+      Estabelecimento não encontrado.
     </div>
   ),
   component: TenantLayout,
@@ -41,7 +41,7 @@ function TenantLayout() {
         <div className="max-w-sm">
           <p className="font-display text-2xl font-bold">{barbearia.nome}</p>
           <p className="mt-2 text-muted-foreground">
-            O agendamento online está indisponível no momento. Fale diretamente com a barbearia.
+            O agendamento online está indisponível no momento. Fale diretamente com o estabelecimento.
           </p>
         </div>
       </div>

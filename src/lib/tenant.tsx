@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { termos } from "./segmentos";
 import type {
   Agendamento,
   Barbearia,
@@ -352,6 +353,10 @@ export function TenantProvider({
       <div style={{ ["--brand" as string]: barbearia.cor_destaque }}>{children}</div>
     </TenantContext.Provider>
   );
+}
+
+export function useTermos() {
+  return termos(useTenant().barbearia.segmento);
 }
 
 export function useTenant() {

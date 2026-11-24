@@ -19,23 +19,23 @@ export const Route = createFileRoute("/privacidade")({
         de Dados (Lei 13.709/2018).
       </p>
       <h2>1. Papéis</h2>
-      <p>O endereço público informado pela barbearia pode ser enviado ao Google Maps para localizar o estabelecimento. O mapa carrega apenas quando solicitado. Ao abri-lo ou seguir uma rota no Google Maps, Waze ou Apple Maps, o serviço escolhido recebe dados de acesso conforme sua própria política. Não coletamos nem armazenamos a localização do cliente para essas rotas. Consulte a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de Privacidade do Google</a>.</p>
+      <p>O endereço público informado pelo estabelecimento pode ser enviado ao Google Maps para localizar o estabelecimento. O mapa carrega apenas quando solicitado. Ao abri-lo ou seguir uma rota no Google Maps, Waze ou Apple Maps, o serviço escolhido recebe dados de acesso conforme sua própria política. Não coletamos nem armazenamos a localização do cliente para essas rotas. Consulte a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de Privacidade do Google</a>.</p>
       <ul>
         <li>Cada <b>barbearia</b> é a controladora dos dados dos seus clientes.</li>
-        <li>O <b>Barbrix</b> é operador desses dados e controlador dos dados das contas das barbearias.</li>
+        <li>O <b>Barbrix</b> é operador desses dados e controlador dos dados das contas dos estabelecimentos.</li>
       </ul>
       <h2>2. Dados coletados</h2>
       <ul>
         <li><b>Clientes:</b> nome, WhatsApp, histórico de agendamentos (serviço, barbeiro, data, valor) e conversas com a barbearia ou com o assistente.</li>
-        <li><b>Barbearias:</b> nome e e-mail do responsável, dados da barbearia, fotos e logo enviadas, equipe, serviços, produtos e dados de assinatura.</li>
+        <li><b>Estabelecimentos:</b> nome e e-mail do responsável, dados do estabelecimento, fotos e logo enviadas, equipe, serviços, produtos e dados de assinatura.</li>
         <li><b>Segurança:</b> um código derivado do endereço IP (não guardamos o IP em si) e o número de tentativas de agendamento, para evitar abuso. Esses registros são usados só para limitar tentativas.</li>
       </ul>
       <h2>3. Para que usamos</h2>
       <ul>
         <li>Registrar, confirmar, lembrar e gerenciar agendamentos.</li>
-        <li>Enviar avisos de novo agendamento para a barbearia.</li>
+        <li>Enviar avisos de novo agendamento para o estabelecimento.</li>
         <li>Prevenir fraude e uso abusivo (captcha e limite de tentativas).</li>
-        <li>Cobrar a assinatura das barbearias.</li>
+        <li>Cobrar a assinatura dos estabelecimentos.</li>
       </ul>
       <p>Bases legais: execução de contrato, legítimo interesse (segurança) e consentimento quando exigido.</p>
       <h2>4. Operadores (com quem compartilhamos)</h2>
@@ -60,13 +60,13 @@ export const Route = createFileRoute("/privacidade")({
       </p>
       <h2>6. Armazenamento no aparelho</h2>
       <p>
-        O painel das barbearias guarda a sessão de login no navegador para manter você conectado.
+        O painel dos estabelecimentos guarda a sessão de login no navegador para manter você conectado.
         O app instalável guarda arquivos do próprio app para funcionar mais rápido. A página de
         agendamento carrega o captcha da Cloudflare, que pode processar dados técnicos do navegador.
       </p>
       <h2>7. Por quanto tempo</h2>
       <p>
-        Dados de agendamento ficam guardados enquanto a barbearia mantiver a conta ou pelo prazo
+        Dados de agendamento ficam guardados enquanto o estabelecimento mantiver a conta ou pelo prazo
         exigido por lei. Registros de tentativas são usados por uma hora para o limite e podem ser
         apagados depois.
       </p>
@@ -77,7 +77,7 @@ export const Route = createFileRoute("/privacidade")({
       </p>
       <h2>9. Segurança</h2>
       <p>
-        Cada barbearia só acessa os próprios dados. Usamos conexões criptografadas, controle de
+        Cada estabelecimento só acessa os próprios dados. Usamos conexões criptografadas, controle de
         acesso por conta e limites contra abuso.
       </p>
       <h2>10. Contato do encarregado (DPO)</h2>

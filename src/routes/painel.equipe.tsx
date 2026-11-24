@@ -4,6 +4,7 @@ import { AlertTriangle, Pencil, Plus, Star, Trash2 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
+import { termos } from "@/lib/segmentos";
 import { PageHeader } from "@/components/painel/page-header";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSituacao } from "@/lib/assinatura";
@@ -22,10 +23,10 @@ export const Route = createFileRoute("/painel/equipe")({
       { title: "Equipe — Barbrix" },
       {
         name: "description",
-        content: "Gerencie os barbeiros da sua equipe, especialidades e horários de trabalho.",
+        content: "Gerencie os profissionais da sua equipe, especialidades e horários de trabalho.",
       },
       { property: "og:title", content: "Equipe — Barbrix" },
-      { property: "og:description", content: "Barbeiros, especialidades e horários." },
+      { property: "og:description", content: "Profissionais, especialidades e horários." },
     ],
   }),
   component: Equipe,
@@ -66,20 +67,20 @@ function Equipe() {
     <>
       <PageHeader
         titulo="Equipe"
-        sub={`${barbeiros.length} barbeiros na vitrine${maxBarb !== null ? ` · limite do plano: ${maxBarb} ativos` : ""}.`}
+        sub={`${barbeiros.length} ${termos(barbearia.segmento).profissionais} na vitrine${maxBarb !== null ? ` · limite do plano: ${maxBarb} ativos` : ""}.`}
         acao={
           noLimite ? (
             <BotaoUpgrade texto="Limite atingido — fazer upgrade para o Pro" />
           ) : (
             <Button className="rounded-full" onClick={() => abrir(null)}>
-              <Plus className="mr-1.5 h-4 w-4" /> Adicionar barbeiro
+              <Plus className="mr-1.5 h-4 w-4" /> Adicionar profissional
             </Button>
           )
         }
       />
       {barbeiros.length === 0 && (
         <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-          Nenhum barbeiro cadastrado ainda.
+          Nenhum profissional cadastrado ainda.
         </p>
       )}
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
@@ -149,8 +150,8 @@ function Equipe() {
       <FormDialog
         open={aberto}
         onOpenChange={setAberto}
-        titulo={editando ? "Editar barbeiro" : "Adicionar barbeiro"}
-        descricao="Esses dados aparecem na página pública da barbearia."
+        titulo={editando ? "Editar profissional" : "Adicionar profissional"}
+        descricao="Esses dados aparecem na página pública do estabelecimento."
         onSubmit={async (f) => {
           const novo = !editando;
           const id = await salvarBarbeiro({
@@ -165,7 +166,7 @@ function Equipe() {
             horarios: String(f.get("horarios") ?? ""),
             portfolio: editando?.portfolio ?? [],
           }).catch((e: { message?: string }) => {
-            toast.error(e?.message || "Não foi possível salvar o barbeiro");
+            toast.error(e?.message || "Não foi possível salvar o profissional");
             return null;
           });
           if (!id) return;
@@ -173,7 +174,7 @@ function Equipe() {
           await definirServicosDoBarbeiro(id, faz).catch(() => toast.error("Não foi possível salvar os serviços"));
           setAberto(false);
           toast.success(
-            novo ? "Barbeiro adicionado com o expediente padrão da barbearia" : "Barbeiro atualizado",
+            novo ? "Profissional adicionado com o expediente padrão do estabelecimento" : "Profissional atualizado",
           );
         }}
       >
@@ -205,7 +206,7 @@ function Equipe() {
           key={editando?.id ?? "novo-barbeiro"}
           name="foto"
           pasta="barbeiros"
-          label="Foto do barbeiro"
+          label="Foto do profissional"
           valor={editando?.foto ?? ""}
         />
         <Campo label="Especialidades (separadas por vírgula)">
@@ -238,12 +239,12 @@ function Equipe() {
       <ConfirmDialog
         open={!!excluir}
         onOpenChange={(v) => !v && setExcluir(null)}
-        titulo="Excluir barbeiro?"
+        titulo="Excluir profissional?"
         descricao={`${excluir?.nome} sai da vitrine pública e da agenda.`}
         onConfirm={() => {
           if (excluir) removerBarbeiro(excluir.id);
           setExcluir(null);
-          toast.success("Barbeiro excluído");
+          toast.success("Profissional excluído");
         }}
       />
     </>

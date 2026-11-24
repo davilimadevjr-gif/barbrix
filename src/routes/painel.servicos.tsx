@@ -17,7 +17,7 @@ export const Route = createFileRoute("/painel/servicos")({
       { title: "Serviços — Barbrix" },
       {
         name: "description",
-        content: "Cadastre e edite serviços da barbearia com preço, duração e categoria.",
+        content: "Cadastre e edite serviços do estabelecimento com preço, duração e categoria.",
       },
       { property: "og:title", content: "Serviços — Barbrix" },
       { property: "og:description", content: "Preço, duração e categoria dos serviços." },
@@ -78,7 +78,7 @@ function Servicos() {
               </p>
               {qtdBarbeiros(s.id) === 0 && (
                 <p className="mt-2 flex items-center gap-1.5 rounded-xl bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
-                  <AlertTriangle className="h-4 w-4" /> Nenhum barbeiro faz este serviço — clientes não verão
+                  <AlertTriangle className="h-4 w-4" /> Nenhum profissional faz este serviço — clientes não verão
                   horários. Edite para escolher.
                 </p>
               )}
@@ -157,7 +157,7 @@ function Servicos() {
           <p className="text-sm font-medium">Quem faz este serviço</p>
           <p className="text-xs text-muted-foreground">Preço próprio é opcional; em branco usa o preço do serviço.</p>
           {barbeiros.length === 0 && (
-            <p className="mt-2 text-sm text-muted-foreground">Cadastre barbeiros em “Equipe”.</p>
+            <p className="mt-2 text-sm text-muted-foreground">Cadastre profissionais em “Equipe”.</p>
           )}
           <div className="mt-2 space-y-2">
             {barbeiros.map((b) => {

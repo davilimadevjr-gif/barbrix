@@ -14,9 +14,9 @@ import { useTenant } from "@/lib/tenant";
 export const Route = createFileRoute("/painel/comissoes")({
   head: () => ({
     meta: [
-      { title: "Comissões dos barbeiros — Barbrix" },
-      { name: "description", content: "Defina o percentual de cada barbeiro e acompanhe comissões a pagar e pagas." },
-      { property: "og:title", content: "Comissões dos barbeiros — Barbrix" },
+      { title: "Comissões dos profissionais — Barbrix" },
+      { name: "description", content: "Defina o percentual de cada profissional e acompanhe comissões a pagar e pagas." },
+      { property: "og:title", content: "Comissões dos profissionais — Barbrix" },
       { property: "og:description", content: "Percentual individual, cálculo automático e histórico de comissões." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -50,7 +50,7 @@ function Comissoes() {
   const recarregar = () => qc.invalidateQueries({ queryKey: ["comissoes", barbearia.id] });
 
   if (!isPending && rel?.bloqueado) {
-    return (<><PageHeader titulo="Comissões" sub="Comissões dos barbeiros" />
+    return (<><PageHeader titulo="Comissões" sub="Comissões dos profissionais" />
       <div className="rounded-2xl border border-border bg-card p-8 text-center">
         <BadgePercent className="mx-auto h-9 w-9 text-brand" />
         <p className="mt-3 font-display text-lg font-semibold">Comissão automática faz parte do plano Pro</p>
@@ -71,7 +71,7 @@ function Comissoes() {
 
   return (
     <>
-      <PageHeader titulo="Comissões dos barbeiros" sub={dono ? "Defina o percentual de cada profissional e controle o que pagar." : "Suas comissões no período."}
+      <PageHeader titulo="Comissões dos profissionais" sub={dono ? "Defina o percentual de cada profissional e controle o que pagar." : "Suas comissões no período."}
         acao={<Button variant="outline" className="rounded-full" onClick={exportar}><Download className="mr-1.5 h-4 w-4" /> Exportar CSV</Button>} />
 
       <div className="mb-5 flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4">
@@ -92,13 +92,13 @@ function Comissoes() {
         <Kpi t="Comissões no período" v={r["comissoes"]} />
         <Kpi t="A pagar" v={r["a_pagar"]} destaque />
         <Kpi t="Já pagas" v={r["pagas"]} />
-        <Kpi t="Ficou para a barbearia" v={r["barbearia"]} />
+        <Kpi t="Ficou para o estabelecimento" v={r["barbearia"]} />
       </div>
 
       <Tabs defaultValue="equipe">
         <TabsList><TabsTrigger value="equipe">{dono ? "Equipe e percentuais" : "Resumo"}</TabsTrigger><TabsTrigger value="historico">Histórico</TabsTrigger></TabsList>
         <TabsContent value="equipe" className="mt-4 space-y-3">
-          {(rel?.por_barbeiro ?? []).length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum barbeiro cadastrado.</p>}
+          {(rel?.por_barbeiro ?? []).length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum profissional cadastrado.</p>}
           {(rel?.por_barbeiro ?? []).map((b) => <CartaoBarbeiro key={b.id} b={b} dono={dono} inicio={inicio} fim={fim} barbeariaId={barbearia.id} aoMudar={recarregar} />)}
           <p className="text-xs text-muted-foreground">A comissão é calculada sobre o valor cobrado pelo serviço (sem produtos) quando o atendimento é concluído e tem forma de pagamento. Mudar o percentual vale só para os próximos atendimentos.</p>
         </TabsContent>

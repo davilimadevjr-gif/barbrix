@@ -21,7 +21,7 @@ export const Route = createFileRoute("/painel/financeiro")({
   head: () => ({
     meta: [
       { title: "Dashboard financeiro — Barbrix" },
-      { name: "description", content: "Dashboard de receitas, despesas, resultado e desempenho da barbearia com gráficos e comparação por período." },
+      { name: "description", content: "Dashboard de receitas, despesas, resultado e desempenho do estabelecimento com gráficos e comparação por período." },
       { property: "og:title", content: "Dashboard financeiro — Barbrix" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -156,7 +156,7 @@ function Financeiro() {
   if (rel?.bloqueado) {
     return (
       <>
-        <PageHeader titulo="Financeiro" sub="Relatórios da barbearia" />
+        <PageHeader titulo="Financeiro" sub="Relatórios do estabelecimento" />
         <div className="rounded-2xl border border-border bg-card p-8 text-center">
           <p className="font-display text-lg font-semibold">Relatórios fazem parte do plano Pro</p>
           <p className="mt-1 text-sm text-muted-foreground">Mude de plano em Assinatura para liberar o Financeiro.</p>
@@ -411,7 +411,7 @@ function Financeiro() {
         qc.invalidateQueries({ queryKey: ["pedidos"] }); qc.invalidateQueries({ queryKey: ["fin"] }); void recarregar();
       }}>
         <Campo label="Cliente (opcional)"><Input name="cliente" /></Campo>
-        <Campo label="Barbeiro que vendeu">
+        <Campo label="Profissional que vendeu">
           <select name="vendedor" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
             <option value="">Nenhum</option>{barbeiros.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
           </select>

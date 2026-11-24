@@ -17,7 +17,7 @@ export function LocalizacaoBarbearia({ barbearia }: { barbearia: Pick<Barbearia,
   const copiar = async () => {
     try { await navigator.clipboard.writeText(barbearia.endereco); toast.success("Endereço copiado"); } catch { toast.error("Não foi possível copiar o endereço."); }
   };
-  return <section aria-label="Localização da barbearia" className="mt-8 border-t border-border pt-6">
+  return <section aria-label="Localização do estabelecimento" className="mt-8 border-t border-border pt-6">
     <div className="flex items-center justify-between gap-3">
       <div><h2 className="flex items-center gap-2 font-display text-lg font-semibold"><MapPin className="h-5 w-5 text-brand" /> Como chegar</h2><p className="mt-1 text-sm text-muted-foreground break-words">{barbearia.endereco}</p></div>
       <div className="flex shrink-0 gap-1">

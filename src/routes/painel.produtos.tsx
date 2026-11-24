@@ -23,7 +23,7 @@ export const Route = createFileRoute("/painel/produtos")({
       { title: "Produtos — Barbrix" },
       {
         name: "description",
-        content: "Gerencie a loja da barbearia: preço, estoque e comissão do barbeiro.",
+        content: "Gerencie a loja do estabelecimento: preço, estoque e comissão do profissional.",
       },
       { property: "og:title", content: "Produtos — Barbrix" },
       { property: "og:description", content: "Preço, estoque e comissão por produto." },
@@ -107,7 +107,7 @@ function Produtos() {
                 <span className="font-display font-bold text-[var(--brand)]">{brl(l.lucroPotencial)}</span>
               </div>
               <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-                <UserRound className="h-3.5 w-3.5" /> {resp ? `Responsável: ${resp.nome}` : "Sem barbeiro responsável"} · Comissão {p.comissao_barbeiro}%
+                <UserRound className="h-3.5 w-3.5" /> {resp ? `Responsável: ${resp.nome}` : "Sem profissional responsável"} · Comissão {p.comissao_barbeiro}%
               </p>
               <div className="mt-4 flex gap-2">
                 <Button variant="outline" className="flex-1 rounded-full" onClick={() => abrir(p)}>
@@ -187,7 +187,7 @@ function Produtos() {
         </div>
         <PreviaLucro custo={calc.custo} venda={calc.venda} estoque={calc.estoque} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <Campo label="Barbeiro responsável">
+          <Campo label="Profissional responsável">
             <select name="responsavel" defaultValue={editando?.barbeiro_responsavel_id ?? ""} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
               <option value="">Nenhum</option>
               {barbeiros.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
@@ -320,7 +320,7 @@ function RelatorioProdutos({ barbeariaId }: { barbeariaId: string }) {
             <Lista titulo="Mais vendidos" itens={maisVendidos.map((p) => [p.nome, `${p.quantidade} un. · ${brl(Number(p.faturamento))}`])} />
             <Lista titulo="Maior margem" itens={maioresMargens.map((p) => [p.nome, `${p.margem}% · lucro ${brl(Number(p.lucro))}`])} />
             <div className="rounded-2xl border border-border bg-card p-5">
-              <h3 className="mb-3 font-display font-semibold">Barbeiros nas vendas</h3>
+              <h3 className="mb-3 font-display font-semibold">Profissionais nas vendas</h3>
               {!rel.por_barbeiro.length ? <p className="text-sm text-muted-foreground">Nenhuma venda no período.</p> : (
                 <ul className="space-y-3 text-sm">
                   {rel.por_barbeiro.map((b) => (

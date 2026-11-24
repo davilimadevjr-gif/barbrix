@@ -20,9 +20,9 @@ export function AvisosAgenda() {
       <ul className="mt-2 list-disc space-y-1 pl-6">
         {semBarbeiro.map((s) => (
           <li key={s.id}>
-            Serviço “{s.nome}” não tem nenhum barbeiro.{" "}
+            Serviço “{s.nome}” não tem nenhum profissional.{" "}
             <Link to="/painel/servicos" className="font-medium underline">
-              Escolher barbeiros
+              Escolher profissionais
             </Link>
           </li>
         ))}

@@ -18,7 +18,7 @@ export const salvarConexaoWA = createServerFn({ method: "POST" })
   }).parse(i))
   .handler(async ({ data, context }) => {
     const b = await minhaBarbearia(context as Ctx);
-    if (!b) return { ok: false, erro: "Barbearia não encontrada." };
+    if (!b) return { ok: false, erro: "Estabelecimento não encontrado." };
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const { chamarGraph, cifrar, decifrar } = await import("./whatsapp.server");
     const { data: atual } = await db.from("whatsapp_config").select("token_cifrado").eq("barbearia_id", b).maybeSingle();
@@ -27,7 +27,7 @@ export const salvarConexaoWA = createServerFn({ method: "POST" })
     const r = await chamarGraph(token, `${data.phone_number_id}?fields=display_phone_number,verified_name`);
     if (!r.ok) return { ok: false, erro: `A Meta recusou: ${((r.corpo["error"] as { message?: string }) ?? {}).message ?? r.status}` };
     const { data: outro } = await db.from("whatsapp_config").select("barbearia_id").eq("phone_number_id", data.phone_number_id).neq("barbearia_id", b).maybeSingle();
-    if (outro) return { ok: false, erro: "Este número já está conectado a outra barbearia." };
+    if (outro) return { ok: false, erro: "Este número já está conectado a outro estabelecimento." };
     const { error } = await db.from("whatsapp_config").upsert({
       barbearia_id: b, phone_number_id: data.phone_number_id, waba_id: data.waba_id, token_cifrado: await cifrar(token),
       numero_exibicao: String(r.corpo["display_phone_number"] ?? ""), verificado_em: new Date().toISOString(), ultimo_erro: null, updated_at: new Date().toISOString(),
@@ -43,7 +43,7 @@ export const testarConexaoWA = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const b = await minhaBarbearia(context as Ctx);
-    if (!b) return { ok: false, erro: "Barbearia não encontrada." };
+    if (!b) return { ok: false, erro: "Estabelecimento não encontrado." };
     const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
     const { chamarGraph, decifrar } = await import("./whatsapp.server");
     const { data: cfg } = await db.from("whatsapp_config").select("*").eq("barbearia_id", b).maybeSingle();
@@ -107,7 +107,7 @@ export const modelosWA = createServerFn({ method: "POST" })
   .inputValidator((i) => z.object({ reenviar: z.enum(["barbrix_lembrete", "barbrix_lembrete_aviso", "barbrix_retomada"]).optional() }).parse(i))
   .handler(async ({ data, context }) => {
     const b = await minhaBarbearia(context as Ctx);
-    if (!b) return { ok: false, erro: "Barbearia não encontrada." };
+    if (!b) return { ok: false, erro: "Estabelecimento não encontrado." };
     const { sincronizarModelos } = await import("./whatsapp.server");
     if (data.reenviar) {
       const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");

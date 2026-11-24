@@ -23,7 +23,7 @@ export const Route = createFileRoute("/painel/atendente")({
   head: () => ({
     meta: [
       { title: "Atendente IA — Barbrix" },
-      { name: "description", content: "Configure o Atendente IA da barbearia e teste no simulador de conversa." },
+      { name: "description", content: "Configure o Atendente IA do estabelecimento e teste no simulador de conversa." },
       { property: "og:title", content: "Atendente IA — Barbrix" },
       { property: "og:description", content: "Personalidade, regras e simulador do Atendente IA." },
     ],

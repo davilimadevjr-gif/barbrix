@@ -11,9 +11,9 @@ export const Route = createFileRoute("/admin")({
   head: () => ({
     meta: [
       { title: "Super Admin — Barbrix" },
-      { name: "description", content: "Visão interna das barbearias assinantes do Barbrix." },
+      { name: "description", content: "Visão interna dos estabelecimentos assinantes do Barbrix." },
       { property: "og:title", content: "Super Admin — Barbrix" },
-      { property: "og:description", content: "Visão interna das barbearias assinantes." },
+      { property: "og:description", content: "Visão interna dos estabelecimentos assinantes." },
       { name: "robots", content: "noindex" },
     ],
   }),

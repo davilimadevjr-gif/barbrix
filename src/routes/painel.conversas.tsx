@@ -18,7 +18,7 @@ export const Route = createFileRoute("/painel/conversas")({
   head: () => ({
     meta: [
       { title: "Conversas — Barbrix" },
-      { name: "description", content: "Caixa de conversas do WhatsApp da barbearia, com respostas da equipe e da IA." },
+      { name: "description", content: "Caixa de conversas do WhatsApp do estabelecimento, com respostas da equipe e da IA." },
       { property: "og:title", content: "Conversas — Barbrix" },
       { property: "og:description", content: "Converse com clientes pelo WhatsApp direto do painel." },
     ],

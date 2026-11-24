@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { UploadFoto } from "@/components/painel/upload-foto";
 import { useTenant } from "@/lib/tenant";
+import { LISTA_SEGMENTOS } from "@/lib/segmentos";
 import { FUSO_PADRAO, FUSOS_BR } from "@/lib/tipos";
 import { LogoBarbearia } from "@/components/logo-barbearia";
 import { IconesRedes } from "@/components/redes-sociais";
@@ -27,7 +28,7 @@ export const Route = createFileRoute("/painel/personalizacao")({
           "Ajuste logo, banner e cor de destaque e veja o resultado ao vivo na página pública.",
       },
       { property: "og:title", content: "Personalização — Barbrix" },
-      { property: "og:description", content: "Logo, banner e cor de destaque da barbearia." },
+      { property: "og:description", content: "Logo, banner e cor de destaque do estabelecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -59,6 +60,7 @@ function Personalizacao() {
     whatsapp: barbearia.whatsapp,
     cor_destaque: barbearia.cor_destaque,
     fuso: barbearia.fuso ?? FUSO_PADRAO,
+    segmento: barbearia.segmento ?? "barbearia",
   });
   const inicial = (barbearia.redes_sociais ?? {}) as RedesSociais;
   const [redes, setRedes] = useState<RedesSociais>({ ...inicial, outro: inicial.outro ?? { nome: "", url: "" } });
@@ -139,7 +141,7 @@ function Personalizacao() {
           </Campo>
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo label="Endereço">
-              <Input aria-label="Endereço da barbearia" maxLength={300} placeholder="Rua, número, bairro, cidade e CEP" value={form.endereco} onChange={(e) => setForm(f => ({ ...f, endereco: e.target.value, google_place_id: "", localizacao_endereco: "" }))} />
+              <Input aria-label="Endereço do estabelecimento" maxLength={300} placeholder="Rua, número, bairro, cidade e CEP" value={form.endereco} onChange={(e) => setForm(f => ({ ...f, endereco: e.target.value, google_place_id: "", localizacao_endereco: "" }))} />
             </Campo>
             <Campo label="WhatsApp">
               <Input value={form.whatsapp} onChange={(e) => set("whatsapp", e.target.value)} />
@@ -180,6 +182,17 @@ function Personalizacao() {
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
+            <Campo label="Tipo de negócio">
+              <select
+                className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+                value={form.segmento}
+                onChange={(e) => set("segmento", e.target.value)}
+              >
+                {LISTA_SEGMENTOS.map((s) => (
+                  <option key={s.segmento} value={s.segmento}>{s.rotulo}</option>
+                ))}
+              </select>
+            </Campo>
             <Campo label="Fuso horário">
               <select
                 className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
@@ -264,7 +277,7 @@ function Personalizacao() {
             {form.banner ? (
               <img
                 src={form.banner}
-                alt="Banner da barbearia"
+                alt="Banner do estabelecimento"
                 loading="lazy"
                 className="h-24 w-full object-cover"
               />

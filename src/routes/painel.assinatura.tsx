@@ -24,7 +24,7 @@ export const Route = createFileRoute("/painel/assinatura")({
   head: () => ({
     meta: [
       { title: "Assinatura — Barbrix" },
-      { name: "description", content: "Plano atual, próxima cobrança, faturas e gestão da assinatura da barbearia." },
+      { name: "description", content: "Plano atual, próxima cobrança, faturas e gestão da assinatura do estabelecimento." },
       { property: "og:title", content: "Assinatura — Barbrix" },
       { property: "og:description", content: "Plano atual, faturas e gestão da assinatura." },
       { property: "og:type", content: "website" },
@@ -40,7 +40,7 @@ const planos: { id: PlanoPago; nome: string; preco: number; itens: string[] }[] 
     id: "mensal",
     nome: "Mensal",
     preco: 50,
-    itens: ["Agenda ilimitada", "Página pública", "Até 5 barbeiros ativos", "Loja de produtos", "Suporte por WhatsApp"],
+    itens: ["Agenda ilimitada", "Página pública", "Até 5 profissionais ativos", "Loja de produtos", "Suporte por WhatsApp"],
   },
   {
     id: "pro",
@@ -48,7 +48,7 @@ const planos: { id: PlanoPago; nome: string; preco: number; itens: string[] }[] 
     preco: 120,
     itens: [
       "Tudo do Mensal",
-      "Barbeiros ilimitados",
+      "Profissionais ilimitados",
       "Relatórios de faturamento",
       "Comissão automática por produto",
       "Multi-unidades",
@@ -163,7 +163,7 @@ function Assinatura() {
   return (
     <>
       <PaymentTestModeBanner />
-      <PageHeader titulo="Assinatura" sub="Plano da sua barbearia no Barbrix." />
+      <PageHeader titulo="Assinatura" sub="Plano do seu negócio no Barbrix." />
       {s?.acesso === "leitura" && !a?.stripe_subscription_id && (
         <div className="mb-5 rounded-2xl border border-brand bg-brand-soft p-4 text-sm">
           Falta só o pagamento. Escolha um plano para liberar seu painel e sua página de agendamento.
@@ -188,7 +188,7 @@ function Assinatura() {
             <CreditCard className="h-6 w-6 shrink-0 text-muted-foreground" />
           </div>
           <ul className="mt-6 grid gap-2 text-sm sm:grid-cols-2">
-            {(infoPlano?.itens ?? ["Todos os recursos liberados durante o teste", "Barbeiros ilimitados no teste"]).map((i) => (
+            {(infoPlano?.itens ?? ["Todos os recursos liberados durante o teste", "Profissionais ilimitados no teste"]).map((i) => (
               <li key={i} className="flex gap-2">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {i}
               </li>

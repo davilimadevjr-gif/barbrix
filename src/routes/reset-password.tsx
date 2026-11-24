@@ -12,7 +12,7 @@ export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
       { title: "Criar nova senha — Barbrix" },
-      { name: "description", content: "Defina uma nova senha para acessar o painel da sua barbearia." },
+      { name: "description", content: "Defina uma nova senha para acessar o painel do seu negócio." },
       { property: "og:title", content: "Criar nova senha — Barbrix" },
       { property: "og:description", content: "Defina uma nova senha para sua conta Barbrix." },
       { property: "og:type", content: "website" },

@@ -18,7 +18,7 @@ export const Route = createFileRoute("/agendamento/$token")({
   head: () => ({
     meta: [
       { title: "Meu agendamento — Barbrix" },
-      { name: "description", content: "Veja, cancele ou remarque seu horário na barbearia." },
+      { name: "description", content: "Veja, cancele ou remarque seu horário no estabelecimento." },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Meu agendamento — Barbrix" },
       { property: "og:description", content: "Veja, cancele ou remarque seu horário." },

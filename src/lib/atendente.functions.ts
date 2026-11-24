@@ -22,7 +22,7 @@ export const simularMensagem = createServerFn({ method: "POST" })
       .order("created_at")
       .limit(1)
       .maybeSingle();
-    if (!b) return { ok: false, erro: "Barbearia não encontrada." };
+    if (!b) return { ok: false, erro: "Estabelecimento não encontrado." };
     const { processarTurno } = await import("./atendente.server");
     return processarTurno({ barbeariaId: b.id, canal: "simulador", ...data });
   });

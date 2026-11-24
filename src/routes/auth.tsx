@@ -23,10 +23,10 @@ export const Route = createFileRoute("/auth")({
       { title: "Entrar — Barbrix" },
       {
         name: "description",
-        content: "Acesse o painel da sua barbearia no Barbrix ou crie sua conta gratuitamente.",
+        content: "Acesse o painel do seu negócio no Barbrix ou crie sua conta gratuitamente.",
       },
       { property: "og:title", content: "Entrar — Barbrix" },
-      { property: "og:description", content: "Acesse o painel da sua barbearia." },
+      { property: "og:description", content: "Acesse o painel do seu negócio." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -147,7 +147,7 @@ function Auth() {
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 {modo === "entrar"
-                  ? "Acesse a agenda, a equipe e a loja da sua barbearia."
+                  ? "Acesse a agenda, a equipe e a loja do seu negócio."
                   : modo === "criar"
                     ? "Leva menos de um minuto para começar."
                     : "Informe seu e-mail e enviaremos um link para criar uma nova senha."}

@@ -688,7 +688,7 @@ export function ConfigAgenda({ aberto, onFechar, prefs, onPrefs }: { aberto: boo
                 <MiniColunas n={5} />
               </CartaoOpcao>
             </div>
-            <p className="mt-2 text-xs text-muted-foreground">Tela cheia deixa as colunas largas com rolagem lateral; ajustar à tela mostra todos os barbeiros de uma vez.</p>
+            <p className="mt-2 text-xs text-muted-foreground">Tela cheia deixa as colunas largas com rolagem lateral; ajustar à tela mostra todos os profissionais de uma vez.</p>
           </div>
           <div>
             <p className="mb-3 text-sm font-semibold">Esquema de cores</p>
@@ -850,7 +850,7 @@ export function DetalheAgendamento({
                 >
                   <Heart className={`h-6 w-6 ${extra.solicitado ? "fill-destructive text-destructive" : ""}`} />
                 </button>
-                <span className="text-sm font-semibold">Barbeiro solicitado pelo cliente</span>
+                <span className="text-sm font-semibold">Profissional solicitado pelo cliente</span>
               </label>
 
               {/* Status */}
