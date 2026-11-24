@@ -1,4 +1,5 @@
-import { type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { Loader2 } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -32,10 +33,13 @@ export function FormDialog({
   onOpenChange: (v: boolean) => void;
   titulo: string;
   descricao?: string;
-  onSubmit: (form: FormData) => void;
+  onSubmit: (form: FormData) => void | Promise<unknown>;
   children: ReactNode;
   submitLabel?: string;
 }) {
+  // Trava contra toque duplo: o ref bloqueia na hora, o state mostra o carregando.
+  const enviandoRef = useRef(false);
+  const [enviando, setEnviando] = useState(false);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
@@ -45,9 +49,17 @@ export function FormDialog({
         </DialogHeader>
         <form
           className="space-y-4"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            onSubmit(new FormData(e.currentTarget));
+            if (enviandoRef.current) return;
+            enviandoRef.current = true;
+            setEnviando(true);
+            try {
+              await onSubmit(new FormData(e.currentTarget));
+            } finally {
+              enviandoRef.current = false;
+              setEnviando(false);
+            }
           }}
         >
           {children}
@@ -60,7 +72,8 @@ export function FormDialog({
             >
               Cancelar
             </Button>
-            <Button type="submit" className="rounded-full">
+            <Button type="submit" className="rounded-full" disabled={enviando} aria-busy={enviando}>
+              {enviando && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               {submitLabel}
             </Button>
           </DialogFooter>
@@ -81,8 +94,10 @@ export function ConfirmDialog({
   onOpenChange: (v: boolean) => void;
   titulo: string;
   descricao: string;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<unknown>;
 }) {
+  const enviandoRef = useRef(false);
+  const [enviando, setEnviando] = useState(false);
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -92,7 +107,25 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel className="rounded-full">Cancelar</AlertDialogCancel>
-          <AlertDialogAction className="rounded-full" onClick={onConfirm}>
+          <AlertDialogAction
+            className="rounded-full"
+            disabled={enviando}
+            aria-busy={enviando}
+            onClick={async (e) => {
+              e.preventDefault();
+              if (enviandoRef.current) return;
+              enviandoRef.current = true;
+              setEnviando(true);
+              try {
+                await onConfirm();
+              } finally {
+                enviandoRef.current = false;
+                setEnviando(false);
+                onOpenChange(false);
+              }
+            }}
+          >
+            {enviando && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             Excluir
           </AlertDialogAction>
         </AlertDialogFooter>
