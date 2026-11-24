@@ -20,6 +20,10 @@ export type Database = {
           barbeiro_id: string | null
           cliente: string
           cliente_whatsapp: string
+          comissao_base: number | null
+          comissao_paga_em: string | null
+          comissao_percentual: number | null
+          comissao_valor: number | null
           created_at: string
           data_hora: string
           encaixe: boolean
@@ -41,6 +45,10 @@ export type Database = {
           barbeiro_id?: string | null
           cliente: string
           cliente_whatsapp?: string
+          comissao_base?: number | null
+          comissao_paga_em?: string | null
+          comissao_percentual?: number | null
+          comissao_valor?: number | null
           created_at?: string
           data_hora: string
           encaixe?: boolean
@@ -62,6 +70,10 @@ export type Database = {
           barbeiro_id?: string | null
           cliente?: string
           cliente_whatsapp?: string
+          comissao_base?: number | null
+          comissao_paga_em?: string | null
+          comissao_percentual?: number | null
+          comissao_valor?: number | null
           created_at?: string
           data_hora?: string
           encaixe?: boolean
@@ -465,6 +477,7 @@ export type Database = {
           ativo: boolean
           avaliacao: number
           barbearia_id: string
+          comissao_percentual: number
           created_at: string
           especialidades: string[]
           foto: string
@@ -478,6 +491,7 @@ export type Database = {
           ativo?: boolean
           avaliacao?: number
           barbearia_id: string
+          comissao_percentual?: number
           created_at?: string
           especialidades?: string[]
           foto?: string
@@ -491,6 +505,7 @@ export type Database = {
           ativo?: boolean
           avaliacao?: number
           barbearia_id?: string
+          comissao_percentual?: number
           created_at?: string
           especialidades?: string[]
           foto?: string
@@ -2042,6 +2057,15 @@ export type Database = {
         Args: { _barbearia_id: string; _fim: string; _inicio: string }
         Returns: Json
       }
+      comissoes_relatorio: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id?: string
+          _fim: string
+          _inicio: string
+        }
+        Returns: Json
+      }
       configurar_cartao_presente: {
         Args: { _ativo: boolean; _valores: number[] }
         Returns: undefined
@@ -2059,6 +2083,10 @@ export type Database = {
           _slug: string
           _whatsapp: string
         }
+        Returns: Json
+      }
+      definir_comissao_barbeiro: {
+        Args: { _barbeiro_id: string; _percentual: number }
         Returns: Json
       }
       detalhes_agendamento: {
@@ -2183,6 +2211,15 @@ export type Database = {
         }
       }
       owns_barbearia: { Args: { _barbearia_id: string }; Returns: boolean }
+      pagar_comissoes: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id: string
+          _fim: string
+          _inicio: string
+        }
+        Returns: Json
+      }
       painel_atualizar_status: {
         Args: { _id: string; _status: string }
         Returns: Json

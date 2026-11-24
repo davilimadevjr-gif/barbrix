@@ -25,6 +25,7 @@ import { Route as PainelAssinaturaRouteImport } from './routes/painel.assinatura
 import { Route as PainelAtendenteRouteImport } from './routes/painel.atendente'
 import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
 import { Route as PainelClubeRouteImport } from './routes/painel.clube'
+import { Route as PainelComissoesRouteImport } from './routes/painel.comissoes'
 import { Route as PainelConversasRouteImport } from './routes/painel.conversas'
 import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
 import { Route as PainelFinanceiroRouteImport } from './routes/painel.financeiro'
@@ -123,6 +124,11 @@ const PainelClientesRoute = PainelClientesRouteImport.update({
 const PainelClubeRoute = PainelClubeRouteImport.update({
   id: '/clube',
   path: '/clube',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelComissoesRoute = PainelComissoesRouteImport.update({
+  id: '/comissoes',
+  path: '/comissoes',
   getParentRoute: () => PainelRoute,
 } as any)
 const PainelConversasRoute = PainelConversasRouteImport.update({
@@ -239,6 +245,7 @@ export interface FileRoutesByFullPath {
   '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/clube': typeof PainelClubeRouteWithChildren
+  '/painel/comissoes': typeof PainelComissoesRoute
   '/painel/conversas': typeof PainelConversasRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/financeiro': typeof PainelFinanceiroRoute
@@ -273,6 +280,7 @@ export interface FileRoutesByTo {
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
+  '/painel/comissoes': typeof PainelComissoesRoute
   '/painel/conversas': typeof PainelConversasRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/financeiro': typeof PainelFinanceiroRoute
@@ -311,6 +319,7 @@ export interface FileRoutesById {
   '/painel/atendente': typeof PainelAtendenteRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/clube': typeof PainelClubeRouteWithChildren
+  '/painel/comissoes': typeof PainelComissoesRoute
   '/painel/conversas': typeof PainelConversasRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/financeiro': typeof PainelFinanceiroRoute
@@ -350,6 +359,7 @@ export interface FileRouteTypes {
     | '/painel/atendente'
     | '/painel/clientes'
     | '/painel/clube'
+    | '/painel/comissoes'
     | '/painel/conversas'
     | '/painel/equipe'
     | '/painel/financeiro'
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/painel/assinatura'
     | '/painel/atendente'
     | '/painel/clientes'
+    | '/painel/comissoes'
     | '/painel/conversas'
     | '/painel/equipe'
     | '/painel/financeiro'
@@ -421,6 +432,7 @@ export interface FileRouteTypes {
     | '/painel/atendente'
     | '/painel/clientes'
     | '/painel/clube'
+    | '/painel/comissoes'
     | '/painel/conversas'
     | '/painel/equipe'
     | '/painel/financeiro'
@@ -572,6 +584,13 @@ declare module '@tanstack/react-router' {
       path: '/clube'
       fullPath: '/painel/clube'
       preLoaderRoute: typeof PainelClubeRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/comissoes': {
+      id: '/painel/comissoes'
+      path: '/comissoes'
+      fullPath: '/painel/comissoes'
+      preLoaderRoute: typeof PainelComissoesRouteImport
       parentRoute: typeof PainelRoute
     }
     '/painel/conversas': {
@@ -734,6 +753,7 @@ interface PainelRouteChildren {
   PainelAtendenteRoute: typeof PainelAtendenteRoute
   PainelClientesRoute: typeof PainelClientesRoute
   PainelClubeRoute: typeof PainelClubeRouteWithChildren
+  PainelComissoesRoute: typeof PainelComissoesRoute
   PainelConversasRoute: typeof PainelConversasRoute
   PainelEquipeRoute: typeof PainelEquipeRoute
   PainelFinanceiroRoute: typeof PainelFinanceiroRoute
@@ -750,6 +770,7 @@ const PainelRouteChildren: PainelRouteChildren = {
   PainelAtendenteRoute: PainelAtendenteRoute,
   PainelClientesRoute: PainelClientesRoute,
   PainelClubeRoute: PainelClubeRouteWithChildren,
+  PainelComissoesRoute: PainelComissoesRoute,
   PainelConversasRoute: PainelConversasRoute,
   PainelEquipeRoute: PainelEquipeRoute,
   PainelFinanceiroRoute: PainelFinanceiroRoute,

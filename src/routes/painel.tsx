@@ -18,6 +18,7 @@ import {
   Bot,
   MessagesSquare,
   Wallet,
+  BadgePercent,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMinhaBarbearia, useSessao } from "@/lib/auth";
@@ -58,6 +59,7 @@ const nav = [
   { to: "/painel/clientes", label: "Clientes", icon: UserSquare2 },
   { to: "/painel/clube", label: "Cartões e pacotes", icon: IdCard },
   { to: "/painel/financeiro", label: "Financeiro", icon: Wallet },
+  { to: "/painel/comissoes", label: "Comissões", icon: BadgePercent },
   { to: "/painel/personalizacao", label: "Personalização", icon: Palette },
   { to: "/painel/assinatura", label: "Assinatura", icon: CreditCard },
 ] as const;

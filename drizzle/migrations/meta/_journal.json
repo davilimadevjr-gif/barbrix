@@ -134,6 +134,13 @@
       "when": 1795527790810,
       "tag": "0018_vitrine_publica_clube",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1795528319895,
+      "tag": "0019_comissoes_barbeiros",
+      "breakpoints": true
     }
   ]
 }
