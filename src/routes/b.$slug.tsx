@@ -56,10 +56,13 @@ function TenantLayout() {
 
 function Conteudo({ slugRota }: { slugRota: string }) {
   const { barbearia } = useTenant();
+  const { catalogo } = Route.useLoaderData();
+  const temVantagens = (catalogo.planos ?? []).length > 0 || !!barbearia.cartao_presente_publico || !!barbearia.fidelidade_ativa;
 
   const abas = [
     { to: "/b/$slug", label: "Agendar", exact: true },
     { to: "/b/$slug/loja", label: "Loja", exact: false },
+    ...(temVantagens ? [{ to: "/b/$slug/planos", label: "Planos", exact: false }] as const : []),
     { to: "/b/$slug/perfil", label: "Meu perfil", exact: false },
   ] as const;
 
@@ -93,7 +96,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
               <IconesRedes redes={barbearia.redes_sociais} className="mt-3" />
             </div>
           </div>
-          <nav className="mt-5 grid grid-cols-3 gap-1 rounded-full bg-muted p-1">
+          <nav style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }} className="mt-5 grid gap-1 rounded-full bg-muted p-1">
             {abas.map((a) => (
               <Link
                 key={a.label}

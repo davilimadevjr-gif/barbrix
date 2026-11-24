@@ -24,6 +24,8 @@ export interface Barbearia {
   fidelidade_inicio?: string | null;
   google_place_id?: string | null;
   localizacao_endereco?: string | null;
+  cartao_presente_publico?: boolean;
+  cartao_presente_valores?: number[];
 }
 
 export interface Barbeiro {

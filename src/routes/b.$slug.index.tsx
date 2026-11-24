@@ -12,6 +12,7 @@ import { agendarPublico, buscarHorariosPublico } from "@/lib/publico.functions";
 import { CaptchaInvisivel, type CaptchaRef } from "@/components/captcha-invisivel";
 import { brl, dataBR, DIAS_SEMANA, diaDaSemana, diasAPartirDe, hojeISO, prazoTexto } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
+import { FaixaVantagens, SeloFidelidade } from "@/components/vitrine-planos";
 
 const rotaBarbearia = getRouteApi("/b/$slug");
 
@@ -254,6 +255,7 @@ function Agendar() {
 
       <section>
         <Titulo n={2} texto="Escolha o serviço" />
+        {barbearia.fidelidade_ativa && <div className="mb-3"><SeloFidelidade /></div>}
         {servicos.length === 0 && (
           <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             Esta barbearia ainda não cadastrou serviços.
@@ -283,6 +285,14 @@ function Agendar() {
               {servico === s.id && <Check className="h-4 w-4" />}
             </button>
           ))}
+          {(() => {
+            const p = servico ? (catalogo.planos ?? []).find((pl) => pl.servicos.some((x) => x.servico_id === servico)) : null;
+            return p ? (
+              <Link to="/b/$slug/planos" params={{ slug: barbearia.slug }} className="block rounded-2xl border border-dashed border-brand bg-brand-soft p-3 text-sm">
+                Economize com o plano <span className="font-semibold">{p.nome}</span> — {brl(Number(p.preco))}. Ver planos →
+              </Link>
+            ) : null;
+          })()}
         </div>
       </section>
 
@@ -438,6 +448,7 @@ function Agendar() {
         </p>
         <CaptchaInvisivel ref={captcha} siteKey={catalogo.captchaSiteKey} />
       </section>
+      <FaixaVantagens planos={catalogo.planos ?? []} barbearia={barbearia} />
     </div>
   );
 }

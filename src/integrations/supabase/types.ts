@@ -284,6 +284,8 @@ export type Database = {
           antecedencia_max_dias: number
           antecedencia_min: number
           banner: string
+          cartao_presente_publico: boolean
+          cartao_presente_valores: number[]
           cor_destaque: string
           created_at: string
           endereco: string
@@ -311,6 +313,8 @@ export type Database = {
           antecedencia_max_dias?: number
           antecedencia_min?: number
           banner?: string
+          cartao_presente_publico?: boolean
+          cartao_presente_valores?: number[]
           cor_destaque?: string
           created_at?: string
           endereco?: string
@@ -338,6 +342,8 @@ export type Database = {
           antecedencia_max_dias?: number
           antecedencia_min?: number
           banner?: string
+          cartao_presente_publico?: boolean
+          cartao_presente_valores?: number[]
           cor_destaque?: string
           created_at?: string
           endereco?: string
@@ -2035,6 +2041,10 @@ export type Database = {
       clientes_resumo: {
         Args: { _barbearia_id: string; _fim: string; _inicio: string }
         Returns: Json
+      }
+      configurar_cartao_presente: {
+        Args: { _ativo: boolean; _valores: number[] }
+        Returns: undefined
       }
       configurar_fidelidade: { Args: { _ativa: boolean }; Returns: undefined }
       criar_agendamento: {

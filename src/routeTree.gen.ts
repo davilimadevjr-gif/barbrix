@@ -35,6 +35,7 @@ import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
 import { Route as BSlugIndexRouteImport } from './routes/b.$slug.index'
 import { Route as BSlugLojaRouteImport } from './routes/b.$slug.loja'
 import { Route as BSlugPerfilRouteImport } from './routes/b.$slug.perfil'
+import { Route as BSlugPlanosRouteImport } from './routes/b.$slug.planos'
 import { Route as PainelClubeIndexRouteImport } from './routes/painel.clube.index'
 import { Route as PainelClubeAssinaturasRouteImport } from './routes/painel.clube.assinaturas'
 import { Route as PainelClubePacotesRouteImport } from './routes/painel.clube.pacotes'
@@ -174,6 +175,11 @@ const BSlugPerfilRoute = BSlugPerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => BSlugRoute,
 } as any)
+const BSlugPlanosRoute = BSlugPlanosRouteImport.update({
+  id: '/planos',
+  path: '/planos',
+  getParentRoute: () => BSlugRoute,
+} as any)
 const PainelClubeIndexRoute = PainelClubeIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -243,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/painel/': typeof PainelIndexRoute
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
+  '/b/$slug/planos': typeof BSlugPlanosRoute
   '/painel/clube/assinaturas': typeof PainelClubeAssinaturasRoute
   '/painel/clube/pacotes': typeof PainelClubePacotesRoute
   '/painel/clube/presente': typeof PainelClubePresenteRoute
@@ -276,6 +283,7 @@ export interface FileRoutesByTo {
   '/painel': typeof PainelIndexRoute
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
+  '/b/$slug/planos': typeof BSlugPlanosRoute
   '/painel/clube/assinaturas': typeof PainelClubeAssinaturasRoute
   '/painel/clube/pacotes': typeof PainelClubePacotesRoute
   '/painel/clube/presente': typeof PainelClubePresenteRoute
@@ -313,6 +321,7 @@ export interface FileRoutesById {
   '/painel/': typeof PainelIndexRoute
   '/b/$slug/loja': typeof BSlugLojaRoute
   '/b/$slug/perfil': typeof BSlugPerfilRoute
+  '/b/$slug/planos': typeof BSlugPlanosRoute
   '/painel/clube/assinaturas': typeof PainelClubeAssinaturasRoute
   '/painel/clube/pacotes': typeof PainelClubePacotesRoute
   '/painel/clube/presente': typeof PainelClubePresenteRoute
@@ -351,6 +360,7 @@ export interface FileRouteTypes {
     | '/painel/'
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
+    | '/b/$slug/planos'
     | '/painel/clube/assinaturas'
     | '/painel/clube/pacotes'
     | '/painel/clube/presente'
@@ -384,6 +394,7 @@ export interface FileRouteTypes {
     | '/painel'
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
+    | '/b/$slug/planos'
     | '/painel/clube/assinaturas'
     | '/painel/clube/pacotes'
     | '/painel/clube/presente'
@@ -420,6 +431,7 @@ export interface FileRouteTypes {
     | '/painel/'
     | '/b/$slug/loja'
     | '/b/$slug/perfil'
+    | '/b/$slug/planos'
     | '/painel/clube/assinaturas'
     | '/painel/clube/pacotes'
     | '/painel/clube/presente'
@@ -632,6 +644,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BSlugPerfilRouteImport
       parentRoute: typeof BSlugRoute
     }
+    '/b/$slug/planos': {
+      id: '/b/$slug/planos'
+      path: '/planos'
+      fullPath: '/b/$slug/planos'
+      preLoaderRoute: typeof BSlugPlanosRouteImport
+      parentRoute: typeof BSlugRoute
+    }
     '/painel/clube/': {
       id: '/painel/clube/'
       path: '/'
@@ -747,12 +766,14 @@ const PainelRouteWithChildren =
 interface BSlugRouteChildren {
   BSlugLojaRoute: typeof BSlugLojaRoute
   BSlugPerfilRoute: typeof BSlugPerfilRoute
+  BSlugPlanosRoute: typeof BSlugPlanosRoute
   BSlugIndexRoute: typeof BSlugIndexRoute
 }
 
 const BSlugRouteChildren: BSlugRouteChildren = {
   BSlugLojaRoute: BSlugLojaRoute,
   BSlugPerfilRoute: BSlugPerfilRoute,
+  BSlugPlanosRoute: BSlugPlanosRoute,
   BSlugIndexRoute: BSlugIndexRoute,
 }
 

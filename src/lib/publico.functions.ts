@@ -22,6 +22,16 @@ function clientePublico() {
   });
 }
 
+export interface PlanoPublico {
+  id: string;
+  tipo: "assinatura" | "pacote";
+  nome: string;
+  descricao: string;
+  preco: number;
+  duracao_dias: number;
+  servicos: { servico_id: string; nome: string; quantidade: number | null }[];
+}
+
 export interface CatalogoPublico {
   barbearia: Barbearia;
   barbeiros: Barbeiro[];
@@ -30,6 +40,7 @@ export interface CatalogoPublico {
   horarios: Horario[];
   bloqueios: Bloqueio[];
   barbeiro_servicos: BarbeiroServico[];
+  planos: PlanoPublico[];
   captchaSiteKey: string;
 }
 

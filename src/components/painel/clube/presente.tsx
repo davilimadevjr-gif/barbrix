@@ -9,13 +9,21 @@ import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { useTenant } from "@/lib/tenant";
+import { Switch } from "@/components/ui/switch";
 import { brl, hojeISO } from "@/lib/tipos";
 import { Cabecalho, dataCurta, FORMAS_PAG, Selo, sel } from "./comum";
 
 interface Cartao { id: string; codigo: string; comprador: string; presenteado: string; mensagem: string; valor: number; saldo: number; forma_pagamento: string | null; validade: string | null; status: string; created_at: string; cartao_usos: { valor: number; descricao: string; created_at: string }[] }
 
 export function CartoesPresente() {
-  const { barbearia } = useTenant();
+  const { barbearia, recarregar: recarregarTenant } = useTenant();
+  const [valoresTxt, setValoresTxt] = useState((barbearia.cartao_presente_valores ?? [50, 100, 150]).join(", "));
+  const salvarVitrine = async (ativo: boolean) => {
+    const valores = valoresTxt.split(/[,;\s]+/).map((v) => Number(v.replace(",", "."))).filter((v) => v > 0);
+    const { error } = await supabase.rpc("configurar_cartao_presente", { _ativo: ativo, _valores: valores });
+    if (error) { toast.error(error.message.includes("valores") ? error.message : "Não foi possível salvar."); return; }
+    await recarregarTenant(); toast.success(ativo ? "Cartão presente visível na sua página" : "Cartão presente oculto da sua página");
+  };
   const qc = useQueryClient();
   const [novo, setNovo] = useState(false);
   const [aberto, setAberto] = useState<string | null>(null);
@@ -41,6 +49,16 @@ export function CartoesPresente() {
       <Cabecalho titulo="Cartões presente" ajuda="Venda um cartão com valor em reais. O sistema gera um código único; quando o presenteado vier, busque pelo código e registre o resgate: o valor é descontado do saldo, sem nunca ficar negativo." acao={
         <Button className="rounded-full" onClick={() => setNovo(true)}><Plus className="mr-1.5 h-4 w-4" /> Vender cartão</Button>
       } />
+      <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 sm:flex-row sm:items-center">
+        <div className="flex flex-1 items-center gap-3">
+          <Switch aria-label="Vender cartão presente na minha página" checked={!!barbearia.cartao_presente_publico} onCheckedChange={salvarVitrine} />
+          <div><p className="text-sm font-medium">Vender cartão presente na minha página</p><p className="text-xs text-muted-foreground">O cliente escolhe um valor e fala com você no WhatsApp.</p></div>
+        </div>
+        <div className="flex items-center gap-2">
+          <Input aria-label="Valores sugeridos" className="w-44" value={valoresTxt} onChange={(e) => setValoresTxt(e.target.value)} placeholder="50, 100, 150" />
+          <Button variant="outline" className="rounded-full" onClick={() => salvarVitrine(!!barbearia.cartao_presente_publico)}>Salvar valores</Button>
+        </div>
+      </div>
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
         <Ind t="Cartões vendidos" v={String(cartoes.filter((c) => c.status === "ativo").length)} />
         <Ind t="Total vendido" v={brl(cartoes.filter((c) => c.status === "ativo").reduce((s, c) => s + c.valor, 0))} />
