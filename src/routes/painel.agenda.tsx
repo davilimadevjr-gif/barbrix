@@ -31,7 +31,8 @@ import {
   somarDias,
   type Agendamento,
 } from "@/lib/tipos";
-import { ErroAgenda, useTenant } from "@/lib/tenant";
+import { ErroAgenda, useTenant, useTermos } from "@/lib/tenant";
+import { cap } from "@/lib/segmentos";
 import {
   ConfigAgenda,
   DESTAQUES_VAZIO,
@@ -59,7 +60,7 @@ export const Route = createFileRoute("/painel/agenda")({
         content: "Visualize a agenda por dia ou semana, por profissional, remarque e faça encaixes.",
       },
       { property: "og:title", content: "Agenda — Barbrix" },
-      { property: "og:description", content: "Agenda por dia, semana e barbeiro." },
+      { property: "og:description", content: "Agenda por dia, semana e profissional." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -468,6 +469,7 @@ function NovoAgendamento({
   onSalvo: () => void;
 }) {
   const { barbearia, barbeiros, servicos, criarAgendamento } = useTenant();
+  const tt = useTermos();
   const [cliente, setCliente] = useState(clienteInicial ?? "");
   const [zap, setZap] = useState(zapInicial ?? "");
   const [barbeiro, setBarbeiro] = useState<string>(barbeiroInicial ?? "qualquer");
@@ -546,7 +548,7 @@ function NovoAgendamento({
             <CartaoCliente nome={cliente} zap={zap} onAbrir={() => setBuscando(true)} onLimpar={() => { setCliente(""); setZap(""); }} />
           )}
           <div className="grid gap-4 sm:grid-cols-2">
-            <Campo label="Barbeiro">
+            <Campo label={cap(tt.profissional)}>
               <select
                 value={barbeiro}
                 onChange={(e) => {

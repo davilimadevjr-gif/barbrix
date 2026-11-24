@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { agendarPublico, buscarHorariosPublico } from "@/lib/publico.functions";
 import { CaptchaInvisivel, type CaptchaRef } from "@/components/captcha-invisivel";
 import { brl, dataBR, DIAS_SEMANA, diaDaSemana, diasAPartirDe, hojeISO, prazoTexto } from "@/lib/tipos";
-import { termos } from "@/lib/segmentos";
+import { cap, termos } from "@/lib/segmentos";
 import { useTenant } from "@/lib/tenant";
 import { FaixaVantagens, SeloFidelidade } from "@/components/vitrine-planos";
 
@@ -149,7 +149,7 @@ function Agendar() {
         <div className="mt-6 space-y-2 rounded-2xl bg-muted p-5 text-left text-sm">
           <Linha k="Serviço" v={srv?.nome ?? "—"} />
           <Linha
-            k="Barbeiro"
+            k={cap(tt.profissional)}
             v={barbeiros.find((b) => b.id === confirmado.barbeiro)?.nome ?? "A definir"}
           />
           <Linha k="Horário" v={`${dataBR(confirmado.dia)} · ${confirmado.hora}`} />
@@ -400,7 +400,7 @@ function Agendar() {
         <div className="mt-4 space-y-2 text-sm">
           <Linha k="Serviço" v={srv ? `${srv.nome} · ${brl(srv.preco)}` : "Selecione"} />
           <Linha
-            k="Barbeiro"
+            k={cap(tt.profissional)}
             v={
               barbeiro === "qualquer"
                 ? "Qualquer disponível"

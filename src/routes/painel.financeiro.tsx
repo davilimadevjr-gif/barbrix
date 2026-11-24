@@ -15,7 +15,8 @@ import { despesasPorCategoria } from "@/lib/financeiro-dashboard";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessao } from "@/lib/auth";
 import { brl, FUSO_PADRAO } from "@/lib/tipos";
-import { useTenant } from "@/lib/tenant";
+import { useTenant, useTermos } from "@/lib/tenant";
+import { cap } from "@/lib/segmentos";
 
 export const Route = createFileRoute("/painel/financeiro")({
   head: () => ({
@@ -82,6 +83,7 @@ function baixarCSV(nome: string, linhas: (string | number)[][]) {
 
 function Financeiro() {
   const { barbearia, produtos, barbeiros, recarregar } = useTenant();
+  const tt = useTermos();
   const { user } = useSessao();
   const qc = useQueryClient();
   const fuso = barbearia.fuso ?? FUSO_PADRAO;
@@ -297,7 +299,7 @@ function Financeiro() {
       ) : null;
     },
     ranking: () => (
-      <Caixa titulo="Ranking da equipe" csv={() => baixarCSV("equipe.csv", [["Barbeiro", "Atendimentos", "Faturamento (R$)", "Ticket médio (R$)", "Ocupação (%)"], ...(rel?.equipe ?? []).map((e) => [e.nome, e.atendimentos, e.faturamento, e.ticket_medio, e.ocupacao ?? ""])])}>
+      <Caixa titulo="Ranking da equipe" csv={() => baixarCSV("equipe.csv", [[cap(tt.profissional), "Atendimentos", "Faturamento (R$)", "Ticket médio (R$)", "Ocupação (%)"], ...(rel?.equipe ?? []).map((e) => [e.nome, e.atendimentos, e.faturamento, e.ticket_medio, e.ocupacao ?? ""])])}>
         {!rel?.equipe.some((e) => e.atendimentos > 0) ? vazio() : (
           <>
             <div className="grid gap-4 md:grid-cols-2">
@@ -306,7 +308,7 @@ function Financeiro() {
             </div>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[480px] text-sm">
-                <thead className="text-left text-muted-foreground"><tr><th className="py-2">#</th><th>Barbeiro</th><th>Atend.</th><th>Faturamento</th><th>Ticket</th><th>Ocupação</th></tr></thead>
+                <thead className="text-left text-muted-foreground"><tr><th className="py-2">#</th><th>{cap(tt.profissional)}</th><th>Atend.</th><th>Faturamento</th><th>Ticket</th><th>Ocupação</th></tr></thead>
                 <tbody className="divide-y divide-border">
                   {rel.equipe.map((e, i) => (
                     <tr key={e.id}><td className="py-2">{i + 1}º</td><td>{e.nome}</td><td>{e.atendimentos}</td><td>{brl(Number(e.faturamento))}</td><td>{brl(Number(e.ticket_medio))}</td><td>{e.ocupacao == null ? "—" : `${String(e.ocupacao).replace(".", ",")}%`}</td></tr>
@@ -349,7 +351,7 @@ function Financeiro() {
       <Tabs defaultValue="geral">
         <TabsList className="mb-4 flex w-full overflow-x-auto sm:w-auto">
           <TabsTrigger value="geral">Dashboard</TabsTrigger>
-          <TabsTrigger value="barbearia">Barbearia</TabsTrigger>
+          <TabsTrigger value="barbearia">{cap(tt.estabelecimento)}</TabsTrigger>
           <TabsTrigger value="loja">Loja</TabsTrigger>
           <TabsTrigger value="equipe">Equipe</TabsTrigger>
         </TabsList>

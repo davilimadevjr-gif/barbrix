@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
-import { useTenant } from "@/lib/tenant";
+import { useTenant, useTermos } from "@/lib/tenant";
 import { Switch } from "@/components/ui/switch";
 import { brl, hojeISO } from "@/lib/tipos";
 import { Cabecalho, dataCurta, FORMAS_PAG, Selo, sel } from "./comum";
@@ -17,6 +17,7 @@ interface Cartao { id: string; codigo: string; comprador: string; presenteado: s
 
 export function CartoesPresente() {
   const { barbearia, recarregar: recarregarTenant } = useTenant();
+  const tt = useTermos();
   const [valoresTxt, setValoresTxt] = useState((barbearia.cartao_presente_valores ?? [50, 100, 150]).join(", "));
   const salvarVitrine = async (ativo: boolean) => {
     const valores = valoresTxt.split(/[,;\s]+/).map((v) => Number(v.replace(",", "."))).filter((v) => v > 0);
@@ -118,6 +119,7 @@ export function CartoesPresente() {
 const Ind = ({ t, v }: { t: string; v: string }) => <div className="rounded-2xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{t}</p><p className="mt-1 font-display text-2xl font-bold">{v}</p></div>;
 
 function Detalhe({ c, valido, onFechar, onMudou }: { c: Cartao; valido: boolean; onFechar: () => void; onMudou: () => void }) {
+  const tt = useTermos();
   const { barbearia } = useTenant();
   const [valor, setValor] = useState("");
   const [desc, setDesc] = useState("");
@@ -154,7 +156,7 @@ function Detalhe({ c, valido, onFechar, onMudou }: { c: Cartao; valido: boolean;
             <p className="font-medium">Registrar resgate</p>
             <div className="grid grid-cols-[110px_1fr] gap-2">
               <Input inputMode="decimal" placeholder="R$ 0,00" value={valor} onChange={(e) => setValor(e.target.value)} />
-              <Input placeholder="Corte, barba, produto…" value={desc} onChange={(e) => setDesc(e.target.value)} />
+              <Input placeholder={`${tt.exemploServico}, produto…`} value={desc} onChange={(e) => setDesc(e.target.value)} />
             </div>
             <Button className="w-full" onClick={resgatar}>Descontar do saldo</Button>
           </div>

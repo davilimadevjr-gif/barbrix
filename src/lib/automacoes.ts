@@ -3,7 +3,7 @@ export type TipoAutomacao = "retorno" | "aniversario" | "pos_atendimento" | "rea
 
 export const AUTOMACOES: { tipo: TipoAutomacao; nome: string; descricao: string; rotuloDias: string; dias: number; texto: string }[] = [
   { tipo: "retorno", nome: "Retorno", descricao: "Convida quem está há X dias sem vir.", rotuloDias: "Dias sem vir", dias: 30,
-    texto: "Faz {dias} dias desde o seu último corte com {barbeiro}. Que tal agendar o próximo?" },
+    texto: "Faz {dias} dias desde o seu último atendimento com {barbeiro}. Que tal agendar o próximo?" },
   { tipo: "aniversario", nome: "Aniversário", descricao: "Parabeniza no dia do aniversário.", rotuloDias: "—", dias: 0,
     texto: "Feliz aniversário, {nome}! Desejamos um dia incrível. Passe aqui para ficar no estilo." },
   { tipo: "pos_atendimento", nome: "Pós-atendimento", descricao: "Pede avaliação algumas horas depois do atendimento.", rotuloDias: "Horas depois", dias: 3,

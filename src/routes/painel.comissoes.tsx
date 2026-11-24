@@ -9,7 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { brl, hojeISO } from "@/lib/tipos";
-import { useTenant } from "@/lib/tenant";
+import { useTenant, useTermos } from "@/lib/tenant";
+import { cap } from "@/lib/segmentos";
 
 export const Route = createFileRoute("/painel/comissoes")({
   head: () => ({
@@ -33,6 +34,7 @@ function inicioMes(hoje: string) { return `${hoje.slice(0, 8)}01`; }
 
 function Comissoes() {
   const { barbearia, barbeiros } = useTenant();
+  const tt = useTermos();
   const qc = useQueryClient();
   const hoje = hojeISO(barbearia.fuso);
   const [inicio, setInicio] = useState(inicioMes(hoje));
@@ -54,16 +56,16 @@ function Comissoes() {
       <div className="rounded-2xl border border-border bg-card p-8 text-center">
         <BadgePercent className="mx-auto h-9 w-9 text-brand" />
         <p className="mt-3 font-display text-lg font-semibold">Comissão automática faz parte do plano Pro</p>
-        <p className="mt-1 text-sm text-muted-foreground">Faça upgrade em Assinatura para definir o percentual de cada barbeiro.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Faça upgrade em Assinatura para definir o percentual de cada {tt.profissional}.</p>
       </div></>);
   }
-  if (!isPending && rel === null) return <p className="py-10 text-center text-sm text-muted-foreground">Você não tem acesso às comissões desta barbearia.</p>;
+  if (!isPending && rel === null) return <p className="py-10 text-center text-sm text-muted-foreground">Você não tem acesso às comissões deste estabelecimento.</p>;
 
   const r = rel?.resumo ?? {};
   const dono = rel?.dono ?? false;
 
   const exportar = () => {
-    const linhas = [["Data", "Barbeiro", "Serviço", "Valor cobrado", "%", "Comissão", "Barbearia", "Paga em"],
+    const linhas = [["Data", cap(tt.profissional), "Serviço", "Valor cobrado", "%", "Comissão", "Estabelecimento", "Paga em"],
       ...(rel?.historico ?? []).map((h) => [new Date(h.inicio).toLocaleDateString("pt-BR", { timeZone: barbearia.fuso }), h.barbeiro, h.servico, h.valor, h.percentual, h.comissao, h.barbearia, h.paga_em ? new Date(h.paga_em).toLocaleDateString("pt-BR") : ""])];
     const csv = linhas.map((l) => l.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = `comissoes_${inicio}_${fim}.csv`; a.click();
@@ -116,6 +118,7 @@ function Kpi({ t, v, destaque }: { t: string; v: number | undefined; destaque?: 
 }
 
 function CartaoBarbeiro({ b, dono, inicio, fim, barbeariaId, aoMudar }: { b: Linha; dono: boolean; inicio: string; fim: string; barbeariaId: string; aoMudar: () => void }) {
+  const tt = useTermos();
   const [pct, setPct] = useState(String(Number(b.percentual_atual)));
   const [salvando, setSalvando] = useState(false);
   const mudou = Number(pct.replace(",", ".")) !== Number(b.percentual_atual);
@@ -144,7 +147,7 @@ function CartaoBarbeiro({ b, dono, inicio, fim, barbeariaId, aoMudar }: { b: Lin
             {mudou && <Button size="sm" className="rounded-full" disabled={salvando} onClick={salvar}>Salvar</Button>}
           </div>
         ) : <p className="mt-1 text-sm text-muted-foreground">Seu percentual: {Number(b.percentual_atual)}%</p>}
-        <p className="mt-1 text-xs text-muted-foreground">Corte de R$ 40 → {brl(exemplo)} para o barbeiro</p>
+        <p className="mt-1 text-xs text-muted-foreground">{tt.exemploServico} de R$ 40 → {brl(exemplo)} para o {tt.profissional}</p>
       </div>
       <div className="order-last grid grid-cols-2 gap-2 text-sm sm:col-span-2 md:grid-cols-4 2xl:order-none 2xl:col-span-1">
         <Mini t="Atendimentos" v={String(b.atendimentos)} />
@@ -162,12 +165,13 @@ function Mini({ t, v }: { t: string; v: string }) {
 }
 
 function Historico({ itens, fuso }: { itens: Hist[]; fuso: string }) {
+  const tt = useTermos();
   if (itens.length === 0) return <p className="py-8 text-center text-sm text-muted-foreground">Nenhum atendimento concluído e pago no período.</p>;
   return (
     <div className="overflow-x-auto rounded-2xl border border-border bg-card">
       <table className="w-full min-w-[720px] text-sm">
         <thead className="text-left text-xs text-muted-foreground"><tr className="border-b border-border">
-          {["Data", "Barbeiro", "Serviço", "Cobrado", "%", "Comissão", "Barbearia", "Situação"].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
+          {["Data", cap(tt.profissional), "Serviço", "Cobrado", "%", "Comissão", "Estabelecimento", "Situação"].map((h) => <th key={h} className="px-4 py-3 font-medium">{h}</th>)}</tr></thead>
         <tbody>{itens.map((h) => (
           <tr key={h.id} className="border-b border-border/60 last:border-0">
             <td className="px-4 py-3">{new Date(h.inicio).toLocaleDateString("pt-BR", { timeZone: fuso })}</td>

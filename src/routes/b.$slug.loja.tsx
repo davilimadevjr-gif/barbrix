@@ -13,7 +13,7 @@ export const Route = createFileRoute("/b/$slug/loja")({
       { title: `Loja do estabelecimento — ${params.slug}` },
       {
         name: "description",
-        content: "Pomadas, óleos e kits usados pelos barbeiros. Retire na loja ou leve no próximo atendimento.",
+        content: "Pomadas, óleos e kits usados pela equipe. Retire na loja ou leve no próximo atendimento.",
       },
       { property: "og:title", content: "Loja do estabelecimento" },
       { property: "og:description", content: "Produtos usados pelos profissionais, prontos para levar." },

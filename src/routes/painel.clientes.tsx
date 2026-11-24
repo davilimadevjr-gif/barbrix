@@ -14,7 +14,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { formatarTelefone, telefoneCanonico, telefoneValido, ERRO_TELEFONE } from "@/lib/telefone";
 import { brl, FUSO_PADRAO, type Cliente } from "@/lib/tipos";
-import { useTenant } from "@/lib/tenant";
+import { useTenant, useTermos } from "@/lib/tenant";
+import { cap } from "@/lib/segmentos";
 
 export const Route = createFileRoute("/painel/clientes")({
   head: () => ({
@@ -51,6 +52,7 @@ function somarDias(iso: string, d: number) {
 
 function Clientes() {
   const { barbearia, barbeiros, clientes, salvarCliente, removerCliente, salvarBarbearia } = useTenant();
+  const tt = useTermos();
   const fuso = barbearia.fuso ?? FUSO_PADRAO;
   const b = barbearia as typeof barbearia & { recencia_ativo_dias?: number; recencia_risco_dias?: number };
   const hoje = hojeNo(fuso);
@@ -159,7 +161,7 @@ function Clientes() {
               <option value="todos">Todos os status</option>
               {Object.entries(ROTULO).map(([k, v]) => <option key={k} value={k}>{v.t}</option>)}
             </select>
-            <select aria-label="Barbeiro" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
+            <select aria-label={cap(tt.profissional)} className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
               <option value="todos">Todos os profissionais</option>
               {barbeiros.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
             </select>

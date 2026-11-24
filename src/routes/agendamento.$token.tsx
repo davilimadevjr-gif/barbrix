@@ -85,7 +85,7 @@ function PaginaAgendamento() {
         <div className="mt-5 space-y-2 rounded-2xl bg-muted p-5 text-sm">
           <Linha k="Cliente" v={d.cliente} />
           <Linha k="Serviço" v={d.servico.nome ?? "—"} />
-          <Linha k="Barbeiro" v={d.barbeiro.nome ?? "A definir"} />
+          <Linha k="Profissional" v={d.barbeiro.nome ?? "A definir"} />
           <Linha k="Quando" v={`${DIAS_SEMANA[diaDaSemana(data)]}, ${dataBR(data)} às ${hora}`} />
           <Linha k="Total" v={brl(Number(d.total))} />
           <Linha k="Situação" v={STATUS[d.status] ?? d.status} />

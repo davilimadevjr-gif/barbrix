@@ -21,12 +21,12 @@ export const Route = createFileRoute("/privacidade")({
       <h2>1. Papéis</h2>
       <p>O endereço público informado pelo estabelecimento pode ser enviado ao Google Maps para localizar o estabelecimento. O mapa carrega apenas quando solicitado. Ao abri-lo ou seguir uma rota no Google Maps, Waze ou Apple Maps, o serviço escolhido recebe dados de acesso conforme sua própria política. Não coletamos nem armazenamos a localização do cliente para essas rotas. Consulte a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de Privacidade do Google</a>.</p>
       <ul>
-        <li>Cada <b>barbearia</b> é a controladora dos dados dos seus clientes.</li>
+        <li>Cada <b>estabelecimento</b> é a controladora dos dados dos seus clientes.</li>
         <li>O <b>Barbrix</b> é operador desses dados e controlador dos dados das contas dos estabelecimentos.</li>
       </ul>
       <h2>2. Dados coletados</h2>
       <ul>
-        <li><b>Clientes:</b> nome, WhatsApp, histórico de agendamentos (serviço, barbeiro, data, valor) e conversas com a barbearia ou com o assistente.</li>
+        <li><b>Clientes:</b> nome, WhatsApp, histórico de agendamentos (serviço, profissional, data, valor) e conversas com o estabelecimento ou com o assistente.</li>
         <li><b>Estabelecimentos:</b> nome e e-mail do responsável, dados do estabelecimento, fotos e logo enviadas, equipe, serviços, produtos e dados de assinatura.</li>
         <li><b>Segurança:</b> um código derivado do endereço IP (não guardamos o IP em si) e o número de tentativas de agendamento, para evitar abuso. Esses registros são usados só para limitar tentativas.</li>
       </ul>

@@ -77,7 +77,7 @@ export function ConexaoWhatsApp() {
         <summary className="cursor-pointer font-medium">Passo a passo</summary>
         <ol className="mt-2 list-decimal space-y-1 pl-5 text-muted-foreground">
           <li>Em business.facebook.com, crie ou abra sua conta e o WhatsApp Manager.</li>
-          <li>Adicione o número da barbearia (ele deixa de funcionar no app do WhatsApp comum).</li>
+          <li>Adicione o número do seu negócio (ele deixa de funcionar no app do WhatsApp comum).</li>
           <li>Copie o <b>ID do número de telefone</b> e o <b>ID da conta do WhatsApp Business</b>.</li>
           <li>Em Configurações do negócio → Usuários do sistema, crie um usuário admin, gere um <b>token permanente</b> com as permissões whatsapp_business_messaging e whatsapp_business_management.</li>
           <li>Cole os três dados abaixo e clique em Conectar. Depois use Testar conexão.</li>

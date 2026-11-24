@@ -7,7 +7,8 @@ import { Campo, FormDialog } from "@/components/painel/form-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { useTenant } from "@/lib/tenant";
+import { useTenant, useTermos } from "@/lib/tenant";
+import { cap } from "@/lib/segmentos";
 import {
   DIAS_SEMANA,
   dataBR,
@@ -202,6 +203,7 @@ function ExpedienteBarbeiros() {
 
 function Folgas() {
   const { barbearia, barbeiros, folgas, bloqueios, salvarFolga, removerFolga, removerBloqueio } = useTenant();
+  const tt = useTermos();
   const [aberto, setAberto] = useState(false);
   const fuso = barbearia.fuso;
   const hoje = hojeISO(fuso);
@@ -216,7 +218,7 @@ function Folgas() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-semibold">Folgas e bloqueios</h2>
-          <p className="text-sm text-muted-foreground">Por barbeiro ou para a barbearia toda (feriados, reformas…).</p>
+          <p className="text-sm text-muted-foreground">Por {tt.profissional} ou para toda a equipe (feriados, reformas…).</p>
         </div>
         <Button variant="outline" className="min-h-11 rounded-full" onClick={() => setAberto(true)}>
           <CalendarOff className="mr-1.5 h-4 w-4" /> Nova folga
@@ -232,7 +234,7 @@ function Folgas() {
           <li key={f.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-4">
             <div className="min-w-0 flex-1">
               <p className="font-medium">
-                {f.barbeiro_id ? barbeiros.find((b) => b.id === f.barbeiro_id)?.nome ?? "Barbeiro" : "Estabelecimento toda"}
+                {f.barbeiro_id ? barbeiros.find((b) => b.id === f.barbeiro_id)?.nome ?? cap(tt.profissional) : "Toda a equipe"}
               </p>
               <p className="text-sm text-muted-foreground">
                 {fmt(f.inicio)} até {fmt(f.fim)}

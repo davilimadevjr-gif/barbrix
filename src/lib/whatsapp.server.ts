@@ -8,7 +8,7 @@ const admin = async (): Promise<Admin> => (await import("@/integrations/supabase
 
 export const versaoGraph = () => process.env["WHATSAPP_GRAPH_VERSION"] ?? "v21.0";
 const AVISO_LGPD =
-  "Olá! Eu sou o assistente virtual da barbearia. Você pode pedir para falar com uma pessoa da equipe a qualquer momento.";
+  "Olá! Eu sou o assistente virtual da equipe. Você pode pedir para falar com uma pessoa da equipe a qualquer momento.";
 const SO_TEXTO = "Por enquanto eu só consigo ler mensagens de texto. Pode escrever o que precisa? 🙂";
 
 // ---------- cofre do token ----------
@@ -215,7 +215,7 @@ async function tratarMensagem(barbeariaId: string, m: MsgMeta) {
   const { ehOptout } = await import("./automacoes");
   if (ehOptout(textoRecebido)) {
     await db.rpc("cliente_optout", { _barbearia_id: barbeariaId, _telefone: tel, _sair: true });
-    await enviarWA(barbeariaId, m.from, { type: "text", text: { body: "Pronto! Você não vai mais receber mensagens automáticas da barbearia. Para voltar, é só pedir aqui." } });
+    await enviarWA(barbeariaId, m.from, { type: "text", text: { body: "Pronto! Você não vai mais receber mensagens automáticas nossas. Para voltar, é só pedir aqui." } });
     return;
   }
 

@@ -28,6 +28,8 @@ import { Calendar } from "@/components/ui/calendar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { formatarTelefone, telefoneCanonico } from "@/lib/telefone";
+import { useTermos } from "@/lib/tenant";
+import { cap } from "@/lib/segmentos";
 import { brl, diaDaSemana, somarDias, type Agendamento, type Barbeiro, type Servico } from "@/lib/tipos";
 
 /* ---------- Preferências de tela (somente visual, salvas no aparelho) ---------- */
@@ -741,6 +743,7 @@ export function DetalheAgendamento({
   onRemarcar: (a: Agendamento) => void;
   onReservarNovamente: (a: Agendamento) => void;
 }) {
+  const tt = useTermos();
   const [aba, setAba] = useState<"agendamento" | "info">("agendamento");
   const [forma, setForma] = useState<string>("");
   const [mensagem, setMensagem] = useState("");
@@ -838,7 +841,7 @@ export function DetalheAgendamento({
                 <CampoFlutuante rotulo="Início" valor={ag.data_hora.slice(11, 16)} />
                 <CampoFlutuante rotulo="Fim" valor={hhmm(ini + dur)} />
               </div>
-              <CampoFlutuante rotulo="Barbeiro" valor={barb?.nome ?? "—"} />
+              <CampoFlutuante rotulo={cap(tt.profissional)} valor={barb?.nome ?? "—"} />
               {ag.encaixe && <p className="-mt-3 text-xs text-muted-foreground">Encaixe fora da grade</p>}
 
               <label className="flex cursor-pointer items-center gap-4">

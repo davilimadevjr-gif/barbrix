@@ -5,7 +5,7 @@ export const Route = createFileRoute("/termos")({
   head: () => ({
     meta: [
       { title: "Termos de Uso — Barbrix" },
-      { name: "description", content: "Regras de uso da plataforma Barbrix de agendamento para barbearias." },
+      { name: "description", content: "Regras de uso da plataforma Barbrix de agendamento para negócios de beleza e bem-estar." },
       { property: "og:title", content: "Termos de Uso — Barbrix" },
       { property: "og:description", content: "Regras de uso da plataforma Barbrix." },
       { property: "og:type", content: "article" },
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/termos")({
       </p>
       <h2>1. Quem usa o Barbrix</h2>
       <ul>
-        <li><b>Barbearia (assinante):</b> cria a conta, cadastra equipe, serviços, produtos e horários.</li>
+        <li><b>Estabelecimento (assinante):</b> cria a conta, cadastra equipe, serviços, produtos e horários.</li>
         <li><b>Cliente final:</b> agenda horários na página pública do estabelecimento, sem precisar de conta.</li>
       </ul>
       <h2>2. Responsabilidades do estabelecimento</h2>

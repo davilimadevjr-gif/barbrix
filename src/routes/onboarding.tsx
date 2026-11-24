@@ -287,7 +287,7 @@ function Onboarding() {
               linhas={servicos}
               setLinhas={setServicos}
               labels={["Serviço", "Duração (min)", "Preço (R$)"]}
-              placeholders={["Corte masculino", "40", "55"]}
+              placeholders={[t.exemploServico, "40", "55"]}
             />
           </Section>
         )}
