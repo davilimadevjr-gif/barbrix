@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, notFound } from "@tanstack/react-router";
-import { MapPin, Phone } from "lucide-react";
+import { CalendarDays, MapPin, Phone, ShoppingBag, Sparkles, UserRound } from "lucide-react";
 import { IconesRedes } from "@/components/redes-sociais";
 import { LogoBarbearia } from "@/components/logo-barbearia";
 import { getBarbeariaPublica } from "@/lib/publico.functions";
@@ -60,10 +60,10 @@ function Conteudo({ slugRota }: { slugRota: string }) {
   const temVantagens = (catalogo.planos ?? []).length > 0 || !!barbearia.cartao_presente_publico || !!barbearia.fidelidade_ativa;
 
   const abas = [
-    { to: "/b/$slug", label: "Agendar", exact: true },
-    { to: "/b/$slug/loja", label: "Loja", exact: false },
-    ...(temVantagens ? [{ to: "/b/$slug/planos", label: "Planos", exact: false }] as const : []),
-    { to: "/b/$slug/perfil", label: "Meu perfil", exact: false },
+    { to: "/b/$slug", label: "Agendar", curto: "Agendar", icone: CalendarDays, exact: true },
+    { to: "/b/$slug/loja", label: "Loja", curto: "Loja", icone: ShoppingBag, exact: false },
+    ...(temVantagens ? [{ to: "/b/$slug/planos", label: "Planos", curto: "Planos", icone: Sparkles, exact: false }] as const : []),
+    { to: "/b/$slug/perfil", label: "Meu perfil", curto: "Perfil", icone: UserRound, exact: false },
   ] as const;
 
   return (
@@ -96,7 +96,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
               <IconesRedes redes={barbearia.redes_sociais} className="mt-3" />
             </div>
           </div>
-          <nav style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }} className="mt-5 grid gap-1 rounded-full bg-muted p-1">
+          <nav style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }} className="mt-5 grid gap-1 rounded-2xl bg-muted p-1 sm:rounded-full">
             {abas.map((a) => (
               <Link
                 key={a.label}
@@ -106,9 +106,11 @@ function Conteudo({ slugRota }: { slugRota: string }) {
                 activeProps={{
                   className: "bg-card shadow-[var(--shadow-soft)] text-foreground",
                 }}
-                className="truncate rounded-full px-2 py-2 text-center text-sm text-muted-foreground sm:px-3"
+                className="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-center text-xs leading-tight text-muted-foreground sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:py-2 sm:text-sm"
               >
-                {a.label}
+                <a.icone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">{a.curto}</span>
+                <span className="hidden sm:inline">{a.label}</span>
               </Link>
             ))}
           </nav>
