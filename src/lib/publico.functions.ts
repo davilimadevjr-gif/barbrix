@@ -244,3 +244,44 @@ export const remarcarPorToken = createServerFn({ method: "POST" })
     if (!res.ok) return res;
     return { ok: true as const, token: res.token ?? "" };
   });
+
+/**
+ * Pedido da loja pública. O estabelecimento vem do link (slug); preço e estoque são lidos no banco
+ * por pedido_publico. O dono recebe aviso no celular.
+ */
+export const pedirProdutosPublico = createServerFn({ method: "POST" })
+  .inputValidator((input) =>
+    z
+      .object({
+        slug: z.string().min(1).max(80),
+        itens: z.array(z.object({ produto_id: z.string().uuid(), quantidade: z.number().int().min(1).max(50) })).min(1).max(30),
+        cliente: z.string().trim().min(2).max(120),
+        whatsapp: z.string().trim().min(8).max(30),
+        entrega: z.enum(["retirar", "agendamento"]),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data }) => {
+    const ip =
+      getRequestHeader("cf-connecting-ip") ??
+      getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() ??
+      "desconhecido";
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: r, error } = await supabaseAdmin.rpc("pedido_publico", {
+      _slug: data.slug,
+      _itens: data.itens,
+      _cliente: data.cliente,
+      _whatsapp: data.whatsapp,
+      _entrega: data.entrega,
+      _chave_ip: await hash(ip),
+    });
+    if (error || !r) return { ok: false as const, erro: "Não foi possível registrar o pedido. Tente de novo." };
+    const res = r as { ok: boolean; erro?: string; numero?: number; total?: number; barbearia_id?: string; whatsapp?: string };
+    if (!res.ok) return { ok: false as const, erro: res.erro ?? "Não foi possível registrar o pedido." };
+    if (res.barbearia_id) {
+      const { enviarPushBarbearia } = await import("./push.functions");
+      const total = Number(res.total ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      await enviarPushBarbearia(res.barbearia_id, { title: `Novo pedido #${res.numero}`, body: `${data.cliente} · ${total}`, url: "/painel/produtos", tag: "pedido-loja" }).catch(() => {});
+    }
+    return { ok: true as const, numero: Number(res.numero), total: Number(res.total ?? 0), whatsapp: res.whatsapp ?? "" };
+  });

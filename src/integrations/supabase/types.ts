@@ -1448,8 +1448,13 @@ export type Database = {
           cliente: string
           cliente_whatsapp: string
           created_at: string
+          entrega: string | null
+          etapa: string | null
           forma_pagamento: string | null
           id: string
+          lido: boolean
+          numero: number
+          origem: string
           status: string
           total: number
         }
@@ -1459,8 +1464,13 @@ export type Database = {
           cliente?: string
           cliente_whatsapp?: string
           created_at?: string
+          entrega?: string | null
+          etapa?: string | null
           forma_pagamento?: string | null
           id?: string
+          lido?: boolean
+          numero?: number
+          origem?: string
           status?: string
           total?: number
         }
@@ -1470,8 +1480,13 @@ export type Database = {
           cliente?: string
           cliente_whatsapp?: string
           created_at?: string
+          entrega?: string | null
+          etapa?: string | null
           forma_pagamento?: string | null
           id?: string
+          lido?: boolean
+          numero?: number
+          origem?: string
           status?: string
           total?: number
         }
@@ -2273,6 +2288,17 @@ export type Database = {
       painel_marcar_lidos: { Args: { _ids: string[] }; Returns: number }
       painel_remarcar_agendamento: {
         Args: { _data_hora: string; _encaixe?: boolean; _id: string }
+        Returns: Json
+      }
+      pedido_publico: {
+        Args: {
+          _chave_ip: string
+          _cliente: string
+          _entrega: string
+          _itens: Json
+          _slug: string
+          _whatsapp: string
+        }
         Returns: Json
       }
       plano_vigente: { Args: { _id: string }; Returns: string }

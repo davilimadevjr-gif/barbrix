@@ -16,6 +16,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { brl, type Produto } from "@/lib/tipos";
 import { UploadFoto } from "@/components/painel/upload-foto";
 import { useTenant } from "@/lib/tenant";
+import { PedidosLoja } from "@/components/painel/pedidos-loja";
 
 export const Route = createFileRoute("/painel/produtos")({
   head: () => ({
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/painel/produtos")({
 });
 
 function Produtos() {
-  const { barbearia, produtos, servicos, barbeiros, salvarProduto, removerProduto } = useTenant();
+  const { barbearia, produtos, servicos, barbeiros, salvarProduto, removerProduto, recarregar } = useTenant();
   const totais = somarEstoque(produtos.map((p) => ({ preco_custo: Number(p.preco_custo ?? 0), preco: Number(p.preco), estoque: p.estoque })));
   const { data: situacao } = useSituacao(barbearia.id);
   const comissaoLiberada = situacao?.limites.comissao_automatica ?? false;
@@ -59,6 +60,7 @@ function Produtos() {
           </Button>
         }
       />
+      <PedidosLoja barbeariaId={barbearia.id} aoMudar={() => void recarregar()} />
       <section aria-label="Potencial do estoque" className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Resumo icone={Package} titulo="Unidades em estoque" valor={String(totais.unidades)} />
         <Resumo icone={Coins} titulo="Investimento em estoque" valor={brl(totais.investimento)} />

@@ -162,6 +162,20 @@
       "when": 1795533502685,
       "tag": "0022_modulos_menu",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1795561925856,
+      "tag": "0023_loja_pedidos_publicos",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1795562079719,
+      "tag": "0024_loja_pedido_publico_acesso",
+      "breakpoints": true
     }
   ]
 }

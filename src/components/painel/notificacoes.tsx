@@ -82,7 +82,24 @@ export function Notificacoes() {
       toast.warning("Cliente pediu atendimento", { description: `${formatarTelefone(p.telefone)} · ${p.motivo_handoff || "Atendente IA"}` });
     }
   }, [pedidos]);
-  const totalAvisos = naoLidos.length + pedidos.length + (cotaEsgotada ? 1 : 0);
+  const { data: pedidosLoja = [] } = useQuery({
+    queryKey: ["loja-nao-lidos", barbearia.id],
+    refetchInterval: 15_000,
+    queryFn: async () =>
+      (await supabase.from("pedidos").select("id, numero, cliente, total").eq("barbearia_id", barbearia.id)
+        .eq("origem", "loja").eq("lido", false).order("created_at", { ascending: false }).limit(20)).data ?? [],
+  });
+  const lojaVistos = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    if (lojaVistos.current === null) { lojaVistos.current = new Set(pedidosLoja.map((p) => p.id)); return; }
+    for (const p of pedidosLoja) {
+      if (lojaVistos.current.has(p.id)) continue;
+      lojaVistos.current.add(p.id);
+      apitar();
+      toast.success(`Novo pedido #${p.numero} na loja`, { description: `${p.cliente} · ${Number(p.total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}` });
+    }
+  }, [pedidosLoja]);
+  const totalAvisos = naoLidos.length + pedidos.length + pedidosLoja.length + (cotaEsgotada ? 1 : 0);
 
   // Aviso instantâneo quando um cliente agenda.
   useEffect(() => {
@@ -208,6 +225,15 @@ export function Notificacoes() {
             </span>
           </Link>
         )}
+        {pedidosLoja.map((p) => (
+          <Link key={p.id} to="/painel/produtos" onClick={() => setAberto(false)} className="flex items-start gap-3 border-b border-border px-4 py-3">
+            <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-brand" />
+            <span className="min-w-0">
+              <span className="block text-sm font-medium">Novo pedido #{p.numero} na loja</span>
+              <span className="block text-xs text-muted-foreground">{p.cliente} · {Number(p.total).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span>
+            </span>
+          </Link>
+        ))}
         {pedidos.length > 0 && (
           <ul className="divide-y divide-border border-b border-border">
             {pedidos.map((c) => (
