@@ -29,7 +29,9 @@ export type Database = {
           inicio: string | null
           lido: boolean
           origem: string | null
+          produto_custo: number | null
           produto_id: string | null
+          produto_preco: number | null
           servico_id: string | null
           status: string
           total: number
@@ -48,7 +50,9 @@ export type Database = {
           inicio?: string | null
           lido?: boolean
           origem?: string | null
+          produto_custo?: number | null
           produto_id?: string | null
+          produto_preco?: number | null
           servico_id?: string | null
           status?: string
           total?: number
@@ -67,7 +71,9 @@ export type Database = {
           inicio?: string | null
           lido?: boolean
           origem?: string | null
+          produto_custo?: number | null
           produto_id?: string | null
+          produto_preco?: number | null
           servico_id?: string | null
           status?: string
           total?: number
@@ -1042,6 +1048,8 @@ export type Database = {
       pedido_itens: {
         Row: {
           barbearia_id: string
+          barbeiro_id: string | null
+          custo: number | null
           id: string
           pedido_id: string
           preco: number
@@ -1050,6 +1058,8 @@ export type Database = {
         }
         Insert: {
           barbearia_id: string
+          barbeiro_id?: string | null
+          custo?: number | null
           id?: string
           pedido_id: string
           preco?: number
@@ -1058,6 +1068,8 @@ export type Database = {
         }
         Update: {
           barbearia_id?: string
+          barbeiro_id?: string | null
+          custo?: number | null
           id?: string
           pedido_id?: string
           preco?: number
@@ -1070,6 +1082,13 @@ export type Database = {
             columns: ["barbearia_id"]
             isOneToOne: false
             referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "pedido_itens_barbeiro_id_fkey"
+            columns: ["barbeiro_id"]
+            isOneToOne: false
+            referencedRelation: "barbeiros"
             referencedColumns: ["id"]
           },
           {
@@ -1181,6 +1200,7 @@ export type Database = {
       produtos: {
         Row: {
           barbearia_id: string
+          barbeiro_responsavel_id: string | null
           comissao_barbeiro: number
           created_at: string
           descricao: string
@@ -1190,10 +1210,12 @@ export type Database = {
           id: string
           nome: string
           preco: number
+          preco_custo: number
           servicos_relacionados: string[]
         }
         Insert: {
           barbearia_id: string
+          barbeiro_responsavel_id?: string | null
           comissao_barbeiro?: number
           created_at?: string
           descricao?: string
@@ -1203,10 +1225,12 @@ export type Database = {
           id?: string
           nome: string
           preco?: number
+          preco_custo?: number
           servicos_relacionados?: string[]
         }
         Update: {
           barbearia_id?: string
+          barbeiro_responsavel_id?: string | null
           comissao_barbeiro?: number
           created_at?: string
           descricao?: string
@@ -1216,6 +1240,7 @@ export type Database = {
           id?: string
           nome?: string
           preco?: number
+          preco_custo?: number
           servicos_relacionados?: string[]
         }
         Relationships: [
@@ -1224,6 +1249,13 @@ export type Database = {
             columns: ["barbearia_id"]
             isOneToOne: false
             referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "produtos_barbeiro_responsavel_id_fkey"
+            columns: ["barbeiro_responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "barbeiros"
             referencedColumns: ["id"]
           },
         ]
@@ -1884,9 +1916,25 @@ export type Database = {
         Returns: Json
       }
       plano_vigente: { Args: { _id: string }; Returns: string }
+      produtos_relatorio: {
+        Args: { _barbearia_id: string; _fim: string; _inicio: string }
+        Returns: Json
+      }
       recurso_liberado: {
         Args: { _id: string; _recurso: string }
         Returns: boolean
+      }
+      registrar_venda_produto: {
+        Args: {
+          _barbearia_id: string
+          _barbeiro_id: string
+          _cliente: string
+          _forma: string
+          _produto_id: string
+          _quantidade: number
+          _status: string
+        }
+        Returns: string
       }
       remarcar_agendamento: {
         Args: {

@@ -9,4 +9,4 @@
 - [x] Financeiro — dashboard, indicadores e gráficos com dados existentes; filtros e telas validados em computador/celular (conta sem receita no período)
 - [ ] Login de barbeiro (convite + painel restrito) — aguarda decisão do dono sobre o que o barbeiro pode ver
 - [ ] Conectar Google Maps no novo workspace
-- [ ] Produtos — custo, lucro unitário/potencial, barbeiro responsável, barbeiro da venda, relatórios de produtos
+- [x] Produtos — custo, lucro unitário/potencial, barbeiro responsável, barbeiro da venda, relatórios de produtos

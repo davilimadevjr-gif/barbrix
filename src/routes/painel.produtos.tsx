@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { Coins, Package, Pencil, Plus, Trash2, TrendingUp, Trophy, UserRound } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { lucroEstoque, somarEstoque } from "@/lib/produtos-lucro";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { useSituacao } from "@/lib/assinatura";
@@ -30,15 +33,18 @@ export const Route = createFileRoute("/painel/produtos")({
 });
 
 function Produtos() {
-  const { barbearia, produtos, servicos, salvarProduto, removerProduto } = useTenant();
+  const { barbearia, produtos, servicos, barbeiros, salvarProduto, removerProduto } = useTenant();
+  const totais = somarEstoque(produtos.map((p) => ({ preco_custo: Number(p.preco_custo ?? 0), preco: Number(p.preco), estoque: p.estoque })));
   const { data: situacao } = useSituacao(barbearia.id);
   const comissaoLiberada = situacao?.limites.comissao_automatica ?? false;
   const [editando, setEditando] = useState<Produto | null>(null);
   const [aberto, setAberto] = useState(false);
   const [excluir, setExcluir] = useState<Produto | null>(null);
 
+  const [calc, setCalc] = useState({ custo: 0, venda: 49, estoque: 10 });
   const abrir = (p: Produto | null) => {
     setEditando(p);
+    setCalc({ custo: Number(p?.preco_custo ?? 0), venda: Number(p?.preco ?? 49), estoque: p?.estoque ?? 10 });
     setAberto(true);
   };
 
@@ -53,8 +59,17 @@ function Produtos() {
           </Button>
         }
       />
+      <section aria-label="Potencial do estoque" className="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Resumo icone={Package} titulo="Unidades em estoque" valor={String(totais.unidades)} />
+        <Resumo icone={Coins} titulo="Investimento em estoque" valor={brl(totais.investimento)} />
+        <Resumo icone={TrendingUp} titulo="Valor potencial de venda" valor={brl(totais.valorPotencial)} />
+        <Resumo icone={Trophy} titulo="Lucro potencial" valor={brl(totais.lucroPotencial)} destaque nota="Se todo o estoque for vendido — ainda não é lucro realizado." />
+      </section>
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-        {produtos.map((p) => (
+        {produtos.map((p) => {
+          const l = lucroEstoque(Number(p.preco_custo ?? 0), Number(p.preco), p.estoque);
+          const resp = barbeiros.find((b) => b.id === p.barbeiro_responsavel_id);
+          return (
           <div
             key={p.id}
             className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]"
@@ -82,8 +97,17 @@ function Produtos() {
                   {p.estoque} em estoque
                 </Badge>
               </div>
-              <p className="mt-2 text-xs text-muted-foreground">
-                Comissão do barbeiro: {p.comissao_barbeiro}%
+              <dl className="mt-3 grid grid-cols-3 gap-2 rounded-xl bg-muted/60 p-3 text-center text-xs">
+                <div><dt className="text-muted-foreground">Custo</dt><dd className="font-semibold">{brl(Number(p.preco_custo ?? 0))}</dd></div>
+                <div><dt className="text-muted-foreground">Lucro/un.</dt><dd className={`font-semibold ${l.lucroUnitario < 0 ? "text-destructive" : ""}`}>{brl(l.lucroUnitario)}</dd></div>
+                <div><dt className="text-muted-foreground">Margem</dt><dd className="font-semibold">{l.margem}%</dd></div>
+              </dl>
+              <div className="mt-2 flex items-center justify-between rounded-xl border border-[var(--brand)]/40 px-3 py-2 text-sm">
+                <span className="text-muted-foreground">Lucro potencial do estoque</span>
+                <span className="font-display font-bold text-[var(--brand)]">{brl(l.lucroPotencial)}</span>
+              </div>
+              <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                <UserRound className="h-3.5 w-3.5" /> {resp ? `Responsável: ${resp.nome}` : "Sem barbeiro responsável"} · Comissão {p.comissao_barbeiro}%
               </p>
               <div className="mt-4 flex gap-2">
                 <Button variant="outline" className="flex-1 rounded-full" onClick={() => abrir(p)}>
@@ -100,7 +124,8 @@ function Produtos() {
               </div>
             </div>
           </div>
-        ))}
+          );
+        })}
         {produtos.length === 0 && (
           <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground sm:col-span-2 xl:col-span-3">
             Nenhum produto na loja.
@@ -119,6 +144,8 @@ function Produtos() {
             foto: String(f.get("foto") ?? ""),
             descricao: String(f.get("descricao") ?? ""),
             preco: Number(f.get("preco") ?? 0),
+            preco_custo: Number(f.get("preco_custo") ?? 0),
+            barbeiro_responsavel_id: String(f.get("responsavel") || "") || null,
             estoque: Number(f.get("estoque") ?? 0),
             comissao_barbeiro: comissaoLiberada ? Number(f.get("comissao") ?? 0) : (editando?.comissao_barbeiro ?? 0),
             servicos_relacionados: f.getAll("servicos").map(String),
@@ -148,11 +175,23 @@ function Produtos() {
           <Textarea name="descricao" rows={2} defaultValue={editando?.descricao} />
         </Campo>
         <div className="grid gap-4 sm:grid-cols-3">
-          <Campo label="Preço (R$)">
-            <Input name="preco" type="number" min="0" defaultValue={editando?.preco ?? 49} />
+          <Campo label="Preço de custo (R$)">
+            <Input name="preco_custo" type="number" min="0" step="0.01" value={calc.custo} onChange={(e) => setCalc({ ...calc, custo: Number(e.target.value) })} />
           </Campo>
-          <Campo label="Estoque">
-            <Input name="estoque" type="number" min="0" defaultValue={editando?.estoque ?? 10} />
+          <Campo label="Preço de venda (R$)">
+            <Input name="preco" type="number" min="0" step="0.01" value={calc.venda} onChange={(e) => setCalc({ ...calc, venda: Number(e.target.value) })} />
+          </Campo>
+          <Campo label="Estoque (un.)">
+            <Input name="estoque" type="number" min="0" step="1" value={calc.estoque} onChange={(e) => setCalc({ ...calc, estoque: Math.max(0, Number(e.target.value)) })} />
+          </Campo>
+        </div>
+        <PreviaLucro custo={calc.custo} venda={calc.venda} estoque={calc.estoque} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Campo label="Barbeiro responsável">
+            <select name="responsavel" defaultValue={editando?.barbeiro_responsavel_id ?? ""} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="">Nenhum</option>
+              {barbeiros.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
+            </select>
           </Campo>
           <Campo label="Comissão (%)">
             {comissaoLiberada ? (
@@ -203,6 +242,113 @@ function Produtos() {
           toast.success("Produto excluído");
         }}
       />
+      <RelatorioProdutos barbeariaId={barbearia.id} />
     </>
+  );
+}
+
+function Resumo({ icone: I, titulo, valor, destaque, nota }: { icone: typeof Package; titulo: string; valor: string; destaque?: boolean; nota?: string }) {
+  return (
+    <div className={`rounded-2xl border p-4 shadow-[var(--shadow-soft)] ${destaque ? "border-[var(--brand)] bg-[var(--brand)]/10" : "border-border bg-card"}`}>
+      <p className="flex items-center gap-2 text-xs text-muted-foreground"><I className="h-4 w-4" /> {titulo}</p>
+      <p className={`mt-1 font-display text-2xl font-bold ${destaque ? "text-[var(--brand)]" : ""}`}>{valor}</p>
+      {nota && <p className="mt-1 text-xs text-muted-foreground">{nota}</p>}
+    </div>
+  );
+}
+
+function PreviaLucro({ custo, venda, estoque }: { custo: number; venda: number; estoque: number }) {
+  const l = lucroEstoque(custo, venda, estoque);
+  return (
+    <div className="rounded-xl border border-border bg-muted/50 p-3 text-sm">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div><p className="text-xs text-muted-foreground">Lucro/un.</p><p className={`font-semibold ${l.lucroUnitario < 0 ? "text-destructive" : ""}`}>{brl(l.lucroUnitario)} <span className="text-xs text-muted-foreground">({l.margem}%)</span></p></div>
+        <div><p className="text-xs text-muted-foreground">Investimento</p><p className="font-semibold">{brl(l.investimento)}</p></div>
+        <div><p className="text-xs text-muted-foreground">Valor de venda</p><p className="font-semibold">{brl(l.valorPotencial)}</p></div>
+        <div><p className="text-xs text-muted-foreground">Lucro potencial</p><p className="font-display font-bold text-[var(--brand)]">{brl(l.lucroPotencial)}</p></div>
+      </div>
+      <p className="mt-2 text-xs text-muted-foreground">Potencial considerando a venda de todo o estoque, não é lucro já realizado.</p>
+    </div>
+  );
+}
+
+interface RelProd {
+  bloqueado?: boolean; quantidade: number; vendas: number; faturamento: number; custo: number; lucro: number;
+  por_produto: { id: string | null; nome: string; quantidade: number; faturamento: number; lucro: number; margem: number }[];
+  por_barbeiro: { id: string | null; nome: string; vendas: number; quantidade: number; faturamento: number; lucro: number }[];
+}
+const hoje = () => new Date().toLocaleDateString("en-CA");
+const diasAtras = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString("en-CA"); };
+
+function RelatorioProdutos({ barbeariaId }: { barbeariaId: string }) {
+  const [dias, setDias] = useState(30);
+  const { data: rel, isPending } = useQuery({
+    queryKey: ["rel-produtos", barbeariaId, dias],
+    queryFn: async () => {
+      const { data, error } = await supabase.rpc("produtos_relatorio", { _barbearia_id: barbeariaId, _inicio: diasAtras(dias - 1), _fim: hoje() });
+      if (error) throw error;
+      return data as unknown as RelProd | null;
+    },
+  });
+  const maisVendidos = [...(rel?.por_produto ?? [])].slice(0, 5);
+  const maioresMargens = [...(rel?.por_produto ?? [])].sort((a, b) => b.margem - a.margem).slice(0, 5);
+  const maxBarb = Math.max(1, ...(rel?.por_barbeiro ?? []).map((b) => Number(b.lucro)));
+  return (
+    <section className="mt-10" aria-label="Vendas realizadas">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 className="font-display text-xl font-bold">Vendas realizadas</h2>
+          <p className="text-sm text-muted-foreground">Lucro real, com o preço e o custo registrados em cada venda.</p>
+        </div>
+        <div className="flex gap-1 rounded-full bg-muted p-1 text-sm">
+          {[7, 30, 90].map((d) => (
+            <button key={d} type="button" onClick={() => setDias(d)} className={`rounded-full px-3 py-1 ${dias === d ? "bg-card font-semibold shadow-sm" : "text-muted-foreground"}`}>{d} dias</button>
+          ))}
+        </div>
+      </div>
+      {isPending ? <p className="text-sm text-muted-foreground">Carregando…</p> : rel?.bloqueado ? (
+        <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm"><p className="mb-3 text-muted-foreground">Relatórios de vendas fazem parte do plano Pro.</p><BotaoUpgrade texto="Fazer upgrade" /></div>
+      ) : !rel ? <p className="text-sm text-muted-foreground">Sem acesso aos relatórios.</p> : (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <Resumo icone={Package} titulo="Produtos vendidos" valor={`${rel.quantidade} un.`} nota={`${rel.vendas} venda(s)`} />
+            <Resumo icone={Coins} titulo="Faturamento com produtos" valor={brl(Number(rel.faturamento))} />
+            <Resumo icone={TrendingUp} titulo="Custo dos vendidos" valor={brl(Number(rel.custo))} />
+            <Resumo icone={Trophy} titulo="Lucro realizado" valor={brl(Number(rel.lucro))} destaque />
+          </div>
+          <div className="mt-5 grid gap-5 lg:grid-cols-3">
+            <Lista titulo="Mais vendidos" itens={maisVendidos.map((p) => [p.nome, `${p.quantidade} un. · ${brl(Number(p.faturamento))}`])} />
+            <Lista titulo="Maior margem" itens={maioresMargens.map((p) => [p.nome, `${p.margem}% · lucro ${brl(Number(p.lucro))}`])} />
+            <div className="rounded-2xl border border-border bg-card p-5">
+              <h3 className="mb-3 font-display font-semibold">Barbeiros nas vendas</h3>
+              {!rel.por_barbeiro.length ? <p className="text-sm text-muted-foreground">Nenhuma venda no período.</p> : (
+                <ul className="space-y-3 text-sm">
+                  {rel.por_barbeiro.map((b) => (
+                    <li key={b.id ?? "sem"}>
+                      <div className="flex justify-between gap-2"><span className="truncate font-medium">{b.nome}</span><span className="font-semibold">{brl(Number(b.lucro))}</span></div>
+                      <div className="mt-1 h-1.5 rounded-full bg-muted"><div className="h-1.5 rounded-full bg-[var(--brand)]" style={{ width: `${Math.max(4, (Math.max(0, Number(b.lucro)) / maxBarb) * 100)}%` }} /></div>
+                      <p className="mt-1 text-xs text-muted-foreground">{b.vendas} venda(s) · {b.quantidade} un. · {brl(Number(b.faturamento))}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
+function Lista({ titulo, itens }: { titulo: string; itens: [string, string][] }) {
+  return (
+    <div className="rounded-2xl border border-border bg-card p-5">
+      <h3 className="mb-3 font-display font-semibold">{titulo}</h3>
+      {!itens.length ? <p className="text-sm text-muted-foreground">Nenhuma venda no período.</p> : (
+        <ol className="space-y-2 text-sm">
+          {itens.map(([n, v], i) => <li key={n + i} className="flex justify-between gap-2"><span className="truncate">{i + 1}. {n}</span><span className="shrink-0 text-muted-foreground">{v}</span></li>)}
+        </ol>
+      )}
+    </div>
   );
 }

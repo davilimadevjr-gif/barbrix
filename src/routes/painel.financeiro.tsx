@@ -81,7 +81,7 @@ function baixarCSV(nome: string, linhas: (string | number)[][]) {
 }
 
 function Financeiro() {
-  const { barbearia, produtos } = useTenant();
+  const { barbearia, produtos, barbeiros, recarregar } = useTenant();
   const { user } = useSessao();
   const qc = useQueryClient();
   const fuso = barbearia.fuso ?? FUSO_PADRAO;
@@ -405,17 +405,20 @@ function Financeiro() {
         const prod = produtos.find((p) => p.id === f.get("produto"));
         const qtd = Math.max(1, Number(f.get("quantidade") ?? 1));
         if (!prod) { toast.error("Escolha um produto."); return; }
-        const { data: p, error } = await supabase.from("pedidos").insert({ barbearia_id: barbearia.id, cliente: String(f.get("cliente") ?? ""), status: String(f.get("status") ?? "pago"), forma_pagamento: String(f.get("forma") || "") || null, total: prod.preco * qtd }).select("id").single();
-        if (error || !p) { toast.error("Não foi possível salvar."); return; }
-        const { error: e2 } = await supabase.from("pedido_itens").insert({ pedido_id: p.id, barbearia_id: barbearia.id, produto_id: prod.id, quantidade: qtd, preco: prod.preco });
-        if (e2) { toast.error("Não foi possível salvar o item."); return; }
+        const { error } = await supabase.rpc("registrar_venda_produto", { _barbearia_id: barbearia.id, _produto_id: prod.id, _quantidade: qtd, _barbeiro_id: (String(f.get("vendedor") || "") || null) as string, _cliente: String(f.get("cliente") ?? ""), _status: String(f.get("status") ?? "pago"), _forma: String(f.get("forma") || "") });
+        if (error) { toast.error(error.message || "Não foi possível salvar."); return; }
         setNovoPedido(false); toast.success("Pedido salvo");
-        qc.invalidateQueries({ queryKey: ["pedidos"] }); qc.invalidateQueries({ queryKey: ["fin"] });
+        qc.invalidateQueries({ queryKey: ["pedidos"] }); qc.invalidateQueries({ queryKey: ["fin"] }); void recarregar();
       }}>
         <Campo label="Cliente (opcional)"><Input name="cliente" /></Campo>
+        <Campo label="Barbeiro que vendeu">
+          <select name="vendedor" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <option value="">Nenhum</option>{barbeiros.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
+          </select>
+        </Campo>
         <Campo label="Produto">
           <select name="produto" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" required>
-            {produtos.map((p) => <option key={p.id} value={p.id}>{p.nome} · {brl(p.preco)}</option>)}
+            {produtos.map((p) => <option key={p.id} value={p.id}>{p.nome} · {brl(p.preco)} · {p.estoque} un.</option>)}
           </select>
         </Campo>
         <div className="grid grid-cols-3 gap-3">

@@ -113,6 +113,13 @@
       "when": 1795142006994,
       "tag": "0015_fidelidade_localizacao",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1795525336184,
+      "tag": "0016_produtos_lucro_vendas",
+      "breakpoints": true
     }
   ]
 }

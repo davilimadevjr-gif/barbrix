@@ -54,6 +54,8 @@ export interface Produto {
   foto: string;
   descricao: string;
   preco: number;
+  preco_custo?: number;
+  barbeiro_responsavel_id?: string | null;
   estoque: number;
   comissao_barbeiro: number;
   servicos_relacionados: string[];
