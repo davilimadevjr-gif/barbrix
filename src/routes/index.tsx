@@ -3,8 +3,8 @@ import {
   ArrowRight,
   CalendarCheck,
   Check,
+  Clock,
   Gauge,
-  Scissors,
   ShoppingBag,
   Sparkles,
   Star,
@@ -142,7 +142,7 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <Link to="/" className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Scissors className="h-4 w-4" />
+              <Clock className="h-4 w-4" />
             </span>
             <span className="font-display text-lg font-bold tracking-tight">Operah</span>
           </Link>
@@ -355,7 +355,7 @@ function Landing() {
       <footer className="border-t border-border/60 bg-card/60">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2 text-foreground">
-            <Scissors className="h-4 w-4" />
+            <Clock className="h-4 w-4" />
             <span className="font-display font-bold">Operah</span>
           </div>
           <p>contato@operah.com.br · (85) 99999-0000</p>

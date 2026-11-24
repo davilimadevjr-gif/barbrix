@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Scissors } from "lucide-react";
+import { Clock } from "lucide-react";
 import type { ReactNode } from "react";
 
 export function PaginaLegal({ titulo, children }: { titulo: string; children: ReactNode }) {
@@ -7,7 +7,7 @@ export function PaginaLegal({ titulo, children }: { titulo: string; children: Re
     <div className="min-h-screen bg-background px-5 py-10 font-sans text-foreground">
       <article className="mx-auto max-w-3xl">
         <Link to="/" className="mb-8 flex items-center gap-2 font-display font-bold">
-          <Scissors className="h-4 w-4" /> Operah
+          <Clock className="h-4 w-4" /> Operah
         </Link>
         <p className="mb-6 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium">
           Texto-base — revisar com advogado antes da publicação definitiva.

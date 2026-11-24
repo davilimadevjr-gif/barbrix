@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Scissors } from "lucide-react";
+import { Clock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -65,7 +65,7 @@ function NovaSenha() {
     <div className="flex min-h-screen items-center justify-center bg-background px-5 py-12 font-sans">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2 font-display font-bold">
-          <Scissors className="h-4 w-4" /> Operah
+          <Clock className="h-4 w-4" /> Operah
         </Link>
         <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-soft)]">
           <h1 className="font-display text-2xl font-bold tracking-tight">Criar nova senha</h1>

@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, PartyPopper, Plus, Scissors, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock, PartyPopper, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -165,7 +165,7 @@ function Onboarding() {
       <header className="border-b border-border/60">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
           <Link to="/" className="flex items-center gap-2 font-display font-bold">
-            <Scissors className="h-4 w-4" /> Operah
+            <Clock className="h-4 w-4" /> Operah
           </Link>
           <span className="text-sm text-muted-foreground">
             Passo {Math.min(passo + 1, passos.length)} de {passos.length}
