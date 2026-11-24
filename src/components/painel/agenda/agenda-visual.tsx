@@ -233,6 +233,9 @@ export function LateralAgenda({
           weekStartsOn={1}
           formatters={{ formatWeekdayName: (d) => DIAS[d.getDay()] ?? "", formatCaption: (d) => `${MESES_LONGOS[d.getMonth()]} ${d.getFullYear()}` }}
           className="-mx-3 w-full p-0 pt-2"
+          classNames={{ today: "bg-transparent" }}
+          modifiers={{ hoje: new Date() }}
+          modifiersClassNames={{ hoje: "[&>button]:!mx-auto [&>button]:!size-9 [&>button]:!rounded-full [&>button]:!bg-destructive/10 [&>button]:!font-bold [&>button]:!text-destructive" }}
         />
       </div>
 
@@ -385,14 +388,15 @@ export function GradeAgenda({
     return l;
   }, [inicioMin, fimMin]);
   const base = horas[0] ?? inicioMin;
-  const altura = ((fimMin - base) / 60) * HORA_PX;
-  const y = (m: number) => ((m - base) / 60) * HORA_PX;
+  const TOPO = 14; // respiro abaixo do cabeçalho para o primeiro horário
+  const altura = ((fimMin - base) / 60) * HORA_PX + TOPO;
+  const y = (m: number) => TOPO + ((m - base) / 60) * HORA_PX;
   const minColuna = prefs.modo === "cheia" ? "minmax(260px,1fr)" : "minmax(120px,1fr)";
   const vivido = prefs.cores === "vivido";
 
   const horaDoClique = (e: React.MouseEvent | React.DragEvent) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const m = base + ((e.clientY - r.top) / HORA_PX) * 60;
+    const m = base + ((e.clientY - r.top - TOPO) / HORA_PX) * 60;
     const snap = Math.max(base, Math.min(fimMin - passo, Math.floor(m / passo) * passo));
     return hhmm(snap);
   };
@@ -425,7 +429,7 @@ export function GradeAgenda({
         {/* Régua de horas */}
         <div className="sticky left-0 z-10 bg-card" style={{ height: altura }}>
           {horas.map((h) => (
-            <span key={h} className="absolute right-3 -translate-y-1/2 text-xs text-muted-foreground" style={{ top: y(h) + 12 }}>
+            <span key={h} className="absolute right-3 -translate-y-1/2 text-xs text-muted-foreground" style={{ top: y(h) }}>
               {hhmm(h).replace(/^0/, "")}
             </span>
           ))}
