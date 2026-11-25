@@ -17,7 +17,7 @@ export const Route = createFileRoute("/painel/clube/")({
 });
 
 const CARTOES = [
-  { to: "/painel/clientes", titulo: "Programa de fidelidade", texto: "Pontos por atendimento concluído; acompanhe o saldo de cada cliente.", icone: Star },
+  { to: "/painel/clube/fidelidade", titulo: "Programa de fidelidade", texto: "Pontos por atendimento concluído; acompanhe o saldo de cada cliente.", icone: Star },
   { to: "/painel/clube/presente", titulo: "Cartões presente", texto: "Venda cartões presente para os clientes presentearem família e amigos.", icone: Gift },
   { to: "/painel/clube/assinaturas", titulo: "Assinaturas", texto: "Clientes usam os serviços incluídos quantas vezes quiserem durante o período definido.", icone: IdCard },
   { to: "/painel/clube/pacotes", titulo: "Pacotes", texto: "Combine um ou mais serviços com quantidade de sessões e incentive visitas regulares.", icone: Layers },

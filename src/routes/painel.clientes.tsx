@@ -17,7 +17,12 @@ import { brl, FUSO_PADRAO, type Cliente } from "@/lib/tipos";
 import { useTenant, useTermos } from "@/lib/tenant";
 import { cap } from "@/lib/segmentos";
 
+const ABAS = ["lista", "automacoes", "fidelidade"] as const;
+type Aba = (typeof ABAS)[number];
+
 export const Route = createFileRoute("/painel/clientes")({
+  validateSearch: (s: Record<string, unknown>): { aba?: Aba } =>
+    ABAS.includes(s["aba"] as Aba) ? { aba: s["aba"] as Aba } : {},
   head: () => ({
     meta: [
       { title: "Clientes — Operah" },
@@ -152,7 +157,7 @@ function Clientes() {
           </Button>
         }
       />
-      <Tabs defaultValue="lista">
+      <Tabs defaultValue={Route.useSearch().aba ?? "lista"}>
         <TabsList className="mb-5 grid h-auto w-full grid-cols-3 sm:inline-flex sm:w-auto">
           <TabsTrigger value="lista" className="gap-1.5 text-xs sm:text-sm"><Users className="h-4 w-4" /> Clientes</TabsTrigger>
           <TabsTrigger value="automacoes" className="gap-1.5 text-xs sm:text-sm"><Send className="h-4 w-4" /> <span className="sm:hidden">Mensagens</span><span className="hidden sm:inline">Mensagens automáticas</span></TabsTrigger>

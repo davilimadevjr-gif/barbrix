@@ -39,6 +39,7 @@ import { Route as BSlugPerfilRouteImport } from './routes/b.$slug.perfil'
 import { Route as BSlugPlanosRouteImport } from './routes/b.$slug.planos'
 import { Route as PainelClubeIndexRouteImport } from './routes/painel.clube.index'
 import { Route as PainelClubeAssinaturasRouteImport } from './routes/painel.clube.assinaturas'
+import { Route as PainelClubeFidelidadeRouteImport } from './routes/painel.clube.fidelidade'
 import { Route as PainelClubePacotesRouteImport } from './routes/painel.clube.pacotes'
 import { Route as PainelClubePresenteRouteImport } from './routes/painel.clube.presente'
 import { Route as ApiPublicIcsTokenRouteImport } from './routes/api/public/ics.$token'
@@ -197,6 +198,11 @@ const PainelClubeAssinaturasRoute = PainelClubeAssinaturasRouteImport.update({
   path: '/assinaturas',
   getParentRoute: () => PainelClubeRoute,
 } as any)
+const PainelClubeFidelidadeRoute = PainelClubeFidelidadeRouteImport.update({
+  id: '/fidelidade',
+  path: '/fidelidade',
+  getParentRoute: () => PainelClubeRoute,
+} as any)
 const PainelClubePacotesRoute = PainelClubePacotesRouteImport.update({
   id: '/pacotes',
   path: '/pacotes',
@@ -264,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/b/$slug/perfil': typeof BSlugPerfilRoute
   '/b/$slug/planos': typeof BSlugPlanosRoute
   '/painel/clube/assinaturas': typeof PainelClubeAssinaturasRoute
+  '/painel/clube/fidelidade': typeof PainelClubeFidelidadeRoute
   '/painel/clube/pacotes': typeof PainelClubePacotesRoute
   '/painel/clube/presente': typeof PainelClubePresenteRoute
   '/b/$slug/': typeof BSlugIndexRoute
@@ -300,6 +307,7 @@ export interface FileRoutesByTo {
   '/b/$slug/perfil': typeof BSlugPerfilRoute
   '/b/$slug/planos': typeof BSlugPlanosRoute
   '/painel/clube/assinaturas': typeof PainelClubeAssinaturasRoute
+  '/painel/clube/fidelidade': typeof PainelClubeFidelidadeRoute
   '/painel/clube/pacotes': typeof PainelClubePacotesRoute
   '/painel/clube/presente': typeof PainelClubePresenteRoute
   '/b/$slug': typeof BSlugIndexRoute
@@ -340,6 +348,7 @@ export interface FileRoutesById {
   '/b/$slug/perfil': typeof BSlugPerfilRoute
   '/b/$slug/planos': typeof BSlugPlanosRoute
   '/painel/clube/assinaturas': typeof PainelClubeAssinaturasRoute
+  '/painel/clube/fidelidade': typeof PainelClubeFidelidadeRoute
   '/painel/clube/pacotes': typeof PainelClubePacotesRoute
   '/painel/clube/presente': typeof PainelClubePresenteRoute
   '/b/$slug/': typeof BSlugIndexRoute
@@ -381,6 +390,7 @@ export interface FileRouteTypes {
     | '/b/$slug/perfil'
     | '/b/$slug/planos'
     | '/painel/clube/assinaturas'
+    | '/painel/clube/fidelidade'
     | '/painel/clube/pacotes'
     | '/painel/clube/presente'
     | '/b/$slug/'
@@ -417,6 +427,7 @@ export interface FileRouteTypes {
     | '/b/$slug/perfil'
     | '/b/$slug/planos'
     | '/painel/clube/assinaturas'
+    | '/painel/clube/fidelidade'
     | '/painel/clube/pacotes'
     | '/painel/clube/presente'
     | '/b/$slug'
@@ -456,6 +467,7 @@ export interface FileRouteTypes {
     | '/b/$slug/perfil'
     | '/b/$slug/planos'
     | '/painel/clube/assinaturas'
+    | '/painel/clube/fidelidade'
     | '/painel/clube/pacotes'
     | '/painel/clube/presente'
     | '/b/$slug/'
@@ -696,6 +708,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelClubeAssinaturasRouteImport
       parentRoute: typeof PainelClubeRoute
     }
+    '/painel/clube/fidelidade': {
+      id: '/painel/clube/fidelidade'
+      path: '/fidelidade'
+      fullPath: '/painel/clube/fidelidade'
+      preLoaderRoute: typeof PainelClubeFidelidadeRouteImport
+      parentRoute: typeof PainelClubeRoute
+    }
     '/painel/clube/pacotes': {
       id: '/painel/clube/pacotes'
       path: '/pacotes'
@@ -750,6 +769,7 @@ declare module '@tanstack/react-router' {
 
 interface PainelClubeRouteChildren {
   PainelClubeAssinaturasRoute: typeof PainelClubeAssinaturasRoute
+  PainelClubeFidelidadeRoute: typeof PainelClubeFidelidadeRoute
   PainelClubePacotesRoute: typeof PainelClubePacotesRoute
   PainelClubePresenteRoute: typeof PainelClubePresenteRoute
   PainelClubeIndexRoute: typeof PainelClubeIndexRoute
@@ -757,6 +777,7 @@ interface PainelClubeRouteChildren {
 
 const PainelClubeRouteChildren: PainelClubeRouteChildren = {
   PainelClubeAssinaturasRoute: PainelClubeAssinaturasRoute,
+  PainelClubeFidelidadeRoute: PainelClubeFidelidadeRoute,
   PainelClubePacotesRoute: PainelClubePacotesRoute,
   PainelClubePresenteRoute: PainelClubePresenteRoute,
   PainelClubeIndexRoute: PainelClubeIndexRoute,
