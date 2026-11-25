@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { AlertTriangle, Clock, Pencil, Plus, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { AlertTriangle, Clock, Copy, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { categoriasDe, metricasServicos, nomeCopia } from "@/lib/servicos-metricas";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
@@ -8,7 +9,7 @@ import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialo
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { brl, type Servico } from "@/lib/tipos";
+import { brl, hojeISO, type Servico } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
 
 export const Route = createFileRoute("/painel/servicos")({
@@ -27,8 +28,30 @@ export const Route = createFileRoute("/painel/servicos")({
 });
 
 function Servicos() {
-  const { servicos, barbeiros, barbeiroServicos, salvarServico, removerServico, definirBarbeirosDoServico } =
+  const { servicos, barbeiros, barbeiroServicos, salvarServico, removerServico, definirBarbeirosDoServico, agendamentos, barbearia } =
     useTenant();
+  const [busca, setBusca] = useState("");
+  const [cat, setCat] = useState<string | null>(null);
+  const [duplicando, setDuplicando] = useState(false);
+  const categorias = useMemo(() => categoriasDe(servicos), [servicos]);
+  const met = useMemo(() => metricasServicos(agendamentos, hojeISO(barbearia.fuso)), [agendamentos, barbearia.fuso]);
+  const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const filtrados = servicos.filter((s) => (!cat || s.categoria.trim() === cat) && norm(s.nome).includes(norm(busca.trim())));
+  const grupos = [...new Set(filtrados.map((s) => s.categoria.trim() || "Sem categoria"))].sort((a, b) => a.localeCompare(b, "pt-BR"))
+    .map((g) => ({ g, lista: filtrados.filter((s) => (s.categoria.trim() || "Sem categoria") === g).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")) }));
+  const precoMedio = servicos.length ? servicos.reduce((t, s) => t + Number(s.preco), 0) / servicos.length : 0;
+  const duracaoMedia = servicos.length ? Math.round(servicos.reduce((t, s) => t + s.duracao, 0) / servicos.length) : 0;
+  const top = [...servicos].sort((a, b) => (met[b.id]?.qtd ?? 0) - (met[a.id]?.qtd ?? 0))[0];
+  const topQtd = top ? met[top.id]?.qtd ?? 0 : 0;
+  const duplicar = async (s: Servico) => {
+    if (duplicando) return;
+    setDuplicando(true);
+    try {
+      const id = await salvarServico({ nome: nomeCopia(s.nome, servicos.map((x) => x.nome)), categoria: s.categoria, duracao: s.duracao, margem_min: s.margem_min ?? 0, preco: s.preco });
+      await definirBarbeirosDoServico(id, barbeiroServicos.filter((v) => v.servico_id === s.id).map((v) => ({ barbeiro_id: v.barbeiro_id, preco: v.preco ?? null })));
+      toast.success("Serviço duplicado");
+    } catch { toast.error("Não foi possível duplicar"); } finally { setDuplicando(false); }
+  };
   const [editando, setEditando] = useState<Servico | null>(null);
   const [aberto, setAberto] = useState(false);
   const [excluir, setExcluir] = useState<Servico | null>(null);
@@ -60,49 +83,95 @@ function Servicos() {
           </Button>
         }
       />
-      <div className="space-y-3">
-        {servicos.map((s) => (
-          <div
-            key={s.id}
-            className="flex flex-wrap items-center gap-4 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
-          >
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="font-display font-semibold">{s.nome}</p>
-                <Badge variant="secondary">{s.categoria}</Badge>
-              </div>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Clock className="h-3.5 w-3.5" /> {s.duracao} min
-                {s.margem_min ? ` + ${s.margem_min} min de limpeza` : ""} · {qtdBarbeiros(s.id)}{" "}
-                {qtdBarbeiros(s.id) === 1 ? "barbeiro" : "barbeiros"}
-              </p>
-              {qtdBarbeiros(s.id) === 0 && (
-                <p className="mt-2 flex items-center gap-1.5 rounded-xl bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
-                  <AlertTriangle className="h-4 w-4" /> Nenhum profissional faz este serviço — clientes não verão
-                  horários. Edite para escolher.
-                </p>
-              )}
-            </div>
-            <p className="font-display text-lg font-bold">{brl(s.preco)}</p>
-            <div className="flex gap-1">
-              <Button size="icon" variant="ghost" aria-label="Editar" onClick={() => abrir(s)}>
-                <Pencil className="h-4 w-4" />
-              </Button>
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label="Excluir"
-                onClick={() => setExcluir(s)}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
+      <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          ["Serviços", String(servicos.length)],
+          ["Preço médio", brl(precoMedio)],
+          ["Duração média", `${duracaoMedia} min`],
+          ["Mais agendado (30 dias)", top && topQtd ? `${top.nome} · ${topQtd}` : "—"],
+        ].map(([r, v]) => (
+          <div key={r} className="min-w-0 rounded-2xl border border-border bg-card p-4">
+            <p className="text-xs text-muted-foreground">{r}</p>
+            <p className="mt-1 truncate font-display text-lg font-semibold sm:text-xl">{v}</p>
           </div>
         ))}
+      </div>
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="relative sm:w-72">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar serviço" className="h-11 rounded-full pl-9" aria-label="Buscar serviço" />
+        </div>
+        {categorias.length > 1 && (
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 [scrollbar-width:none]">
+            {[null, ...categorias].map((c) => (
+              <button key={c ?? "todas"} type="button" onClick={() => setCat(c)}
+                className={`min-h-9 shrink-0 rounded-full border px-3.5 text-sm ${cat === c ? "border-foreground bg-foreground text-background" : "border-border text-muted-foreground hover:text-foreground"}`}>
+                {c ?? "Todas"}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-6">
+        {grupos.map(({ g, lista }) => (
+          <section key={g}>
+            {grupos.length > 1 && <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g} · {lista.length}</h2>}
+            <div className="grid gap-3 lg:grid-cols-2">
+              {lista.map((s) => {
+                const vinc = barbeiroServicos.filter((v) => v.servico_id === s.id);
+                const profs = vinc.map((v) => barbeiros.find((b) => b.id === v.barbeiro_id)).filter((b): b is NonNullable<typeof b> => !!b);
+                const m = met[s.id];
+                return (
+                  <div key={s.id} className="flex flex-col gap-3 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] sm:p-5">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3">
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-display font-semibold">{s.nome}</p>
+                          {s.categoria.trim() && <Badge variant="secondary">{s.categoria}</Badge>}
+                        </div>
+                        <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
+                          <Clock className="h-3.5 w-3.5 shrink-0" /> {s.duracao} min{s.margem_min ? ` + ${s.margem_min} min de limpeza` : ""}
+                        </p>
+                      </div>
+                      <p className="font-display text-lg font-bold">{brl(s.preco)}</p>
+                    </div>
+                    {profs.length === 0 ? (
+                      <p className="flex items-center gap-1.5 rounded-xl bg-destructive/10 px-3 py-2 text-sm font-medium text-destructive">
+                        <AlertTriangle className="h-4 w-4 shrink-0" /> Nenhum profissional faz este serviço — clientes não verão horários.
+                      </p>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <div className="flex -space-x-2">
+                          {profs.slice(0, 5).map((b) => b.foto
+                            ? <img key={b.id} src={b.foto} alt={b.nome} title={b.nome} className="h-7 w-7 rounded-full border-2 border-card object-cover" />
+                            : <span key={b.id} title={b.nome} className="grid h-7 w-7 place-items-center rounded-full border-2 border-card bg-muted text-xs font-medium">{b.nome.slice(0, 1).toUpperCase()}</span>)}
+                        </div>
+                        <span className="truncate text-xs text-muted-foreground">{profs.length === 1 ? profs[0]!.nome : `${profs.length} profissionais`}</span>
+                      </div>
+                    )}
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
+                      <p className="text-xs text-muted-foreground">
+                        Últimos 30 dias: <span className="font-medium text-foreground">{m?.qtd ?? 0} agend.</span> · <span className="font-medium text-foreground">{brl(m?.receita ?? 0)}</span>
+                      </p>
+                      <div className="flex gap-1">
+                        <Button size="icon" variant="ghost" aria-label="Duplicar" title="Duplicar" disabled={duplicando} onClick={() => duplicar(s)}><Copy className="h-4 w-4" /></Button>
+                        <Button size="icon" variant="ghost" aria-label="Editar" title="Editar" onClick={() => abrir(s)}><Pencil className="h-4 w-4" /></Button>
+                        <Button size="icon" variant="ghost" aria-label="Excluir" title="Excluir" onClick={() => setExcluir(s)}><Trash2 className="h-4 w-4" /></Button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        ))}
         {servicos.length === 0 && (
-          <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
-            Nenhum serviço cadastrado.
-          </p>
+          <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Nenhum serviço cadastrado.</p>
+        )}
+        {servicos.length > 0 && filtrados.length === 0 && (
+          <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Nenhum serviço encontrado.</p>
         )}
       </div>
 
@@ -140,7 +209,8 @@ function Servicos() {
           <Input name="nome" defaultValue={editando?.nome} required />
         </Campo>
         <Campo label="Categoria">
-          <Input name="categoria" defaultValue={editando?.categoria ?? "Cabelo"} />
+          <Input name="categoria" list="categorias-servico" defaultValue={editando?.categoria ?? categorias[0] ?? "Cabelo"} />
+          <datalist id="categorias-servico">{categorias.map((c) => <option key={c} value={c} />)}</datalist>
         </Campo>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo label="Duração (min)">
