@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { CalendarPlus, Cake, CheckCircle2, Copy, ExternalLink, MapPin, MessageCircle, Navigation, RotateCcw, Store } from "lucide-react";
+import { CalendarPlus, Cake, CheckCircle2, Copy, ExternalLink, MessageCircle, RotateCcw, Store } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CampoAniversario } from "@/components/campo-aniversario";
 import { aniversarioValido } from "@/lib/aniversario";
-import { linksLocalizacao } from "@/lib/localizacao";
 import { brl, dataBR, DIAS_SEMANA, diaDaSemana, hojeISO } from "@/lib/tipos";
 
 type Aniv = { dia: number; mes: number } | null;
@@ -37,13 +36,14 @@ export function ConfirmacaoAgendamento(p: {
   const titulo = `${p.servico?.nome ?? "Atendimento"} — ${p.nomeLoja}`;
   const detalhes = `Para cancelar ou remarcar: ${p.link}`;
   const google = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(titulo)}&dates=${ini}/${fim}&ctz=${encodeURIComponent(p.fuso)}&details=${encodeURIComponent(detalhes)}${p.endereco ? `&location=${encodeURIComponent(p.endereco)}` : ""}`;
-  const rotas = p.endereco ? linksLocalizacao(p.endereco, p.placeId) : null;
   const telLoja = (p.zapLoja ?? "").replace(/\D/g, "");
   const zapLoja = telLoja.length >= 10 ? (telLoja.length <= 11 ? `55${telLoja}` : telLoja) : "";
 
   const baixarIcs = () => {
+    const parte = new Intl.DateTimeFormat("en-US", { timeZone: p.fuso, timeZoneName: "longOffset" }).formatToParts(new Date(`${p.dia}T12:00:00Z`)).find((x) => x.type === "timeZoneName")?.value ?? "GMT-03:00";
+    const off = (parte.replace("GMT", "") || "+00:00").replace(":", "");
     const esc = (s: string) => s.replace(/[,;\\]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Operah//PT-BR", "BEGIN:VEVENT",
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Operah//PT-BR", "BEGIN:VTIMEZONE", `TZID:${p.fuso}`, "BEGIN:STANDARD", "DTSTART:19700101T000000", `TZOFFSETFROM:${off}`, `TZOFFSETTO:${off}`, "END:STANDARD", "END:VTIMEZONE", "BEGIN:VEVENT", `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
       `UID:${ini}-${p.slug}@operah`, `DTSTART;TZID=${p.fuso}:${ini}`, `DTEND;TZID=${p.fuso}:${fim}`,
       `SUMMARY:${esc(titulo)}`, `DESCRIPTION:${esc(detalhes)}`, ...(p.endereco ? [`LOCATION:${esc(p.endereco)}`] : []),
       "BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", "DESCRIPTION:Lembrete", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
@@ -82,16 +82,12 @@ export function ConfirmacaoAgendamento(p: {
           </div>
           {p.produto && <div className="flex justify-between gap-3"><span className="text-muted-foreground">Produto</span><span className="text-right font-medium">{p.produto}</span></div>}
           <div className="flex items-center justify-between border-t border-border pt-3"><span className="text-muted-foreground">Total</span><span className="font-display text-lg font-bold">{brl(p.total)}</span></div>
-          <p className="text-xs text-muted-foreground">Data: {semana}, {dataBR(p.dia)} · pagamento no local</p>
+          <p className="text-xs text-muted-foreground">Data: {semana}, {dataBR(p.dia)}</p>
         </div>
 
         <div className="mt-4 grid gap-2 sm:grid-cols-2">
           <Button asChild className="min-h-11 rounded-full"><a href={google} target="_blank" rel="noreferrer"><CalendarPlus className="mr-1.5 h-4 w-4" /> Google Agenda</a></Button>
           <Button variant="outline" className="min-h-11 rounded-full" onClick={baixarIcs}><CalendarPlus className="mr-1.5 h-4 w-4" /> iPhone / Outlook</Button>
-          {rotas && <>
-            <Button asChild variant="outline" className="min-h-11 rounded-full"><a href={rotas.google} target="_blank" rel="noreferrer"><MapPin className="mr-1.5 h-4 w-4" /> Como chegar</a></Button>
-            <Button asChild variant="outline" className="min-h-11 rounded-full"><a href={rotas.waze} target="_blank" rel="noreferrer"><Navigation className="mr-1.5 h-4 w-4" /> Abrir no Waze</a></Button>
-          </>}
           {zapLoja && <Button asChild variant="outline" className="min-h-11 rounded-full sm:col-span-2"><a href={`https://wa.me/${zapLoja}`} target="_blank" rel="noreferrer"><MessageCircle className="mr-1.5 h-4 w-4" /> Falar com {p.nomeLoja}</a></Button>}
         </div>
       </div>

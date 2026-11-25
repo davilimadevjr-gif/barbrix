@@ -380,8 +380,10 @@ function Agendar() {
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label>Seu nome</Label>
+            <Label htmlFor="ag-nome">Seu nome</Label>
             <Input
+              id="ag-nome"
+              autoComplete="name"
               className="min-h-11"
               value={nome}
               onChange={(e) => setNome(e.target.value)}
@@ -389,8 +391,10 @@ function Agendar() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label>WhatsApp</Label>
+            <Label htmlFor="ag-zap">WhatsApp</Label>
             <Input
+              id="ag-zap"
+              autoComplete="tel"
               className="min-h-11"
               inputMode="tel"
               value={zap}
