@@ -1,6 +1,7 @@
 import { LogoBarbearia } from "@/components/logo-barbearia";
 import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays,
@@ -19,6 +20,8 @@ import {
   MessagesSquare,
   Wallet,
   BadgePercent,
+  Menu,
+  Grid2x2,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMinhaBarbearia, useSessao } from "@/lib/auth";
@@ -67,6 +70,9 @@ const nav = [
 
 function PainelLayout() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const [maisAberto, setMaisAberto] = useState(false);
+  useEffect(() => setMaisAberto(false), [pathname]);
   const queryClient = useQueryClient();
   const { user, carregando } = useSessao();
   const { data: barbearia, isPending } = useMinhaBarbearia(user?.id);
@@ -103,21 +109,29 @@ function PainelLayout() {
   }
 
   const ativos: string[] = modulosAtivos(barbearia.segmento, barbearia.modulos);
+  const itens = nav.filter((n) => !("modulo" in n) || ativos.includes(n.modulo));
+  const principaisTo = ["/painel", "/painel/agenda", "/painel/clientes", ativos.includes("financeiro") ? "/painel/financeiro" : "/painel/horarios"];
+  const principais = principaisTo.map((t) => itens.find((i) => i.to === t)).filter((i): i is (typeof itens)[number] => !!i);
+  const extras = itens.filter((i) => !principaisTo.includes(i.to));
+  const extraAtivo = extras.some((i) => pathname === i.to || pathname.startsWith(i.to + "/"));
 
   return (
     <TenantProvider barbearia={barbearia}>
       <div className="min-h-screen bg-background font-sans text-foreground md:flex">
-        <aside className="border-b border-border/60 bg-card md:flex md:min-h-screen md:w-64 md:flex-col md:border-r md:border-b-0">
-          <div className="flex items-center gap-3 px-4 py-4 md:px-5 md:py-5">
+        <aside className="sticky top-0 z-40 border-b border-border/60 bg-card/95 backdrop-blur md:static md:flex md:min-h-screen md:w-64 md:flex-col md:border-r md:border-b-0">
+          <div className="flex items-center gap-3 px-4 py-3 md:px-5 md:py-5">
             <LogoBarbearia logo={barbearia.logo} nome={barbearia.nome} className="h-10 w-10 rounded-xl" />
             <div className="min-w-0 flex-1">
               <p className="truncate font-display font-semibold">{barbearia.nome}</p>
               <p className="truncate text-xs text-muted-foreground">/b/{barbearia.slug}</p>
             </div>
             <Notificacoes />
+            <button type="button" aria-label="Abrir menu" onClick={() => setMaisAberto(true)} className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-muted-foreground hover:bg-muted md:hidden">
+              <Menu className="h-5 w-5" />
+            </button>
           </div>
-          <nav className="flex gap-1 overflow-x-auto px-3 pb-3 md:flex-col md:overflow-visible">
-            {nav.filter((n) => !("modulo" in n) || ativos.includes(n.modulo)).map((n) => (
+          <nav className="hidden gap-1 px-3 pb-3 md:flex md:flex-col">
+            {itens.map((n) => (
               <Link
                 key={n.to}
                 to={n.to}
@@ -130,7 +144,7 @@ function PainelLayout() {
               </Link>
             ))}
           </nav>
-          <div className="px-3 pb-3 md:mt-auto md:pb-5">
+          <div className="hidden px-3 pb-3 md:mt-auto md:block md:pb-5">
             <Link
               to="/b/$slug"
               params={{ slug: barbearia.slug }}
@@ -153,6 +167,45 @@ function PainelLayout() {
           <AvisosAgenda />
           <Outlet />
         </main>
+        <nav aria-label="Menu principal" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-border/60 bg-card/95 px-1 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
+          {principais.map((n) => (
+            <Link
+              key={n.to}
+              to={n.to}
+              activeOptions={{ exact: "exact" in n ? n.exact : false }}
+              activeProps={{ className: "text-foreground [&_span.icone]:bg-brand-soft" }}
+              className="flex min-w-0 flex-col items-center gap-0.5 py-2 text-[11px] text-muted-foreground"
+            >
+              <span className="icone grid h-7 w-12 place-items-center rounded-full transition-colors"><n.icon className="h-5 w-5" /></span>
+              <span className="w-full truncate text-center">{n.label === "Dashboard" ? "Início" : n.label}</span>
+            </Link>
+          ))}
+          <button type="button" onClick={() => setMaisAberto(true)} className={`flex min-w-0 flex-col items-center gap-0.5 py-2 text-[11px] ${extraAtivo ? "text-foreground" : "text-muted-foreground"}`}>
+            <span className={`grid h-7 w-12 place-items-center rounded-full ${extraAtivo ? "bg-brand-soft" : ""}`}><Grid2x2 className="h-5 w-5" /></span>
+            <span>Mais</span>
+          </button>
+        </nav>
+        <Sheet open={maisAberto} onOpenChange={setMaisAberto}>
+          <SheetContent side="bottom" className="max-h-[85vh] overflow-y-auto rounded-t-3xl pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+            <SheetHeader><SheetTitle>Menu</SheetTitle></SheetHeader>
+            <div className="mt-4 grid grid-cols-3 gap-2">
+              {extras.map((n) => (
+                <Link key={n.to} to={n.to} activeProps={{ className: "bg-brand-soft text-foreground" }} className="flex flex-col items-center gap-2 rounded-2xl border border-border/60 px-2 py-3 text-center text-xs text-muted-foreground hover:bg-muted">
+                  <n.icon className="h-5 w-5" />
+                  <span className="leading-tight">{n.label}</span>
+                </Link>
+              ))}
+            </div>
+            <div className="mt-4 space-y-1 border-t border-border/60 pt-3">
+              <Link to="/b/$slug" params={{ slug: barbearia.slug }} className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted">
+                <ExternalLink className="h-4 w-4" /> Ver página pública
+              </Link>
+              <button type="button" onClick={sair} className="flex w-full items-center gap-2 rounded-xl px-3 py-3 text-left text-sm text-muted-foreground hover:bg-muted">
+                <LogOut className="h-4 w-4" /> Sair
+              </button>
+            </div>
+          </SheetContent>
+        </Sheet>
         <InstalarApp />
       </div>
     </TenantProvider>
