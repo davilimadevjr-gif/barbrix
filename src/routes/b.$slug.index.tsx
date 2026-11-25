@@ -15,6 +15,7 @@ import { CaptchaInvisivel, type CaptchaRef } from "@/components/captcha-invisive
 import { brl, dataBR, DIAS_SEMANA, diaDaSemana, diasAPartirDe, hojeISO, prazoTexto } from "@/lib/tipos";
 import { cap, termos } from "@/lib/segmentos";
 import { useTenant } from "@/lib/tenant";
+import { ConfirmacaoAgendamento } from "@/components/confirmacao-agendamento";
 import { FaixaVantagens, SeloFidelidade } from "@/components/vitrine-planos";
 
 const rotaBarbearia = getRouteApi("/b/$slug");
@@ -144,80 +145,22 @@ function Agendar() {
     const mensagem = `Meu horário na ${barbearia.nome}: ${quando} (${srv?.nome ?? ""}). Para cancelar ou remarcar (até ${prazo} antes): ${link}`;
     const tel = zap.replace(/\D/g, "");
     const zapCliente = tel.length >= 10 ? (tel.length <= 11 ? `55${tel}` : tel) : "";
+    const prof = barbeiros.find((b) => b.id === confirmado.barbeiro);
     return (
-      <div className="rounded-3xl border border-border bg-card p-8 text-center shadow-[var(--shadow-soft)]">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-soft">
-          <CheckCircle2 className="h-7 w-7" />
-        </span>
-        <h2 className="mt-5 font-display text-2xl font-bold">Horário reservado!</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
-          {nome}, te esperamos {quando}.
-        </p>
-        <div className="mt-6 space-y-2 rounded-2xl bg-muted p-5 text-left text-sm">
-          <Linha k="Serviço" v={srv?.nome ?? "—"} />
-          <Linha
-            k={cap(tt.profissional)}
-            v={barbeiros.find((b) => b.id === confirmado.barbeiro)?.nome ?? "A definir"}
-          />
-          <Linha k="Horário" v={`${dataBR(confirmado.dia)} · ${confirmado.hora}`} />
-          {prd && <Linha k="Produto" v={prd.nome} />}
-          <Linha k="Total" v={brl(confirmado.total)} />
-        </div>
-        <div className="mt-5 rounded-2xl border border-brand bg-brand-soft p-5 text-left text-sm">
-          <p className="font-medium">Seu link para cancelar ou remarcar</p>
-          <p className="mt-1 text-muted-foreground">
-            Você pode cancelar ou remarcar até {prazo} antes do horário. O link para de funcionar no
-            horário do atendimento.
-          </p>
-          <p className="mt-3 break-all rounded-xl bg-card p-3 font-mono text-xs">{link}</p>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <Button
-              variant="outline"
-              className="min-h-11 rounded-full"
-              onClick={async () => {
-                await navigator.clipboard.writeText(link).catch(() => {});
-                toast.success("Link copiado");
-              }}
-            >
-              <Copy className="mr-1.5 h-4 w-4" /> Copiar link
-            </Button>
-            <Button asChild className="min-h-11 rounded-full">
-              <a
-                href={`https://wa.me/${zapCliente}?text=${encodeURIComponent(mensagem)}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <MessageCircle className="mr-1.5 h-4 w-4" /> Enviar no meu WhatsApp
-              </a>
-            </Button>
-          </div>
-        </div>
-        {!aniv && (
-          <div className="mt-5 rounded-2xl border border-border p-5 text-left text-sm">
-            <p className="flex items-center gap-2 font-medium"><Cake className="h-4 w-4 text-brand" /> Quer receber um presente no seu aniversário?</p>
-            {anivSalvo ? <p className="mt-2 text-muted-foreground">Anotado! Vamos lembrar de você no seu dia.</p> : <>
-              <p className="mt-1 text-muted-foreground">Só dia e mês. Você também pode enviar ANIVERSÁRIO 15/03 no nosso WhatsApp.</p>
-              <div className="mt-3"><CampoAniversario id="aniv-pos" valor={anivPos} onChange={setAnivPos} /></div>
-              <Button className="mt-3 min-h-11 w-full rounded-full" disabled={!anivPos || !aniversarioValido(anivPos.dia, anivPos.mes)} onClick={async () => {
-                if (!anivPos) return;
-                const r = await salvarAniversarioPublico({ data: { token: confirmado.token, ...anivPos } }).catch(() => null);
-                if (r?.ok) setAnivSalvo(true); else toast.error(r?.erro ?? "Não foi possível salvar agora.");
-              }}>Salvar aniversário</Button>
-            </>}
-          </div>
-        )}
-        <Button
-          variant="outline"
-          className="mt-6 min-h-11 rounded-full"
-          onClick={() => {
-            setConfirmado(null);
-            setHora(null);
-            refetch();
-          }}
-        >
-          Novo agendamento
-        </Button>
-      </div>
+      <ConfirmacaoAgendamento
+        nome={nome} dia={confirmado.dia} hora={confirmado.hora} total={confirmado.total} link={link} prazo={prazo}
+        mensagem={mensagem} zapCliente={zapCliente} fuso={barbearia.fuso ?? "America/Fortaleza"} slug={barbearia.slug} nomeLoja={barbearia.nome}
+        zapLoja={barbearia.whatsapp} endereco={barbearia.localizacao_endereco || barbearia.endereco || null} placeId={barbearia.google_place_id ?? null}
+        servico={srv ? { nome: srv.nome, duracao: srv.duracao } : null} profissionalRotulo={cap(tt.profissional)}
+        profissional={prof ? { nome: prof.nome, foto: prof.foto } : null} produto={prd?.nome ?? null} temLoja={produtos.length > 0}
+        mostrarAniv={!aniv} anivPos={anivPos} setAnivPos={setAnivPos} anivSalvo={anivSalvo}
+        salvarAniv={async () => {
+          if (!anivPos) return;
+          const r = await salvarAniversarioPublico({ data: { token: confirmado.token, ...anivPos } }).catch(() => null);
+          if (r?.ok) setAnivSalvo(true); else toast.error(r?.erro ?? "Não foi possível salvar agora.");
+        }}
+        novo={() => { setConfirmado(null); setHora(null); refetch(); }}
+      />
     );
   }
 
