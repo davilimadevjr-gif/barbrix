@@ -162,8 +162,14 @@ function Loja() {
         </section>
       )}
 
+      {itens.length > 0 && !feito && (
+        <a href="#carrinho" className="fixed inset-x-4 bottom-20 z-30 flex items-center justify-between rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-lift)] sm:bottom-6 sm:left-auto sm:right-6 sm:w-72">
+          <span>Ver carrinho · {itens.reduce((n, [, q]) => n + q, 0)} {itens.reduce((n, [, q]) => n + q, 0) === 1 ? "item" : "itens"}</span>
+          <span>{brl(total)}</span>
+        </a>
+      )}
       {itens.length > 0 && (
-        <section className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-lift)]">
+        <section id="carrinho" className="scroll-mt-4 rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-lift)]">
           <h3 className="font-display text-lg font-semibold">Seu carrinho</h3>
           <ul className="mt-4 divide-y divide-border text-sm">
             {itens.map(([id, q]) => {

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, notFound, useMatchRoute } from "@tanstack/react-router";
 import { CalendarDays, MapPin, Phone, ShoppingBag, Sparkles, UserRound } from "lucide-react";
 import { IconesRedes } from "@/components/redes-sociais";
 import { LogoBarbearia } from "@/components/logo-barbearia";
@@ -59,6 +59,9 @@ function Conteudo({ slugRota }: { slugRota: string }) {
   const { catalogo } = Route.useLoaderData();
   const temVantagens = (catalogo.planos ?? []).length > 0 || !!barbearia.cartao_presente_publico || !!barbearia.fidelidade_ativa;
 
+  const matchRoute = useMatchRoute();
+  const emProduto = !!matchRoute({ to: "/b/$slug/produto/$produtoId", params: { slug: slugRota }, fuzzy: true });
+  const mostrarMapa = !!matchRoute({ to: "/b/$slug", params: { slug: slugRota } }) || !!matchRoute({ to: "/b/$slug/perfil", params: { slug: slugRota } });
   const abas = [
     { to: "/b/$slug", label: "Agendar", curto: "Agendar", icone: CalendarDays, exact: true },
     { to: "/b/$slug/loja", label: "Loja", curto: "Loja", icone: ShoppingBag, exact: false },
@@ -96,35 +99,53 @@ function Conteudo({ slugRota }: { slugRota: string }) {
               <IconesRedes redes={barbearia.redes_sociais} className="mt-3" />
             </div>
           </div>
-          <nav style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }} className="mt-5 grid gap-1 rounded-2xl bg-muted p-1 sm:rounded-full">
-            {abas.map((a) => (
+          <nav aria-label="Seções" style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }} className="mt-5 hidden gap-1 rounded-full bg-muted p-1 sm:grid">
+            {abas.map((a) => {
+              const forcado = a.to === "/b/$slug/loja" && emProduto;
+              return (
               <Link
                 key={a.label}
                 to={a.to}
                 params={{ slug: slugRota }}
                 activeOptions={{ exact: a.exact }}
-                activeProps={{
-                  className: "bg-card shadow-[var(--shadow-soft)] text-foreground",
-                }}
-                className="flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1.5 text-center text-xs leading-tight text-muted-foreground sm:flex-row sm:gap-1.5 sm:rounded-full sm:px-3 sm:py-2 sm:text-sm"
+                activeProps={{ className: "bg-card shadow-[var(--shadow-soft)] text-foreground", "aria-current": "page" }}
+                className={`flex min-w-0 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm transition-colors ${forcado ? "bg-card text-foreground shadow-[var(--shadow-soft)]" : "text-muted-foreground"}`}
               >
-                <a.icone className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <a.icone className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
                 <span className="sm:hidden">{a.curto}</span>
                 <span className="hidden sm:inline">{a.label}</span>
               </Link>
-            ))}
+            );})}
           </nav>
         </div>
       </header>
       <main className="mx-auto max-w-3xl px-4 py-8 sm:px-5">
         <Outlet />
-        <LocalizacaoBarbearia barbearia={barbearia} />
+        {mostrarMapa && <LocalizacaoBarbearia barbearia={barbearia} />}
       </main>
-      <footer className="border-t border-border/60 py-8 text-center text-xs text-muted-foreground">
+      <footer className="border-t border-border/60 pt-8 pb-24 sm:pb-8 text-center text-xs text-muted-foreground">
         Agendamento por <span className="font-display font-semibold">Operah</span> ·{" "}
         <Link to="/termos" className="underline">Termos</Link> ·{" "}
         <Link to="/privacidade" className="underline">Privacidade</Link>
       </footer>
+      <nav aria-label="Seções" style={{ gridTemplateColumns: `repeat(${abas.length}, minmax(0, 1fr))` }} className="fixed inset-x-0 bottom-0 z-40 grid gap-1 border-t border-border bg-background/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur sm:hidden">
+        {abas.map((a) => {
+              const forcado = a.to === "/b/$slug/loja" && emProduto;
+              return (
+              <Link
+                key={a.label}
+                to={a.to}
+                params={{ slug: slugRota }}
+                activeOptions={{ exact: a.exact }}
+                activeProps={{ className: "bg-card shadow-[var(--shadow-soft)] text-foreground", "aria-current": "page" }}
+                className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-center text-[11px] font-medium leading-tight transition-colors ${forcado ? "bg-card text-foreground shadow-[var(--shadow-soft)]" : "text-muted-foreground"}`}
+              >
+                <a.icone className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                <span className="sm:hidden">{a.curto}</span>
+                <span className="hidden sm:inline">{a.label}</span>
+              </Link>
+            );})}
+      </nav>
     </div>
   );
 }
