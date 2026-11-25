@@ -391,7 +391,7 @@ function Agenda() {
       <Button
         size="icon"
         aria-label="Novo agendamento"
-        className="fixed bottom-6 right-6 z-40 h-14 w-14 rounded-full shadow-[var(--shadow-soft)]"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 md:bottom-6 md:right-6 h-14 w-14 rounded-full shadow-[var(--shadow-soft)]"
         onClick={() => setNovo({ dia, hora: "", barbeiro: visao === "dia" && visiveis.length === 1 ? visiveis[0]!.id : null })}
       >
         <Plus className="h-7 w-7" />
