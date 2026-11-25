@@ -28,6 +28,17 @@ try {
   ok("3º uso recusado (pacote de 2)", !!(await uso()).error);
   ok("estranho não vê vendas", ((await estranho.c.from("clube_vendas").select("id").eq("barbearia_id", b.id)).data ?? []).length === 0);
   ok("estranho não cria plano aqui", !!(await estranho.c.from("clube_planos").insert({ barbearia_id: b.id, tipo: "assinatura", nome: "Hack", preco: 0 })).error);
+  ok("estranho não renova", !!(await estranho.c.rpc("renovar_clube_venda", { _venda: v.id, _forma: "" })).error);
+  const rid = must(await dono.c.rpc("renovar_clube_venda", { _venda: v.id, _forma: "" })) as string;
+  const r = must(await admin.from("clube_vendas").select("inicio, validade, renovacao_de").eq("id", rid).single()) as { inicio: string; validade: string; renovacao_de: string };
+  ok("renovação começa no dia seguinte ao vencimento", (new Date(r.inicio).getTime() - new Date(v.validade).getTime()) / 864e5 === 1, r.inicio);
+  ok("renovação dura 90 dias", (new Date(r.validade).getTime() - new Date(r.inicio).getTime()) / 864e5 === 90);
+  ok("não renova duas vezes", !!(await dono.c.rpc("renovar_clube_venda", { _venda: v.id, _forma: "" })).error);
+  await admin.from("clube_vendas").delete().eq("id", rid);
+  const vv = must(await admin.from("clube_vendas").insert({ barbearia_id: b.id, plano_id: p.id, cliente_nome: "Bia", inicio: "2020-01-01" }).select("id").single()) as { id: string };
+  const rid2 = must(await dono.c.rpc("renovar_clube_venda", { _venda: vv.id, _forma: "" })) as string;
+  const r2 = must(await admin.from("clube_vendas").select("inicio").eq("id", rid2).single()) as { inicio: string };
+  ok("vencida renova a partir de hoje", r2.inicio >= new Date(Date.now() - 864e5).toISOString().slice(0, 10), r2.inicio);
   const c = must(await dono.c.from("cartoes_presente").insert({ barbearia_id: b.id, presenteado: "João", valor: 100, saldo: 999 }).select("id, saldo").single()) as { id: string; saldo: number };
   ok("saldo inicial = valor (100)", Number(c.saldo) === 100);
   ok("resgate de 30", !(await dono.c.from("cartao_usos").insert({ barbearia_id: b.id, cartao_id: c.id, valor: 30 })).error);

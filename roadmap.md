@@ -15,3 +15,6 @@
 - [x] Loja: pedido real, avisos ao dono e gestão de pedidos (Etapas 1 e 2)
 - [x] Loja Etapa 3: busca, categorias, página do produto, promoções, mais vendidos
 - [ ] Loja Etapa 4: pagamento online (aguarda decisão)
+- [ ] Assinaturas de clientes: aviso automático no WhatsApp 3 dias antes e no vencimento (depende de WhatsApp conectado + modelo aprovado)
+- [ ] Assinaturas de clientes: aviso ao dono no sino quando vencer
+- [ ] Assinaturas de clientes: pagamento online recorrente (decisão do dono)

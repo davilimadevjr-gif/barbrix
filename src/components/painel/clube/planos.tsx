@@ -14,7 +14,7 @@ import { Abas, Cabecalho, dataCurta, FORMAS_PAG, Selo, sel } from "./comum";
 
 type Tipo = "assinatura" | "pacote";
 interface Plano { id: string; nome: string; descricao: string; preco: number; duracao_dias: number; ativo: boolean; servicos: { servico_id: string; quantidade: number | null }[] }
-interface Venda { id: string; numero: number; plano_nome: string; cliente_nome: string; preco: number; forma_pagamento: string | null; inicio: string; validade: string | null; status: string; itens: { servico_id: string; nome: string; quantidade: number | null }[]; created_at: string; usos: { servico_id: string | null; created_at: string }[] }
+interface Venda { id: string; cliente_id: string | null; numero: number; plano_nome: string; cliente_nome: string; preco: number; forma_pagamento: string | null; inicio: string; validade: string | null; status: string; itens: { servico_id: string; nome: string; quantidade: number | null }[]; created_at: string; usos: { servico_id: string | null; created_at: string }[] }
 
 const TEXTOS = {
   assinatura: { titulo: "Assinaturas", um: "assinatura", ajuda: "Crie planos com os serviços incluídos e a duração. Durante o período, o cliente usa os serviços incluídos quantas vezes quiser. Registre cada venda (o preço e a validade ficam gravados) e marque os usos para acompanhar a frequência." },
@@ -28,6 +28,7 @@ export function PlanosClube({ tipo }: { tipo: Tipo }) {
   const [aba, setAba] = useState<"vendidas" | "gerenciar">("vendidas");
   const [editando, setEditando] = useState<Plano | "novo" | null>(null);
   const [vender, setVender] = useState(false);
+  const [soVencendo, setSoVencendo] = useState(false);
   const [aberta, setAberta] = useState<string | null>(null);
   const [busca, setBusca] = useState("");
 
@@ -51,7 +52,8 @@ export function PlanosClube({ tipo }: { tipo: Tipo }) {
   const hoje = hojeISO(barbearia.fuso);
   const vigente = (v: Venda) => v.status === "ativo" && (!v.validade || v.validade >= hoje);
   const termo = busca.trim().toLowerCase();
-  const lista = vendas.filter((v) => !termo || `${v.cliente_nome} ${v.plano_nome} ${v.numero}`.toLowerCase().includes(termo));
+  const vencendo = (v: Venda) => v.status === "ativo" && !!v.validade && v.validade <= somar(hoje, 7) && !vendas.some((o) => (o as Venda & { renovacao_de?: string | null }).renovacao_de === v.id);
+  const lista = vendas.filter((v) => (!soVencendo || vencendo(v)) && (!termo || `${v.cliente_nome} ${v.plano_nome} ${v.numero}`.toLowerCase().includes(termo)));
   const ativas = vendas.filter(vigente);
   const venda = vendas.find((v) => v.id === aberta) ?? null;
 
@@ -75,6 +77,11 @@ export function PlanosClube({ tipo }: { tipo: Tipo }) {
               <div className="relative mb-2">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder={`Pesquisar em ${t.titulo.toLowerCase()} vendid${tipo === "pacote" ? "os" : "as"}…`} className="h-12 pl-9" />
+              </div>
+              <div className="mb-2 flex gap-2">
+                {([[false, "Todas"], [true, `Vencendo ou vencidas (${vendas.filter(vencendo).length})`]] as const).map(([val, rot]) => (
+                  <button key={String(val)} type="button" onClick={() => setSoVencendo(val)} className={`rounded-full border px-3 py-1.5 text-sm ${soVencendo === val ? "border-brand bg-brand-soft font-medium" : "border-border"}`}>{rot}</button>
+                ))}
               </div>
               {lista.length === 0 ? <Vazio texto={planos.length ? `Nenhum${tipo === "pacote" ? "" : "a"} ${t.um} vendid${tipo === "pacote" ? "o" : "a"} ainda.` : `Crie ${tipo === "pacote" ? "um pacote" : "um plano"} em “Gerenciar” para começar a vender.`} /> : (
                 <ul className="divide-y divide-border">
@@ -268,6 +275,17 @@ function VenderDialog({ aberto, tipo, planos, onFechar, onSalvo }: { aberto: boo
 function DetalheVenda({ venda: v, tipo, vigente, onFechar, onMudou }: { venda: Venda; tipo: Tipo; vigente: boolean; onFechar: () => void; onMudou: () => void }) {
   const { barbearia } = useTenant();
   const [cancelar, setCancelar] = useState(false);
+  const [renovando, setRenovando] = useState(false);
+  const { clientes } = useTenant();
+  const zap = (clientes.find((c) => c.id === v.cliente_id)?.whatsapp ?? "").replace(/\D/g, "");
+  const renovar = async () => {
+    if (renovando) return;
+    setRenovando(true);
+    const { error } = await supabase.rpc("renovar_clube_venda", { _venda: v.id, _forma: v.forma_pagamento ?? "" });
+    setRenovando(false);
+    if (error) return void toast.error(error.message);
+    onMudou(); onFechar(); toast.success("Renovado. A nova validade começa após o vencimento atual.");
+  };
   const usar = async (servicoId: string) => {
     const { error } = await supabase.from("clube_usos").insert({ barbearia_id: barbearia.id, venda_id: v.id, servico_id: servicoId });
     if (error) return void toast.error(error.message);
@@ -313,7 +331,13 @@ function DetalheVenda({ venda: v, tipo, vigente, onFechar, onMudou }: { venda: V
             </ul>
           </>
         )}
-        {v.status === "ativo" && <Button variant="outline" className="mt-8 w-full text-destructive" onClick={() => setCancelar(true)}>Cancelar {tipo}</Button>}
+        {v.status === "ativo" && (
+          <div className="mt-8 grid gap-2 sm:grid-cols-2">
+            <Button className="rounded-full" disabled={renovando} onClick={renovar}>{renovando ? "Renovando..." : "Renovar"}</Button>
+            {zap && <Button asChild variant="outline" className="rounded-full"><a target="_blank" rel="noreferrer" href={`https://wa.me/${zap}?text=${encodeURIComponent(`Olá, ${v.cliente_nome.split(" ")[0]}! Seu ${tipo === "pacote" ? "pacote" : "plano"} "${v.plano_nome}" ${vigente ? `vence em ${dataCurta(v.validade)}` : "venceu"}. Quer renovar?`)}`}>Lembrar no WhatsApp</a></Button>}
+          </div>
+        )}
+        {v.status === "ativo" && <Button variant="outline" className="mt-2 w-full text-destructive" onClick={() => setCancelar(true)}>Cancelar {tipo}</Button>}
         <ConfirmDialog open={cancelar} onOpenChange={setCancelar} titulo="Cancelar?" descricao="O cliente não poderá mais usar. O registro da venda continua no histórico."
           onConfirm={async () => {
             const { error } = await supabase.from("clube_vendas").update({ status: "cancelado" }).eq("id", v.id);

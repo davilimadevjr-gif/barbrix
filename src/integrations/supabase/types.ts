@@ -867,6 +867,7 @@ export type Database = {
           plano_id: string | null
           plano_nome: string
           preco: number
+          renovacao_de: string | null
           status: string
           tipo: string
           validade: string | null
@@ -884,6 +885,7 @@ export type Database = {
           plano_id?: string | null
           plano_nome?: string
           preco?: number
+          renovacao_de?: string | null
           status?: string
           tipo?: string
           validade?: string | null
@@ -901,6 +903,7 @@ export type Database = {
           plano_id?: string | null
           plano_nome?: string
           preco?: number
+          renovacao_de?: string | null
           status?: string
           tipo?: string
           validade?: string | null
@@ -925,6 +928,13 @@ export type Database = {
             columns: ["plano_id"]
             isOneToOne: false
             referencedRelation: "clube_planos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "clube_vendas_renovacao_de_fkey"
+            columns: ["renovacao_de"]
+            isOneToOne: false
+            referencedRelation: "clube_vendas"
             referencedColumns: ["id"]
           },
         ]
@@ -2354,6 +2364,10 @@ export type Database = {
           _token: string
         }
         Returns: Json
+      }
+      renovar_clube_venda: {
+        Args: { _forma?: string; _venda: string }
+        Returns: string
       }
       situacao_assinatura: { Args: { _id: string }; Returns: Json }
       slug_disponivel: { Args: { _slug: string }; Returns: boolean }
