@@ -12,7 +12,10 @@ import {
   Trophy,
   Users,
 } from "lucide-react";
+import { useState } from "react";
+import { Mail, MessageCircle } from "lucide-react";
 import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
+import { AbasDiferenciais, AgendaDemo, Carrossel, ChatIA, HeroInclinado, Numeros, PalavraRotativa, Revelar, SeletorSegmento, WhatsappFlutuante } from "@/components/home/interativos";
 import heroImg from "@/assets/hero-operah.jpg";
 import { Button } from "@/components/ui/button";
 import {
@@ -135,7 +138,11 @@ const depoimentos = [
   },
 ];
 
+const EMAIL = "davilimadevjr@gmail.com";
+const waLink = (t: string) => `https://wa.me/${WHATSAPP_COMERCIAL}?text=${encodeURIComponent(t)}`;
+
 function Landing() {
+  const [segmento, setSegmento] = useState("Barbearia");
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
       <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
@@ -150,6 +157,7 @@ function Landing() {
             <a href="#diferenciais" className="hover:text-foreground">Diferenciais</a>
             <a href="#planos" className="hover:text-foreground">Planos</a>
             <a href="#faq" className="hover:text-foreground">FAQ</a>
+            <a href="#contato" className="hover:text-foreground">Contato</a>
             <Link to="/b/$slug" params={{ slug: "navalha-co" }} className="hover:text-foreground">
               Ver demo
             </Link>
@@ -170,8 +178,8 @@ function Landing() {
           <span className="inline-flex items-center gap-2 rounded-full border border-border bg-brand-soft px-3 py-1 text-xs font-medium">
             <Sparkles className="h-3.5 w-3.5" /> Agenda + loja no mesmo fluxo
           </span>
-          <h1 className="mt-5 font-display text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
-            O seu negócio com agenda online e loja própria.
+          <h1 className="mt-5 animate-entrar font-display text-4xl leading-[1.05] font-bold tracking-tight md:text-6xl">
+            Agenda online e loja própria para <PalavraRotativa palavras={["barbearias", "salões", "clínicas", "estúdios", "pet shops", "estéticas"]} />.
           </h1>
           <p className="mt-5 max-w-lg text-base text-muted-foreground md:text-lg">
             Página exclusiva com a sua marca, vitrine dos profissionais e venda de produtos
@@ -196,7 +204,7 @@ function Landing() {
             </span>
           </div>
         </div>
-        <div className="relative">
+        <HeroInclinado>
           <img
             src={heroImg}
             alt="Agenda do Operah aberta em um notebook e em um celular"
@@ -209,6 +217,21 @@ function Landing() {
             <p className="font-display text-lg font-bold">12 agendamentos</p>
             <p className="text-xs text-success">+ R$ 380 em produtos</p>
           </div>
+        </HeroInclinado>
+      </section>
+
+      <section className="border-y border-border/60 bg-card/60 py-12">
+        <div className="mx-auto max-w-6xl px-5"><Numeros /></div>
+      </section>
+
+      <section id="demo" className="py-16 md:py-24">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 md:grid-cols-2">
+          <Revelar>
+            <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Veja a agenda funcionando</h2>
+            <p className="mt-3 text-muted-foreground">Escolha o seu tipo de negócio e acompanhe os horários chegando sozinhos, como no seu painel.</p>
+            <div className="mt-6"><SeletorSegmento valor={segmento} onChange={setSegmento} /></div>
+          </Revelar>
+          <Revelar atraso={150}><AgendaDemo key={segmento} segmento={segmento} /></Revelar>
         </div>
       </section>
 
@@ -221,9 +244,10 @@ function Landing() {
             Os sistemas de hoje parecem planilha. O Operah parece a sua marca — e vende
             por você.
           </p>
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {diferenciais.map((d) => (
-              <div
+          <div className="mt-10"><AbasDiferenciais previa={{ ia: <ChatIA />, agenda: <AgendaDemo segmento={segmento} /> }} /></div>
+          <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {diferenciais.map((d, k) => (
+              <Revelar key={d.titulo} atraso={k * 80}><div
                 key={d.titulo}
                 className="rounded-2xl border border-border bg-background p-6 shadow-[var(--shadow-soft)] transition-transform hover:-translate-y-1"
               >
@@ -232,7 +256,7 @@ function Landing() {
                 </span>
                 <h3 className="mt-4 font-display text-lg font-semibold">{d.titulo}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{d.texto}</p>
-              </div>
+              </div></Revelar>
             ))}
           </div>
         </div>
@@ -243,10 +267,9 @@ function Landing() {
           <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Planos</h2>
           <p className="mt-3 text-muted-foreground">Cancele quando quiser. Sem taxa de setup.</p>
           <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {planos.map((p) => (
-              <div
-                key={p.nome}
-                className={`rounded-3xl border p-7 ${
+            {planos.map((p, k) => (
+              <Revelar key={p.nome} atraso={k * 100} className="h-full"><div
+                className={`h-full rounded-3xl border p-7 transition-all duration-300 hover:-translate-y-2 hover:shadow-[var(--shadow-lift)] ${
                   p.destaque
                     ? "border-brand bg-card shadow-[var(--shadow-lift)]"
                     : "border-border bg-card/60"
@@ -286,7 +309,7 @@ function Landing() {
                     </Link>
                   ) : (
                     <a
-                      href={`https://wa.me/${WHATSAPP_COMERCIAL}?text=${encodeURIComponent("Olá! Quero um plano sob medida do Operah.")}`}
+                      href={waLink("Olá! Quero um plano sob medida do Operah.")}
                       target="_blank"
                       rel="noopener noreferrer"
                     >
@@ -294,27 +317,16 @@ function Landing() {
                     </a>
                   )}
                 </Button>
-              </div>
+              </div></Revelar>
             ))}
           </div>
         </div>
       </section>
 
       <section className="border-y border-border/60 bg-card/60 py-16">
-        <div className="mx-auto grid max-w-6xl gap-5 px-5 md:grid-cols-3">
-          {depoimentos.map((d) => (
-            <figure key={d.nome} className="rounded-2xl border border-border bg-background p-6">
-              <div className="flex gap-0.5">
-                {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} className="h-4 w-4 fill-brand text-brand" />
-                ))}
-              </div>
-              <blockquote className="mt-3 text-sm">"{d.texto}"</blockquote>
-              <figcaption className="mt-4 text-xs text-muted-foreground">
-                {d.nome} · {d.barbearia}
-              </figcaption>
-            </figure>
-          ))}
+        <div className="mx-auto max-w-6xl px-5">
+          <h2 className="mb-8 font-display text-3xl font-bold tracking-tight">Quem usa, recomenda</h2>
+          <Carrossel itens={depoimentos} />
         </div>
       </section>
 
@@ -352,16 +364,34 @@ function Landing() {
         </div>
       </section>
 
+      <section id="contato" className="py-16 md:py-24">
+        <Revelar className="mx-auto max-w-4xl px-5">
+          <div className="rounded-3xl border border-brand bg-brand-soft p-8 text-center md:p-12">
+            <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Fale com a gente</h2>
+            <p className="mt-3 text-muted-foreground">Tire dúvidas, peça uma demonstração ou um plano sob medida.</p>
+            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+              <Button asChild size="lg" className="rounded-full">
+                <a href={waLink("Olá! Quero conhecer o Operah.")} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-1 h-4 w-4" /> (85) 99968-3515</a>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="rounded-full">
+                <a href={`mailto:${EMAIL}`}><Mail className="mr-1 h-4 w-4" /> {EMAIL}</a>
+              </Button>
+            </div>
+          </div>
+        </Revelar>
+      </section>
+
       <footer className="border-t border-border/60 bg-card/60">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2 text-foreground">
             <Clock className="h-4 w-4" />
             <span className="font-display font-bold">Operah</span>
           </div>
-          <p>contato@operah.com.br · (85) 99999-0000</p>
+          <p><a href={`mailto:${EMAIL}`} className="hover:text-foreground">{EMAIL}</a> · <a href={waLink("Olá!")} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">(85) 99968-3515</a></p>
           <Link to="/admin" className="hover:text-foreground">Área interna</Link>
         </div>
       </footer>
+      <WhatsappFlutuante href={waLink("Olá! Quero conhecer o Operah.")} />
     </div>
   );
 }

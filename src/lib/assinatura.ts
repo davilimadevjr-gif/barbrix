@@ -42,4 +42,4 @@ export const dataBR = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Fortaleza" }) : "—";
 
 // Provisório até o dono informar o número oficial.
-export const WHATSAPP_COMERCIAL = "5585999999999";
+export const WHATSAPP_COMERCIAL = "5585999683515";
