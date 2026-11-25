@@ -219,6 +219,20 @@ async function tratarMensagem(barbeariaId: string, m: MsgMeta) {
     return;
   }
 
+  // "ANIVERSÁRIO 15/03": o próprio número define/corrige a data
+  const { lerAniversarioMensagem, MESES } = await import("./aniversario");
+  const aniv = m.type === "text" ? lerAniversarioMensagem(textoRecebido) : null;
+  if (aniv) {
+    let txt = "Não entendi a data. Envie no formato ANIVERSÁRIO 15/03 (dia/mês).";
+    if (aniv !== "invalido") {
+      const { data: ok } = await db.rpc("ia_definir_aniversario", { _barbearia_id: barbeariaId, _telefone: tel, _dia: aniv.dia, _mes: aniv.mes });
+      txt = ok ? `Anotado! Seu aniversário é ${aniv.dia} de ${MESES[aniv.mes - 1]}. Vamos lembrar de você nesse dia.`
+        : "Ainda não encontrei seu cadastro. Ele é criado no seu primeiro agendamento; depois é só mandar de novo.";
+    }
+    await enviarWA(barbeariaId, m.from, { type: "text", text: { body: txt } });
+    return;
+  }
+
   // "MEUS PONTOS": saldo só para o próprio número (a Meta comprova a posse do WhatsApp)
   const { pedeSaldo, respostaSaldo } = await import("./fidelidade");
   if (m.type === "text" && pedeSaldo(textoRecebido)) {

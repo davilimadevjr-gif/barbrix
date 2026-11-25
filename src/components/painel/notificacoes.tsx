@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useAniversariantes } from "./aniversariantes";
 import { formatarTelefone } from "@/lib/telefone";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { AlertTriangle, Bell, BellRing, CalendarDays, CalendarX, Check, MessageCircle, Settings2, ShoppingBag, X } from "lucide-react";
+import { AlertTriangle, Bell, BellRing, Cake, CalendarDays, CalendarX, Check, MessageCircle, Settings2, ShoppingBag, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -224,6 +225,9 @@ export function Notificacoes() {
     location.reload();
   };
 
+  const { data: aniversariosHoje } = useAniversariantes("hoje");
+  const [anivDispensado, setAnivDispensado] = useState(false);
+  useEffect(() => { setAnivDispensado(localStorage.getItem("operah:aniv-dispensado") === new Date().toISOString().slice(0, 10)); }, []);
   useEffect(() => { if (!pulsar) return; const t = setTimeout(() => setPulsar(false), 2500); return () => clearTimeout(t); }, [pulsar]);
 
   type Item = {
@@ -239,6 +243,13 @@ export function Notificacoes() {
   };
 
   const itens: Item[] = [];
+  const hojeAniv = new Date().toISOString().slice(0, 10);
+  if ((aniversariosHoje?.lista.length ?? 0) > 0 && !anivDispensado) {
+    const nomes = aniversariosHoje!.lista.map((a) => a.nome.split(" ")[0]);
+    itens.push({ id: `aniv-${hojeAniv}`, tipo: "agenda", titulo: `Hoje é aniversário de ${nomes.length > 3 ? `${nomes.slice(0, 3).join(", ")} e mais ${nomes.length - 3}` : nomes.join(" e ")}`,
+      detalhe: "Toque para parabenizar pelo WhatsApp.", em: null, icone: Cake, abrir: ir("/painel"),
+      dispensar: () => { localStorage.setItem("operah:aniv-dispensado", hojeAniv); setAnivDispensado(true); } });
+  }
   if (cotaEsgotada) itens.push({ id: "cota", tipo: "atendimento", urgente: true, titulo: "Cota do Atendente IA esgotada", detalhe: "A IA parou de atender novas conversas este mês.", em: null, icone: AlertTriangle, abrir: ir("/painel/atendente") });
   for (const c of pedidos) itens.push({
     id: `h-${c.id}`, tipo: "atendimento", urgente: true, titulo: "Cliente pediu atendimento humano",

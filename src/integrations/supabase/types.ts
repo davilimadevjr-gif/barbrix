@@ -676,6 +676,7 @@ export type Database = {
       clientes: {
         Row: {
           aniversario: string | null
+          aniversario_origem: string | null
           barbearia_id: string
           consentimento_em: string | null
           consentimento_origem: string | null
@@ -691,6 +692,7 @@ export type Database = {
         }
         Insert: {
           aniversario?: string | null
+          aniversario_origem?: string | null
           barbearia_id: string
           consentimento_em?: string | null
           consentimento_origem?: string | null
@@ -706,6 +708,7 @@ export type Database = {
         }
         Update: {
           aniversario?: string | null
+          aniversario_origem?: string | null
           barbearia_id?: string
           consentimento_em?: string | null
           consentimento_origem?: string | null
@@ -2056,6 +2059,10 @@ export type Database = {
         }
         Returns: Json
       }
+      _data_aniversario: {
+        Args: { _dia: number; _mes: number }
+        Returns: string
+      }
       _horarios_livres: {
         Args: {
           _barbearia_id: string
@@ -2069,6 +2076,10 @@ export type Database = {
           horario: string
           inicio: string
         }[]
+      }
+      _proximo_aniversario: {
+        Args: { _aniv: string; _hoje: string }
+        Returns: number
       }
       _remarcar_agendamento: {
         Args: { _data_hora: string; _encaixe: boolean; _id: string }
@@ -2099,6 +2110,11 @@ export type Database = {
           _whatsapp: string
         }
         Returns: Json
+      }
+      aniversariantes: { Args: { _periodo?: string }; Returns: Json }
+      aniversario_por_token: {
+        Args: { _dia: number; _mes: number; _segredo: string; _token: string }
+        Returns: boolean
       }
       automacoes_candidatos: {
         Args: { _limite?: number }
@@ -2298,6 +2314,15 @@ export type Database = {
           _telefone: string
         }
         Returns: Json
+      }
+      ia_definir_aniversario: {
+        Args: {
+          _barbearia_id: string
+          _dia: number
+          _mes: number
+          _telefone: string
+        }
+        Returns: boolean
       }
       ia_fidelidade_saldo: {
         Args: { _barbearia_id: string; _telefone: string }

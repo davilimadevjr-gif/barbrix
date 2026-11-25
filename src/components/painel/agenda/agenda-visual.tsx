@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAnivSemana } from "@/components/painel/aniversariantes";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -378,6 +379,7 @@ export function GradeAgenda({
   onBloco?: (id: string, motivo: string) => void;
   revelarId?: string | null;
 }) {
+  const anivSemana = useAnivSemana();
   const gradeRef = useRef<HTMLDivElement>(null);
   const reveladoRef = useRef<string | null>(null);
   const arrastando = useRef<Agendamento | null>(null);
@@ -632,12 +634,12 @@ export function GradeAgenda({
                     </span>
                     {h >= 52 && (
                       <span className="block sm:hidden">
-                        <b className="block truncate">{a.cliente}</b>
+                        <b className="block truncate">{a.cliente}{anivSemana.has(a.cliente_whatsapp ?? "") && <span role="img" aria-label="Aniversário esta semana"> 🎂</span>}</b>
                         <span className="block truncate opacity-80">{srv?.nome}</span>
                       </span>
                     )}
                     <span className={`${h >= 52 ? "hidden sm:block" : "block"} pr-12 ${h > 60 ? "" : "truncate"}`}>
-                      <b className={h > 60 ? "mt-1 block uppercase" : ""}>{a.cliente}</b>
+                      <b className={h > 60 ? "mt-1 block uppercase" : ""}>{a.cliente}{anivSemana.has(a.cliente_whatsapp ?? "") && <span role="img" aria-label="Aniversário esta semana"> 🎂</span>}</b>
                       {h > 60 ? <span className="block opacity-80">{srv?.nome}</span> : <> · {srv?.nome}</>}
                     </span>
                     {a.encaixe && h > 60 && <span className="mt-1 inline-block rounded bg-card/60 px-1.5 text-[10px]">encaixe</span>}
@@ -781,6 +783,7 @@ export function DetalheAgendamento({
   onRemarcar: (a: Agendamento) => void;
   onReservarNovamente: (a: Agendamento) => void;
 }) {
+  const anivSemana = useAnivSemana();
   const tt = useTermos();
   const [aba, setAba] = useState<"agendamento" | "info">("agendamento");
   const [forma, setForma] = useState<string>("");
@@ -832,7 +835,7 @@ export function DetalheAgendamento({
         >
           <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-muted text-lg text-muted-foreground">{iniciais(ag.cliente)}</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate font-semibold">{ag.cliente}</span>
+            <span className="block truncate font-semibold">{ag.cliente}{anivSemana.has(ag.cliente_whatsapp ?? "") && <span role="img" aria-label="Aniversário esta semana"> 🎂</span>}</span>
             <span className="block text-sm text-muted-foreground">{ag.cliente_whatsapp ? formatarTelefone(ag.cliente_whatsapp) : "Sem telefone"}</span>
           </span>
           <ChevronRight className="h-5 w-5 text-muted-foreground" />

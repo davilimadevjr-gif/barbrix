@@ -142,6 +142,7 @@ export const agendarPublico = createServerFn({ method: "POST" })
         cliente: z.string().trim().min(1).max(120),
         whatsapp: z.string().trim().max(30),
         captcha: z.string().max(4096).default(""),
+        aniversario: z.object({ dia: z.number().int().min(1).max(31), mes: z.number().int().min(1).max(12) }).nullable().default(null),
       })
       .parse(input),
   )
@@ -168,6 +169,10 @@ export const agendarPublico = createServerFn({ method: "POST" })
     if (error) return FALHA;
     const res = resposta(r);
     if (!res.ok) return res;
+    if (data.aniversario && res.token) {
+      // só grava se o cliente ainda não tem aniversário (o banco garante)
+      await supabaseAdmin.rpc("aniversario_por_token", { _token: res.token, _segredo: segredoToken(), _dia: data.aniversario.dia, _mes: data.aniversario.mes }).then(() => {}, () => {});
+    }
     const { enviarPushBarbearia } = await import("./push.functions");
     const barbeariaId = (r as { barbearia_id?: string }).barbearia_id;
     if (barbeariaId) await enviarPushBarbearia(barbeariaId).catch(() => {});
@@ -284,4 +289,14 @@ export const pedirProdutosPublico = createServerFn({ method: "POST" })
       await enviarPushBarbearia(res.barbearia_id, { title: `Novo pedido #${res.numero}`, body: `${data.cliente} · ${total}`, url: "/painel/produtos", tag: "pedido-loja" }).catch(() => {});
     }
     return { ok: true as const, numero: Number(res.numero), total: Number(res.total ?? 0), whatsapp: res.whatsapp ?? "" };
+  });
+
+/** Cartão pós-agendamento: exige o link assinado do agendamento; grava só se não houver data. */
+export const salvarAniversarioPublico = createServerFn({ method: "POST" })
+  .inputValidator((input) => z.object({ token: z.string().min(10).max(300), dia: z.number().int().min(1).max(31), mes: z.number().int().min(1).max(12) }).parse(input))
+  .handler(async ({ data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: ok, error } = await supabaseAdmin.rpc("aniversario_por_token", { _token: data.token, _segredo: segredoToken(), _dia: data.dia, _mes: data.mes });
+    if (error) return { ok: false as const, erro: /inválida/.test(error.message) ? "Data inválida." : "Não foi possível salvar agora." };
+    return { ok: true as const, gravado: !!ok };
   });

@@ -2,13 +2,15 @@ import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { ERRO_TELEFONE, telefoneValido } from "@/lib/telefone";
 import { useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Check, CheckCircle2, Clock, Copy, MessageCircle, Sparkles, Star } from "lucide-react";
+import { Cake, Check, CheckCircle2, Clock, Copy, MessageCircle, Sparkles, Star } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { agendarPublico, buscarHorariosPublico } from "@/lib/publico.functions";
+import { agendarPublico, buscarHorariosPublico, salvarAniversarioPublico } from "@/lib/publico.functions";
+import { CampoAniversario } from "@/components/campo-aniversario";
+import { aniversarioValido } from "@/lib/aniversario";
 import { CaptchaInvisivel, type CaptchaRef } from "@/components/captcha-invisivel";
 import { brl, dataBR, DIAS_SEMANA, diaDaSemana, diasAPartirDe, hojeISO, prazoTexto } from "@/lib/tipos";
 import { cap, termos } from "@/lib/segmentos";
@@ -54,6 +56,9 @@ function Agendar() {
   const [hora, setHora] = useState<string | null>(null);
   const [nome, setNome] = useState("");
   const [zap, setZap] = useState("");
+  const [aniv, setAniv] = useState<{ dia: number; mes: number } | null>(null);
+  const [anivPos, setAnivPos] = useState<{ dia: number; mes: number } | null>(null);
+  const [anivSalvo, setAnivSalvo] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [confirmado, setConfirmado] = useState<{
     dia: string;
@@ -102,6 +107,7 @@ function Agendar() {
   const confirmar = async () => {
     if (!srv || !hora) return;
     if (!telefoneValido(zap)) { toast.error(ERRO_TELEFONE); return; }
+    if (aniv && !aniversarioValido(aniv.dia, aniv.mes)) { toast.error("Confira o dia e o mês do aniversário."); return; }
     setEnviando(true);
     try {
       const token = (await captcha.current?.obterToken()) ?? "";
@@ -115,6 +121,7 @@ function Agendar() {
           cliente: nome.trim(),
           whatsapp: zap.trim(),
           captcha: token,
+          aniversario: aniv && aniversarioValido(aniv.dia, aniv.mes) ? aniv : null,
         },
       });
       if (!r.ok) {
@@ -185,6 +192,20 @@ function Agendar() {
             </Button>
           </div>
         </div>
+        {!aniv && (
+          <div className="mt-5 rounded-2xl border border-border p-5 text-left text-sm">
+            <p className="flex items-center gap-2 font-medium"><Cake className="h-4 w-4 text-brand" /> Quer receber um presente no seu aniversário?</p>
+            {anivSalvo ? <p className="mt-2 text-muted-foreground">Anotado! Vamos lembrar de você no seu dia.</p> : <>
+              <p className="mt-1 text-muted-foreground">Só dia e mês. Você também pode enviar ANIVERSÁRIO 15/03 no nosso WhatsApp.</p>
+              <div className="mt-3"><CampoAniversario id="aniv-pos" valor={anivPos} onChange={setAnivPos} /></div>
+              <Button className="mt-3 min-h-11 w-full rounded-full" disabled={!anivPos || !aniversarioValido(anivPos.dia, anivPos.mes)} onClick={async () => {
+                if (!anivPos) return;
+                const r = await salvarAniversarioPublico({ data: { token: confirmado.token, ...anivPos } }).catch(() => null);
+                if (r?.ok) setAnivSalvo(true); else toast.error(r?.erro ?? "Não foi possível salvar agora.");
+              }}>Salvar aniversário</Button>
+            </>}
+          </div>
+        )}
         <Button
           variant="outline"
           className="mt-6 min-h-11 rounded-full"
@@ -433,6 +454,10 @@ function Agendar() {
               onChange={(e) => setZap(e.target.value)}
               placeholder="(85) 99999-0000"
             />
+          </div>
+          <div className="space-y-1.5 sm:col-span-2">
+            <Label htmlFor="aniv-dia" className="flex items-center gap-1.5"><Cake className="h-4 w-4 text-brand" /> Seu aniversário <span className="font-normal text-muted-foreground">(opcional · ganhe um mimo no seu dia)</span></Label>
+            <CampoAniversario valor={aniv} onChange={setAniv} />
           </div>
         </div>
         <Button

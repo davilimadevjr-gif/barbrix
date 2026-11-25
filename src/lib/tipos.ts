@@ -107,6 +107,7 @@ export interface Cliente {
   ultimo_corte: string;
   gasto_total: number;
   aniversario?: string | null;
+  aniversario_origem?: string | null;
   optout?: boolean;
   consentimento_em?: string | null;
 }

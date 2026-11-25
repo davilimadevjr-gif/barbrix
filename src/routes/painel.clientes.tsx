@@ -17,6 +17,7 @@ import { formatarTelefone, telefoneCanonico, telefoneValido, ERRO_TELEFONE } fro
 import { brl, FUSO_PADRAO, type Cliente } from "@/lib/tipos";
 import { useTenant, useTermos } from "@/lib/tenant";
 import { cap } from "@/lib/segmentos";
+import { ORIGEM_ANIVERSARIO } from "@/lib/aniversario";
 
 const ABAS = ["lista", "automacoes", "fidelidade"] as const;
 type Aba = (typeof ABAS)[number];
@@ -368,7 +369,7 @@ function Clientes() {
                   ["Última visita", m?.ultima_visita ? `${fmtData(m.ultima_visita)} (há ${m.dias_sem_vir} dias)` : "Sem visitas"],
                   ["Faltas", String(m?.faltas ?? 0)],
                   ["Cancelamentos", String(m?.cancelamentos ?? 0)],
-                  ["Aniversário", ficha.aniversario ? ficha.aniversario.split("-").reverse().slice(0, 2).join("/") : "—"],
+                  ["Aniversário", ficha.aniversario ? `${ficha.aniversario.split("-").reverse().slice(0, 2).join("/")}${ficha.aniversario_origem ? ` · ${ORIGEM_ANIVERSARIO[ficha.aniversario_origem] ?? ""}` : ""}` : "—"],
                   ["Mensagens automáticas", ficha.optout ? "Não recebe (PARAR)" : ficha.consentimento_em ? "Recebe" : "Sem consentimento"],
                 ].map(([t, v]) => (
                   <div key={t} className="rounded-xl border border-border p-3">

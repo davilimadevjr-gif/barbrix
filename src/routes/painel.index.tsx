@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { brl, dataBR, hojeISO } from "@/lib/tipos";
 import { useGradeDia } from "@/lib/agenda-painel";
 import { useTenant } from "@/lib/tenant";
+import { CartaoAniversariantes } from "@/components/painel/aniversariantes";
 
 export const Route = createFileRoute("/painel/")({
   head: () => ({
@@ -127,6 +128,7 @@ function Dashboard() {
           </div>
         </div>
       </div>
+      <div className="mt-6"><CartaoAniversariantes /></div>
     </>
   );
 }

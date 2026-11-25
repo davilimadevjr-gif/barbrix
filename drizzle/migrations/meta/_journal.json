@@ -204,6 +204,20 @@
       "when": 1795611755500,
       "tag": "0028_fidelidade_publica_numero",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1795613281474,
+      "tag": "0029_aniversarios_coleta",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1795613305145,
+      "tag": "0030_aniversariantes_qualquer_ano",
+      "breakpoints": true
     }
   ]
 }
