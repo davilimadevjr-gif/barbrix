@@ -45,6 +45,7 @@ import { Route as ApiPublicIcsTokenRouteImport } from './routes/api/public/ics.$
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicWhatsappCronRouteImport } from './routes/api/public/whatsapp/cron'
 import { Route as ApiPublicWhatsappWebhookRouteImport } from './routes/api/public/whatsapp/webhook'
+import { Route as BSlugProdutoProdutoIdRouteImport } from './routes/b.$slug.produto.$produtoId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -228,6 +229,11 @@ const ApiPublicWhatsappWebhookRoute =
     path: '/api/public/whatsapp/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const BSlugProdutoProdutoIdRoute = BSlugProdutoProdutoIdRouteImport.update({
+  id: '/produto/$produtoId',
+  path: '/produto/$produtoId',
+  getParentRoute: () => BSlugRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -266,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/cron': typeof ApiPublicWhatsappCronRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/b/$slug/produto/$produtoId': typeof BSlugProdutoProdutoIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -301,6 +308,7 @@ export interface FileRoutesByTo {
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/cron': typeof ApiPublicWhatsappCronRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/b/$slug/produto/$produtoId': typeof BSlugProdutoProdutoIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -340,6 +348,7 @@ export interface FileRoutesById {
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/whatsapp/cron': typeof ApiPublicWhatsappCronRoute
   '/api/public/whatsapp/webhook': typeof ApiPublicWhatsappWebhookRoute
+  '/b/$slug/produto/$produtoId': typeof BSlugProdutoProdutoIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -380,6 +389,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/cron'
     | '/api/public/whatsapp/webhook'
+    | '/b/$slug/produto/$produtoId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -415,6 +425,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/cron'
     | '/api/public/whatsapp/webhook'
+    | '/b/$slug/produto/$produtoId'
   id:
     | '__root__'
     | '/'
@@ -453,6 +464,7 @@ export interface FileRouteTypes {
     | '/api/public/payments/webhook'
     | '/api/public/whatsapp/cron'
     | '/api/public/whatsapp/webhook'
+    | '/b/$slug/produto/$produtoId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -726,6 +738,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicWhatsappWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/b/$slug/produto/$produtoId': {
+      id: '/b/$slug/produto/$produtoId'
+      path: '/produto/$produtoId'
+      fullPath: '/b/$slug/produto/$produtoId'
+      preLoaderRoute: typeof BSlugProdutoProdutoIdRouteImport
+      parentRoute: typeof BSlugRoute
+    }
   }
 }
 
@@ -789,6 +808,7 @@ interface BSlugRouteChildren {
   BSlugPerfilRoute: typeof BSlugPerfilRoute
   BSlugPlanosRoute: typeof BSlugPlanosRoute
   BSlugIndexRoute: typeof BSlugIndexRoute
+  BSlugProdutoProdutoIdRoute: typeof BSlugProdutoProdutoIdRoute
 }
 
 const BSlugRouteChildren: BSlugRouteChildren = {
@@ -796,6 +816,7 @@ const BSlugRouteChildren: BSlugRouteChildren = {
   BSlugPerfilRoute: BSlugPerfilRoute,
   BSlugPlanosRoute: BSlugPlanosRoute,
   BSlugIndexRoute: BSlugIndexRoute,
+  BSlugProdutoProdutoIdRoute: BSlugProdutoProdutoIdRoute,
 }
 
 const BSlugRouteWithChildren = BSlugRoute._addFileChildren(BSlugRouteChildren)

@@ -1550,46 +1550,61 @@ export type Database = {
         Row: {
           barbearia_id: string
           barbeiro_responsavel_id: string | null
+          categoria: string
           comissao_barbeiro: number
           created_at: string
           descricao: string
           estoque: number
           estoque_minimo: number
           foto: string
+          fotos: string[]
           id: string
           nome: string
           preco: number
           preco_custo: number
+          preco_promocional: number | null
+          promocao_fim: string | null
+          promocao_inicio: string | null
           servicos_relacionados: string[]
         }
         Insert: {
           barbearia_id: string
           barbeiro_responsavel_id?: string | null
+          categoria?: string
           comissao_barbeiro?: number
           created_at?: string
           descricao?: string
           estoque?: number
           estoque_minimo?: number
           foto?: string
+          fotos?: string[]
           id?: string
           nome: string
           preco?: number
           preco_custo?: number
+          preco_promocional?: number | null
+          promocao_fim?: string | null
+          promocao_inicio?: string | null
           servicos_relacionados?: string[]
         }
         Update: {
           barbearia_id?: string
           barbeiro_responsavel_id?: string | null
+          categoria?: string
           comissao_barbeiro?: number
           created_at?: string
           descricao?: string
           estoque?: number
           estoque_minimo?: number
           foto?: string
+          fotos?: string[]
           id?: string
           nome?: string
           preco?: number
           preco_custo?: number
+          preco_promocional?: number | null
+          promocao_fim?: string | null
+          promocao_inicio?: string | null
           servicos_relacionados?: string[]
         }
         Relationships: [
@@ -2302,6 +2317,14 @@ export type Database = {
         Returns: Json
       }
       plano_vigente: { Args: { _id: string }; Returns: string }
+      preco_efetivo_produto: {
+        Args: { p: Database["public"]["Tables"]["produtos"]["Row"] }
+        Returns: number
+      }
+      produtos_mais_vendidos: {
+        Args: { _barbearia: string }
+        Returns: string[]
+      }
       produtos_relatorio: {
         Args: { _barbearia_id: string; _fim: string; _inicio: string }
         Returns: Json

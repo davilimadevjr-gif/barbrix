@@ -176,6 +176,13 @@
       "when": 1795562079719,
       "tag": "0024_loja_pedido_publico_acesso",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1795566178324,
+      "tag": "0025_loja_vitrine_promocoes",
+      "breakpoints": true
     }
   ]
 }

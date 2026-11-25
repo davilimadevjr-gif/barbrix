@@ -27,6 +27,18 @@ try {
   ok("visitante não chama a função direto", !!(await anon.rpc("pedido_publico", { _slug: slug, _itens: [], _cliente: "x", _whatsapp: "1", _entrega: "retirar", _chave_ip: "x" })).error);
   must(await admin.from("pedidos").update({ status: "cancelado", etapa: null }).eq("id", ped.id));
   ok("cancelar devolve o estoque (3 → 5)", (await est(p.id)) === 5);
+  const amanha = new Date(Date.now() + 86_400_000).toISOString(), ontem = new Date(Date.now() - 86_400_000).toISOString();
+  must(await admin.from("produtos").update({ preco_promocional: 28, promocao_inicio: ontem, promocao_fim: amanha }).eq("id", p.id));
+  const rp = (await pedir([{ produto_id: p.id, quantidade: 1 }], "85999990002", "ip2")).data as { ok: boolean; total: number };
+  ok("promoção valendo cobra o preço promocional (28)", rp.ok && Number(rp.total) === 28, JSON.stringify(rp));
+  must(await admin.from("produtos").update({ promocao_inicio: new Date(Date.now() - 3 * 86_400_000).toISOString(), promocao_fim: ontem }).eq("id", p.id));
+  const rv = (await pedir([{ produto_id: p.id, quantidade: 1 }], "85999990003", "ip3")).data as { ok: boolean; total: number };
+  ok("promoção vencida volta ao preço normal (35)", rv.ok && Number(rv.total) === 35, JSON.stringify(rv));
+  const ruim = await admin.from("produtos").update({ preco_promocional: 40, promocao_fim: amanha }).eq("id", p.id);
+  ok("promoção maior que o preço é recusada", !!ruim.error);
+  const cat = (await anon.rpc("catalogo_publico", { _slug: slug })).data as { produtos: { id: string; mais_vendido: boolean; preco: number; preco_original: number }[] };
+  const vp = cat.produtos.find((x) => x.id === p.id);
+  ok("catálogo marca 'Mais vendido' pelas vendas reais", !!vp?.mais_vendido && Number(vp.preco_original) === 35);
 } finally {
   for (const x of [b, outra]) {
     await admin.from("pedidos").delete().eq("barbearia_id", x.id);

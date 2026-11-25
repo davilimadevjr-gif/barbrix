@@ -1,16 +1,27 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
-import { CheckCircle2, MessageCircle, Minus, Plus, ShoppingBag, Store } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { zodValidator, fallback } from "@tanstack/zod-adapter";
+import { z } from "zod";
+import { CheckCircle2, MessageCircle, Minus, Plus, Search, ShoppingBag, Store } from "lucide-react";
+import { categoriasDe, filtrarProdutos, ordenarProdutos, type OrdemLoja } from "@/lib/loja";
+import { useCarrinhoLoja } from "@/lib/carrinho-loja";
+import { PrecoProduto, SeloEstoque, SelosProduto } from "@/components/loja/preco-produto";
 import { useServerFn } from "@tanstack/react-start";
 import { Input } from "@/components/ui/input";
 import { pedirProdutosPublico } from "@/lib/publico.functions";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { brl } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
 
+const buscaSchema = z.object({
+  q: fallback(z.string(), "").default(""),
+  cat: fallback(z.string(), "").default(""),
+  ordem: fallback(z.string(), "padrao").default("padrao"),
+});
+
 export const Route = createFileRoute("/b/$slug/loja")({
+  validateSearch: zodValidator(buscaSchema),
   head: ({ params }) => ({
     meta: [
       { title: `Loja do estabelecimento — ${params.slug}` },
@@ -20,6 +31,8 @@ export const Route = createFileRoute("/b/$slug/loja")({
       },
       { property: "og:title", content: "Loja do estabelecimento" },
       { property: "og:description", content: "Produtos usados pelos profissionais, prontos para levar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Loja,
@@ -32,19 +45,17 @@ function Loja() {
   const [whatsapp, setWhatsapp] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [feito, setFeito] = useState<{ numero: number; total: number; whatsapp: string } | null>(null);
-  const [carrinho, setCarrinho] = useState<Record<string, number>>({});
+  const { carrinho, add, limpar } = useCarrinhoLoja(barbearia.slug);
   const [entrega, setEntrega] = useState<"retirar" | "agendamento">("retirar");
+  const { q, cat, ordem } = Route.useSearch();
+  const navigate = useNavigate({ from: "/b/$slug/loja" });
+  const ordemSegura: OrdemLoja = (["padrao", "mais_vendidos", "menor_preco", "promocoes"] as const).find((o) => o === ordem) ?? "padrao";
+  const categorias = useMemo(() => categoriasDe(produtos), [produtos]);
+  const visiveis = useMemo(() => ordenarProdutos(filtrarProdutos(produtos, q.slice(0, 80), cat), ordemSegura), [produtos, q, cat, ordemSegura]);
+  const mudar = (v: Partial<{ q: string; cat: string; ordem: string }>) =>
+    navigate({ search: (prev) => ({ ...prev, ...v }), replace: true, resetScroll: false });
 
-  const add = (id: string, delta: number) =>
-    setCarrinho((c) => {
-      const q = (c[id] ?? 0) + delta;
-      const novo = { ...c };
-      if (q <= 0) delete novo[id];
-      else novo[id] = q;
-      return novo;
-    });
-
-  const itens = Object.entries(carrinho);
+  const itens = Object.entries(carrinho).filter(([id]) => produtos.some((p) => p.id === id));
   const total = itens.reduce(
     (s, [id, q]) => s + q * (produtos.find((p) => p.id === id)?.preco ?? 0),
     0,
@@ -59,12 +70,43 @@ function Loja() {
         </p>
       </div>
 
+      <div className="space-y-3">
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q} onChange={(e) => mudar({ q: e.target.value })} placeholder="Buscar produto" aria-label="Buscar produto" className="pl-9" />
+          </div>
+          <select aria-label="Ordenar" value={ordemSegura} onChange={(e) => mudar({ ordem: e.target.value })} className="h-10 rounded-md border border-input bg-background px-3 text-sm">
+            <option value="padrao">Destaques</option>
+            <option value="mais_vendidos">Mais vendidos</option>
+            <option value="menor_preco">Menor preço</option>
+            <option value="promocoes">Promoções</option>
+          </select>
+        </div>
+        {categorias.length > 0 && (
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            {["", ...categorias].map((c) => (
+              <button key={c || "todas"} onClick={() => mudar({ cat: c })} className={`shrink-0 rounded-full border px-3 py-1.5 text-sm ${cat === c ? "border-brand bg-brand-soft font-medium" : "border-border"}`}>
+                {c || "Todas"}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {visiveis.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">
+          Nenhum produto encontrado. <button className="underline" onClick={() => mudar({ q: "", cat: "" })}>Limpar filtros</button>
+        </p>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2">
-        {produtos.map((p) => (
+        {visiveis.map((p) => (
           <div
             key={p.id}
             className="overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]"
           >
+            <Link to="/b/$slug/produto/$produtoId" params={{ slug: barbearia.slug, produtoId: p.id }} className="relative block">
             <img
               src={p.foto}
               alt={p.nome}
@@ -73,26 +115,29 @@ function Loja() {
               height={400}
               className="h-44 w-full object-cover"
             />
+              <div className="absolute left-3 top-3"><SelosProduto p={p} /></div>
+            </Link>
             <div className="p-4">
               <div className="flex items-start justify-between gap-2">
-                <p className="font-display font-semibold">{p.nome}</p>
-                {p.estoque <= 0 ? <Badge variant="secondary">Esgotado</Badge> : p.estoque <= 5 && <Badge variant="destructive">Últimas {p.estoque}</Badge>}
+                <Link to="/b/$slug/produto/$produtoId" params={{ slug: barbearia.slug, produtoId: p.id }} className="font-display font-semibold hover:underline">{p.nome}</Link>
+                <SeloEstoque estoque={p.estoque} />
               </div>
+              {p.categoria && <p className="text-xs text-muted-foreground">{p.categoria}</p>}
               <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{p.descricao}</p>
-              <div className="mt-4 flex items-center justify-between">
-                <span className="font-display text-lg font-bold">{brl(p.preco)}</span>
+              <div className="mt-4 flex items-end justify-between gap-2">
+                <PrecoProduto p={p} />
                 {carrinho[p.id] ? (
                   <div className="flex items-center gap-2 rounded-full border border-border p-1">
                     <Button size="icon" variant="ghost" aria-label="Menos" onClick={() => add(p.id, -1)}>
                       <Minus className="h-4 w-4" />
                     </Button>
                     <span className="w-4 text-center text-sm">{carrinho[p.id]}</span>
-                    <Button size="icon" variant="ghost" aria-label="Mais" disabled={(carrinho[p.id] ?? 0) >= p.estoque} onClick={() => add(p.id, 1)}>
+                    <Button size="icon" variant="ghost" aria-label="Mais" disabled={(carrinho[p.id] ?? 0) >= p.estoque} onClick={() => add(p.id, 1, p.estoque)}>
                       <Plus className="h-4 w-4" />
                     </Button>
                   </div>
                 ) : (
-                  <Button className="rounded-full" disabled={p.estoque <= 0} onClick={() => add(p.id, 1)}>
+                  <Button className="rounded-full" disabled={p.estoque <= 0} onClick={() => add(p.id, 1, p.estoque)}>
                     <ShoppingBag className="mr-1.5 h-4 w-4" /> Adicionar
                   </Button>
                 )}
@@ -170,7 +215,7 @@ function Loja() {
                 const r = await pedir({ data: { slug: barbearia.slug, itens: itens.map(([produto_id, quantidade]) => ({ produto_id, quantidade })), cliente, whatsapp, entrega } });
                 if (!r.ok) { toast.error(r.erro); return; }
                 setFeito({ numero: r.numero, total: r.total, whatsapp: r.whatsapp });
-                setCarrinho({});
+                limpar();
               } catch {
                 toast.error("Não foi possível registrar o pedido. Tente de novo.");
               } finally {

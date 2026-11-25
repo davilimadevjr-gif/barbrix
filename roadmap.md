@@ -13,5 +13,5 @@
 - [x] Produtos — custo, lucro unitário/potencial, barbeiro responsável, barbeiro da venda, relatórios de produtos
 - [x] Cartões presente, pacotes e assinaturas (venda no balcão, usos e saldo)
 - [x] Loja: pedido real, avisos ao dono e gestão de pedidos (Etapas 1 e 2)
-- [ ] Loja Etapa 3: busca, categorias, página do produto, promoções
+- [x] Loja Etapa 3: busca, categorias, página do produto, promoções, mais vendidos
 - [ ] Loja Etapa 4: pagamento online (aguarda decisão)

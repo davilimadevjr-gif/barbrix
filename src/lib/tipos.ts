@@ -64,6 +64,15 @@ export interface Produto {
   estoque: number;
   comissao_barbeiro: number;
   servicos_relacionados: string[];
+  categoria?: string;
+  fotos?: string[];
+  /** Só no painel: preço promocional e prazo. */
+  preco_promocional?: number | null;
+  promocao_inicio?: string | null;
+  promocao_fim?: string | null;
+  /** Só na página pública: preço sem promoção e selo calculado no banco. */
+  preco_original?: number;
+  mais_vendido?: boolean;
 }
 
 export type StatusAgendamento = "confirmado" | "pendente" | "concluido" | "cancelado" | "falta";

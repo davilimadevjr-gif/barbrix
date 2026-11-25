@@ -140,6 +140,9 @@ function Produtos() {
         onOpenChange={setAberto}
         titulo={editando ? "Editar produto" : "Novo produto"}
         onSubmit={async (f) => {
+          let promocao: ReturnType<typeof promocaoDoForm>;
+          try { promocao = promocaoDoForm(f, Number(f.get("preco") ?? 0)); }
+          catch (e) { toast.error(e instanceof Error ? e.message : "Promoção inválida"); return; }
           const ok = await salvarProduto({
             id: editando?.id,
             nome: String(f.get("nome") ?? "").trim() || "Novo produto",
@@ -151,6 +154,9 @@ function Produtos() {
             estoque: Number(f.get("estoque") ?? 0),
             comissao_barbeiro: comissaoLiberada ? Number(f.get("comissao") ?? 0) : (editando?.comissao_barbeiro ?? 0),
             servicos_relacionados: f.getAll("servicos").map(String),
+            categoria: String(f.get("categoria") ?? "").trim().slice(0, 40),
+            fotos: [0, 1, 2, 3, 4].map((i) => String(f.get(`foto_extra_${i}`) ?? "")).filter(Boolean),
+            ...promocao,
           })
             .then(() => true)
             .catch((e: { message?: string }) => {
@@ -173,8 +179,21 @@ function Produtos() {
           formato="larga"
           valor={editando?.foto ?? ""}
         />
+        <Campo label="Fotos extras (até 5)">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <UploadFoto key={`${editando?.id ?? "novo"}-${i}`} name={`foto_extra_${i}`} pasta="produtos" label={`Foto ${i + 2}`} valor={editando?.fotos?.[i] ?? ""} />
+            ))}
+          </div>
+        </Campo>
         <Campo label="Descrição">
-          <Textarea name="descricao" rows={2} defaultValue={editando?.descricao} />
+          <Textarea name="descricao" rows={3} defaultValue={editando?.descricao} />
+        </Campo>
+        <Campo label="Categoria">
+          <Input name="categoria" list="categorias-produto" maxLength={40} placeholder="Ex.: Cabelo, Barba, Kits" defaultValue={editando?.categoria ?? ""} />
+          <datalist id="categorias-produto">
+            {[...new Set(produtos.map((p) => p.categoria).filter(Boolean))].map((c) => <option key={c} value={c} />)}
+          </datalist>
         </Campo>
         <div className="grid gap-4 sm:grid-cols-3">
           <Campo label="Preço de custo (R$)">
@@ -188,6 +207,7 @@ function Produtos() {
           </Campo>
         </div>
         <PreviaLucro custo={calc.custo} venda={calc.venda} estoque={calc.estoque} />
+        <CamposPromocao key={editando?.id ?? "novo-promo"} produto={editando} venda={calc.venda} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo label="Profissional responsável">
             <select name="responsavel" defaultValue={editando?.barbeiro_responsavel_id ?? ""} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
@@ -350,6 +370,54 @@ function Lista({ titulo, itens }: { titulo: string; itens: [string, string][] })
         <ol className="space-y-2 text-sm">
           {itens.map(([n, v], i) => <li key={n + i} className="flex justify-between gap-2"><span className="truncate">{i + 1}. {n}</span><span className="shrink-0 text-muted-foreground">{v}</span></li>)}
         </ol>
+      )}
+    </div>
+  );
+}
+
+function dataLocal(iso: string | null | undefined) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Lê a promoção do formulário. Sem preço promocional, limpa a promoção. */
+function promocaoDoForm(f: FormData, preco: number) {
+  const valor = String(f.get("preco_promocional") ?? "").trim();
+  const ini = String(f.get("promocao_inicio") ?? "");
+  const fim = String(f.get("promocao_fim") ?? "");
+  if (!valor) return { preco_promocional: null, promocao_inicio: null, promocao_fim: null };
+  const promo = Number(valor);
+  if (!(promo >= 0 && promo < preco)) throw new Error("O preço promocional precisa ser menor que o preço de venda.");
+  if (!fim) throw new Error("Informe até quando vale a promoção.");
+  const inicio = ini ? new Date(`${ini}T00:00:00`) : null;
+  const termino = new Date(`${fim}T23:59:59`);
+  if (inicio && termino <= inicio) throw new Error("A data final da promoção precisa ser depois da inicial.");
+  return { preco_promocional: promo, promocao_inicio: inicio?.toISOString() ?? null, promocao_fim: termino.toISOString() };
+}
+
+function CamposPromocao({ produto, venda }: { produto: Produto | null; venda: number }) {
+  const [promo, setPromo] = useState(produto?.preco_promocional != null ? String(produto.preco_promocional) : "");
+  const n = Number(promo);
+  const desconto = promo && n < venda && venda > 0 ? Math.round((1 - n / venda) * 100) : 0;
+  return (
+    <div className="rounded-xl border border-border p-3">
+      <p className="text-sm font-medium">Promoção "de/por" <span className="font-normal text-muted-foreground">(opcional)</span></p>
+      <div className="mt-2 grid gap-3 sm:grid-cols-3">
+        <Campo label="Preço promocional (R$)">
+          <Input name="preco_promocional" type="number" min="0" step="0.01" value={promo} onChange={(e) => setPromo(e.target.value)} />
+        </Campo>
+        <Campo label="Começa em">
+          <Input name="promocao_inicio" type="date" defaultValue={dataLocal(produto?.promocao_inicio)} />
+        </Campo>
+        <Campo label="Termina em">
+          <Input name="promocao_fim" type="date" defaultValue={dataLocal(produto?.promocao_fim)} />
+        </Campo>
+      </div>
+      {promo && (
+        <p className={`mt-2 text-xs ${desconto > 0 ? "text-muted-foreground" : "text-destructive"}`}>
+          {desconto > 0 ? `Na loja: de ${brl(venda)} por ${brl(n)} (selo -${desconto}%). Ao terminar, volta ao preço normal sozinho.` : "O preço promocional precisa ser menor que o preço de venda."}
+        </p>
       )}
     </div>
   );
