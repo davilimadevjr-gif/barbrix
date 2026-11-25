@@ -2,7 +2,8 @@
 // Ao mudar qualquer texto, aumente VERSAO_MODELOS: o servidor reenvia o modelo à Meta na próxima sincronização.
 export const VERSAO_MODELOS = 2;
 
-export type NomeModelo = "barbrix_lembrete" | "barbrix_lembrete_aviso" | "barbrix_retomada" | "barbrix_mensagem";
+export type NomeModelo = "barbrix_lembrete" | "barbrix_lembrete_aviso" | "barbrix_retomada" | "barbrix_mensagem"
+  | "operah_fid_aniversario" | "operah_fid_pontos" | "operah_fid_faltam";
 
 export interface ModeloWA {
   nome: NomeModelo;
@@ -49,6 +50,34 @@ export const MODELOS_WA: ModeloWA[] = [
     idioma: "pt_BR",
     corpo: "Olá, {{1}}! Uma mensagem da {{2}} para você: {{3}} Se não quiser mais receber mensagens como esta, responda PARAR.",
     exemplos: ["João", "Barbearia Exemplo", "Faz 30 dias desde o seu último corte. Que tal agendar o próximo?"],
+    botoes: [],
+  },
+  // Fidelidade (modelos novos: são criados na WABA ao sincronizar, sem mexer nos já aprovados)
+  {
+    nome: "operah_fid_aniversario",
+    rotulo: "Fidelidade · aniversário",
+    categoria: "MARKETING",
+    idioma: "pt_BR",
+    corpo: "Feliz aniversário, {{1}}! {{2}} e toda a equipe da {{3}} desejam um dia incrível. Você tem {{4}} pontos no nosso programa de fidelidade. Se não quiser mais receber mensagens como esta, responda PARAR.",
+    exemplos: ["João", "Carlos", "Barbearia Exemplo", "7"],
+    botoes: [],
+  },
+  {
+    nome: "operah_fid_pontos",
+    rotulo: "Fidelidade · pontos após a visita",
+    categoria: "MARKETING",
+    idioma: "pt_BR",
+    corpo: "Olá, {{1}}! Obrigado pela visita com {{2}} na {{3}}. Você ganhou mais 1 ponto e agora tem {{4}} pontos no programa de fidelidade, que vale {{5}}. Se não quiser mais receber mensagens como esta, responda PARAR.",
+    exemplos: ["João", "Carlos", "Barbearia Exemplo", "4", "1 serviço grátis"],
+    botoes: [],
+  },
+  {
+    nome: "operah_fid_faltam",
+    rotulo: "Fidelidade · visitas restantes",
+    categoria: "MARKETING",
+    idioma: "pt_BR",
+    corpo: "Olá, {{1}}! Faltam só {{2}} visitas para você ganhar {{3}} no programa de fidelidade da {{4}}. {{5}} já está esperando seu próximo horário. Se não quiser mais receber mensagens como esta, responda PARAR.",
+    exemplos: ["João", "2", "1 serviço grátis", "Barbearia Exemplo", "Carlos"],
     botoes: [],
   },
 ];

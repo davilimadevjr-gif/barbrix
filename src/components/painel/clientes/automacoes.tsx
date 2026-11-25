@@ -1,3 +1,4 @@
+import { ROTULO_FIDELIDADE } from "@/lib/fidelidade";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -171,7 +172,7 @@ export function Automacoes({ barbeariaId, fuso }: { barbeariaId: string; fuso: s
           {historico.map((e) => (
             <li key={e.id} className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
               <div className="min-w-0">
-                <p className="font-medium">{AUTOMACOES.find((a) => a.tipo === e.tipo)?.nome ?? e.tipo} · {formatarTelefone(e.telefone)}</p>
+                <p className="font-medium">{AUTOMACOES.find((a) => a.tipo === e.tipo)?.nome ?? ROTULO_FIDELIDADE[e.tipo as keyof typeof ROTULO_FIDELIDADE] ?? e.tipo} · {formatarTelefone(e.telefone)}</p>
                 <p className="line-clamp-2 text-xs text-muted-foreground">{e.texto}</p>
                 {e.erro && <p className="text-xs text-destructive">{e.erro}</p>}
               </div>

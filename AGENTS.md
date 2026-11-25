@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Regras técnicas
-- Loyalty points are calculated by owner-authenticated DB functions from completed appointments since first activation; toggling visibility preserves history and never publishes customer balances. Why: one authoritative count and no phone-based public data leak.
+- Loyalty: balance = completed appointments since first activation minus `fidelidade_resgates`, computed only by `fidelidade_pontos`; redemptions go through `resgatar_fidelidade` (locks, checks balance); public pages get only the rule (`fidelidade_publica`) and a customer's balance is sent only to their own WhatsApp ("MEUS PONTOS" → `ia_fidelidade_saldo`); loyalty messages come from `fidelidade_candidatos` + `processarFidelidade`; check `scripts/teste-fidelidade.ts`. Why: one authoritative balance, no phone-based leak.
 - Location resolution uses one authenticated bounded Places New search on save; retain only Place ID and user-entered address, with lazy Maps Embed and external navigation links. Why: avoid public paid proxies and permanent storage of Google coordinates.
 - Public booking goes only through the `agendarPublico` server function → `agendar_publico` DB function (service_role only); the DB derives barbearia from slug, prices, limits and slot validity. Why: never trust barbearia_id/price from the browser.
 - Public pages read data only via `catalogo_publico(slug)`; business tables have no anon/public SELECT policies. Why: tenant isolation and no leakage of commission/owner data.

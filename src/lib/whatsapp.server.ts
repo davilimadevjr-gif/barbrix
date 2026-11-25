@@ -219,6 +219,15 @@ async function tratarMensagem(barbeariaId: string, m: MsgMeta) {
     return;
   }
 
+  // "MEUS PONTOS": saldo só para o próprio número (a Meta comprova a posse do WhatsApp)
+  const { pedeSaldo, respostaSaldo } = await import("./fidelidade");
+  if (m.type === "text" && pedeSaldo(textoRecebido)) {
+    const { data } = await db.rpc("ia_fidelidade_saldo", { _barbearia_id: barbeariaId, _telefone: tel });
+    const r = (data ?? { ativa: false }) as { ativa: boolean; nome?: string | null; saldo?: number | null; meta?: number; recompensa?: string };
+    await enviarWA(barbeariaId, m.from, { type: "text", text: { body: respostaSaldo(r) } });
+    return;
+  }
+
   // Botões do lembrete (Confirmar / Cancelar)
   const botao = m.button?.payload ?? m.button?.text ?? m.interactive?.button_reply?.id;
   if (botao && m.context?.id) {

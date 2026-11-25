@@ -22,6 +22,9 @@ export interface Barbearia {
   redes_sociais?: import("./redes").RedesSociais;
   fidelidade_ativa?: boolean;
   fidelidade_inicio?: string | null;
+  fidelidade_meta?: number;
+  fidelidade_recompensa?: string;
+  fidelidade_mensagens?: boolean;
   google_place_id?: string | null;
   localizacao_endereco?: string | null;
   cartao_presente_publico?: boolean;

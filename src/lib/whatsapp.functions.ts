@@ -104,7 +104,7 @@ export const responderConversa = createServerFn({ method: "POST" })
 /** Atualiza o status dos modelos; com `nome`, reenvia aquele modelo à Meta. */
 export const modelosWA = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i) => z.object({ reenviar: z.enum(["barbrix_lembrete", "barbrix_lembrete_aviso", "barbrix_retomada"]).optional() }).parse(i))
+  .inputValidator((i) => z.object({ reenviar: z.enum(["barbrix_lembrete", "barbrix_lembrete_aviso", "barbrix_retomada", "barbrix_mensagem", "operah_fid_aniversario", "operah_fid_pontos", "operah_fid_faltam"]).optional() }).parse(i))
   .handler(async ({ data, context }) => {
     const b = await minhaBarbearia(context as Ctx);
     if (!b) return { ok: false, erro: "Estabelecimento não encontrado." };

@@ -51,3 +51,41 @@ export async function processarAutomacoes(canal: Canal = canalWhatsApp, limite =
   }
   return enviados;
 }
+
+/** Mensagens de fidelidade (aniversário, pontos, visitas restantes), cada uma com seu modelo aprovado. */
+export async function processarFidelidade(limite = 100) {
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+  const { enviarWA, modeloAprovado } = await import("./whatsapp.server");
+  const { MODELO_DO_TIPO, parametrosModelo } = await import("./fidelidade");
+  const { MODELOS_WA } = await import("./whatsapp-modelos");
+  const { data: cands, error } = await db.rpc("fidelidade_candidatos", { _limite: limite });
+  if (error) throw new Error(error.message);
+  const prontos = new Map<string, boolean>();
+  let enviados = 0;
+  for (const c of cands ?? []) {
+    const tipo = c.tipo as keyof typeof MODELO_DO_TIPO;
+    const modelo = MODELO_DO_TIPO[tipo];
+    if (!modelo) continue;
+    const k = `${c.barbearia_id}:${modelo}`;
+    if (!prontos.has(k)) {
+      const { data: cfg } = await db.from("whatsapp_config").select("ativo").eq("barbearia_id", c.barbearia_id).maybeSingle();
+      prontos.set(k, !!cfg?.ativo && (await modeloAprovado(db as never, c.barbearia_id, modelo).catch(() => false)));
+    }
+    if (!prontos.get(k)) continue;
+    const params = parametrosModelo({ tipo, nome: c.nome, profissional: c.profissional, barbearia: c.barbearia, saldo: c.saldo, faltam: c.faltam, recompensa: c.recompensa });
+    const corpo = MODELOS_WA.find((m) => m.nome === modelo)?.corpo ?? "";
+    const texto = params.reduce((t, v, i) => t.replaceAll(`{{${i + 1}}}`, v), corpo).slice(0, 1000);
+    const { data: res, error: e1 } = await db.from("automacao_envios").insert({
+      barbearia_id: c.barbearia_id, cliente_id: c.cliente_id, agendamento_id: c.agendamento_id,
+      tipo, canal: "whatsapp", telefone: c.telefone, texto, status: "enviando",
+    } as never).select("id").single();
+    if (e1 || !res) continue;
+    const r = await enviarWA(c.barbearia_id, c.telefone, {
+      type: "template",
+      template: { name: modelo, language: { code: "pt_BR" }, components: [{ type: "body", parameters: params.map((text) => ({ type: "text", text })) }] },
+    }).catch((e) => ({ ok: false as const, erro: String(e).slice(0, 200), id: undefined }));
+    await db.from("automacao_envios").update(r.ok ? { status: "aceita", mensagem_id: r.id ?? null } : { status: "falhou", erro: r.erro ?? "Falha no envio" }).eq("id", res.id);
+    if (r.ok) enviados++;
+  }
+  return enviados;
+}

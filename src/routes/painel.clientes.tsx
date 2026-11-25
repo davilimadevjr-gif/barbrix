@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/painel/page-header";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { Automacoes } from "@/components/painel/clientes/automacoes";
 import { Fidelidade } from "@/components/painel/clientes/fidelidade";
+import { FidelidadeCliente } from "@/components/painel/clientes/fidelidade-cliente";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -376,6 +377,7 @@ function Clientes() {
                   </div>
                 ))}
               </div>
+              <FidelidadeCliente clienteId={ficha.id} whatsapp={ficha.whatsapp} />
               <div>
                 <p className="mb-2 font-medium">Últimas visitas</p>
                 <ul className="space-y-2 border-l border-border pl-4">

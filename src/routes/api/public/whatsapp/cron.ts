@@ -15,8 +15,10 @@ export const Route = createFileRoute("/api/public/whatsapp/cron")({
         const lembretes = await enviarLembretes();
         const { processarAutomacoes } = await import("@/lib/automacoes.server");
         const automacoes = await processarAutomacoes().catch((e) => { console.error("automacoes", e); return 0; });
+        const { processarFidelidade } = await import("@/lib/automacoes.server");
+        const fidelidade = await processarFidelidade().catch((e) => { console.error("fidelidade", e); return 0; });
         const { data: apagadas } = await supabaseAdmin.rpc("wa_limpar_retencao");
-        return Response.json({ pendentes, modelos, lembretes, automacoes, apagadas });
+        return Response.json({ pendentes, modelos, lembretes, automacoes, fidelidade, apagadas });
       },
     },
   },

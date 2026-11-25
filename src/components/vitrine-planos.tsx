@@ -1,6 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { CalendarClock, Check, Gift, Package, Repeat, Sparkles } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { supabase } from "@/integrations/supabase/client";
+import { useTenant } from "@/lib/tenant";
 import type { PlanoPublico } from "@/lib/publico.functions";
 import type { Barbearia } from "@/lib/tipos";
 import { brl } from "@/lib/tipos";
@@ -64,11 +67,30 @@ export function CartaoPresentePublico({ barbearia }: { barbearia: Barbearia }) {
   );
 }
 
+export type FidelidadePublica = { ativa: boolean; meta: number; recompensa: string; consulta_whatsapp: boolean; numero: string | null };
+
+/** Regra pública da fidelidade (sem saldos). */
+export function useFidelidadePublica() {
+  const { barbearia } = useTenant();
+  return useQuery({
+    queryKey: ["fidelidade_publica", barbearia.slug], enabled: !!barbearia.fidelidade_ativa, staleTime: 60_000,
+    queryFn: async () => { const r = await supabase.rpc("fidelidade_publica", { _slug: barbearia.slug }); if (r.error) throw r.error; return r.data as FidelidadePublica | null; },
+  }).data ?? null;
+}
+
+/** Botão que abre o WhatsApp do estabelecimento com "MEUS PONTOS": o saldo só volta para o próprio número. */
+export function BotaoMeusPontos({ f }: { f: FidelidadePublica | null }) {
+  if (!f?.consulta_whatsapp || !f.numero) return null;
+  return <Button variant="outline" className="rounded-full" asChild><a href={linkWhatsapp(f.numero, "MEUS PONTOS")} target="_blank" rel="noopener noreferrer">Ver meus pontos no WhatsApp</a></Button>;
+}
+
 export function SeloFidelidade() {
+  const f = useFidelidadePublica();
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-brand/40 bg-brand-soft p-4 text-sm">
-      <Sparkles className="h-5 w-5 shrink-0 text-brand" />
-      <p><span className="font-medium">Programa de fidelidade:</span> ganhe 1 ponto a cada atendimento concluído. Consulte seus pontos com a equipe.</p>
+    <div className="flex flex-col gap-3 rounded-2xl border border-brand/40 bg-brand-soft p-4 text-sm sm:flex-row sm:items-center">
+      <Sparkles className="hidden h-5 w-5 shrink-0 text-brand sm:block" />
+      <p className="flex-1"><span className="font-medium">Programa de fidelidade:</span> ganhe 1 ponto a cada atendimento concluído{f ? `; ${f.meta} pontos valem ${f.recompensa}.` : "."}</p>
+      <BotaoMeusPontos f={f} />
     </div>
   );
 }

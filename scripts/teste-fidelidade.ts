@@ -38,6 +38,24 @@ try {
   if (!other.user) throw new Error("Usuário ausente"); users.push(other.user.id);
   const outsider = client(pub); must(await outsider.auth.signInWithPassword({ email: otherEmail, password }));
   assert.deepEqual(must(await outsider.rpc("painel_fidelidade")), []); console.log("OK outro usuário não vê pontos do tenant");
+  // Recompensas: 10 pontos = 1 serviço grátis
+  const saldo = async () => Number((must(await dono.rpc("fidelidade_saldos")) as { saldo: number }[])[0]?.saldo);
+  assert.equal(await saldo(), 2);
+  assert.ok((await dono.rpc("resgatar_fidelidade", { _cliente_id: c.id })).error); console.log("OK troca recusada com saldo insuficiente");
+  const mais = Array.from({ length: 9 }, (_, i) => ({ ...rows[0]!, inicio: new Date(start + (10 + i) * 36e5).toISOString(), fim: new Date(start + (10 + i) * 36e5 + 18e5).toISOString(), data_hora: new Date(start + (10 + i) * 36e5).toISOString().slice(0, 16) }));
+  must(await admin.from("agendamentos").insert(mais));
+  assert.equal(await saldo(), 11);
+  const [r1, r2] = await Promise.all([dono.rpc("resgatar_fidelidade", { _cliente_id: c.id, _servico_id: s.id }), dono.rpc("resgatar_fidelidade", { _cliente_id: c.id })]);
+  assert.equal([r1, r2].filter((r) => !r.error).length, 1); assert.equal(await saldo(), 1); console.log("OK 10 pontos = 1 troca; duas trocas simultâneas só descontam uma vez");
+  const hist = must(await dono.from("fidelidade_resgates").select("pontos,servico_nome,recompensa"));
+  assert.equal(hist.length, 1); assert.equal(hist[0]!.pontos, 10); assert.equal(hist[0]!.recompensa, "1 serviço grátis"); console.log("OK histórico de trocas registrado");
+  assert.equal(must(await outsider.from("fidelidade_resgates").select("id")).length, 0); assert.ok((await outsider.rpc("resgatar_fidelidade", { _cliente_id: c.id })).error); console.log("OK outro dono não vê nem troca");
+  assert.ok((await anon.from("fidelidade_resgates").insert({ barbearia_id: b.id, whatsapp: c.whatsapp, cliente_nome: "x", pontos: -50, recompensa: "x" })).error);
+  assert.ok((await dono.from("fidelidade_resgates").insert({ barbearia_id: b.id, whatsapp: c.whatsapp, cliente_nome: "x", pontos: 1, recompensa: "x" })).error); console.log("OK ninguém grava troca direto");
+  const regraPub = must(await anon.rpc("fidelidade_publica", { _slug: slug })) as Record<string, unknown>;
+  assert.equal(regraPub["meta"], 10); assert.ok(!JSON.stringify(regraPub).includes("saldo")); assert.ok((await anon.rpc("ia_fidelidade_saldo", { _barbearia_id: b.id, _telefone: c.whatsapp })).error); console.log("OK página pública só vê a regra; saldo por telefone bloqueado para anônimo");
+  const viaWa = must(await admin.rpc("ia_fidelidade_saldo", { _barbearia_id: b.id, _telefone: c.whatsapp })) as Record<string, unknown>;
+  assert.equal(viaWa["saldo"], 1); console.log("OK saldo pelo próprio WhatsApp (servidor)");
   const catalogo = must(await anon.rpc("catalogo_publico", { _slug: slug }));
   assert.ok(catalogo); const serialized = JSON.stringify(catalogo); assert.ok(!serialized.includes(c.whatsapp)); assert.ok(!serialized.includes("cliente_id")); console.log("OK catálogo não expõe saldos ou telefones de clientes");
 } finally {

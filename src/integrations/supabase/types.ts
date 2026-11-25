@@ -303,6 +303,9 @@ export type Database = {
           endereco: string
           fidelidade_ativa: boolean
           fidelidade_inicio: string | null
+          fidelidade_mensagens: boolean
+          fidelidade_meta: number
+          fidelidade_recompensa: string
           fuso: string
           google_place_id: string | null
           id: string
@@ -335,6 +338,9 @@ export type Database = {
           endereco?: string
           fidelidade_ativa?: boolean
           fidelidade_inicio?: string | null
+          fidelidade_mensagens?: boolean
+          fidelidade_meta?: number
+          fidelidade_recompensa?: string
           fuso?: string
           google_place_id?: string | null
           id?: string
@@ -367,6 +373,9 @@ export type Database = {
           endereco?: string
           fidelidade_ativa?: boolean
           fidelidade_inicio?: string | null
+          fidelidade_mensagens?: boolean
+          fidelidade_meta?: number
+          fidelidade_recompensa?: string
           fuso?: string
           google_place_id?: string | null
           id?: string
@@ -1026,6 +1035,70 @@ export type Database = {
             columns: ["barbearia_id"]
             isOneToOne: false
             referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fidelidade_resgates: {
+        Row: {
+          barbearia_id: string
+          cliente_id: string | null
+          cliente_nome: string
+          created_at: string
+          criado_por: string | null
+          id: string
+          pontos: number
+          recompensa: string
+          servico_id: string | null
+          servico_nome: string | null
+          whatsapp: string
+        }
+        Insert: {
+          barbearia_id: string
+          cliente_id?: string | null
+          cliente_nome: string
+          created_at?: string
+          criado_por?: string | null
+          id?: string
+          pontos: number
+          recompensa: string
+          servico_id?: string | null
+          servico_nome?: string | null
+          whatsapp: string
+        }
+        Update: {
+          barbearia_id?: string
+          cliente_id?: string | null
+          cliente_nome?: string
+          created_at?: string
+          criado_por?: string | null
+          id?: string
+          pontos?: number
+          recompensa?: string
+          servico_id?: string | null
+          servico_nome?: string | null
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fidelidade_resgates_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fidelidade_resgates_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "fidelidade_resgates_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos"
             referencedColumns: ["id"]
           },
         ]
@@ -2120,6 +2193,10 @@ export type Database = {
         Returns: undefined
       }
       configurar_fidelidade: { Args: { _ativa: boolean }; Returns: undefined }
+      configurar_regra_fidelidade: {
+        Args: { _mensagens: boolean; _meta: number; _recompensa: string }
+        Returns: undefined
+      }
       criar_agendamento: {
         Args: {
           _barbeiro_id: string
@@ -2141,6 +2218,43 @@ export type Database = {
       detalhes_agendamento: {
         Args: { _segredo: string; _token: string }
         Returns: Json
+      }
+      fidelidade_candidatos: {
+        Args: { _limite?: number }
+        Returns: {
+          agendamento_id: string
+          barbearia: string
+          barbearia_id: string
+          cliente_id: string
+          faltam: number
+          meta: number
+          nome: string
+          profissional: string
+          recompensa: string
+          saldo: number
+          telefone: string
+          tipo: string
+        }[]
+      }
+      fidelidade_pontos: {
+        Args: { _barbearia_id: string; _whatsapp: string }
+        Returns: {
+          ganhos: number
+          resgatados: number
+          saldo: number
+        }[]
+      }
+      fidelidade_publica: { Args: { _slug: string }; Returns: Json }
+      fidelidade_saldos: {
+        Args: never
+        Returns: {
+          cliente_id: string
+          ganhos: number
+          nome: string
+          resgatados: number
+          saldo: number
+          whatsapp: string
+        }[]
       }
       fin_relatorio: {
         Args: {
@@ -2183,6 +2297,10 @@ export type Database = {
           _servico_id: string
           _telefone: string
         }
+        Returns: Json
+      }
+      ia_fidelidade_saldo: {
+        Args: { _barbearia_id: string; _telefone: string }
         Returns: Json
       }
       ia_iniciar_turno: {
@@ -2368,6 +2486,10 @@ export type Database = {
       renovar_clube_venda: {
         Args: { _forma?: string; _venda: string }
         Returns: string
+      }
+      resgatar_fidelidade: {
+        Args: { _cliente_id: string; _servico_id?: string }
+        Returns: Json
       }
       situacao_assinatura: { Args: { _id: string }; Returns: Json }
       slug_disponivel: { Args: { _slug: string }; Returns: boolean }
