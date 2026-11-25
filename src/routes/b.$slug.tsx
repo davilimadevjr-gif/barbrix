@@ -4,6 +4,7 @@ import { IconesRedes } from "@/components/redes-sociais";
 import { LogoBarbearia } from "@/components/logo-barbearia";
 import { getBarbeariaPublica } from "@/lib/publico.functions";
 import { TenantProvider, useTenant } from "@/lib/tenant";
+import { useCarrinhoLoja } from "@/lib/carrinho-loja";
 import { LocalizacaoBarbearia } from "@/components/localizacao-barbearia";
 
 export const Route = createFileRoute("/b/$slug")({
@@ -62,6 +63,9 @@ function Conteudo({ slugRota }: { slugRota: string }) {
   const matchRoute = useMatchRoute();
   const emProduto = !!matchRoute({ to: "/b/$slug/produto/$produtoId", params: { slug: slugRota }, fuzzy: true });
   const mostrarMapa = !!matchRoute({ to: "/b/$slug", params: { slug: slugRota } }) || !!matchRoute({ to: "/b/$slug/perfil", params: { slug: slugRota } });
+  const naLoja = !!matchRoute({ to: "/b/$slug/loja", params: { slug: slugRota } });
+  const { carrinho } = useCarrinhoLoja(slugRota);
+  const qtdCarrinho = Object.values(carrinho).reduce((n, q) => n + q, 0);
   const abas = [
     { to: "/b/$slug", label: "Agendar", curto: "Agendar", icone: CalendarDays, exact: true },
     { to: "/b/$slug/loja", label: "Loja", curto: "Loja", icone: ShoppingBag, exact: false },
@@ -111,7 +115,12 @@ function Conteudo({ slugRota }: { slugRota: string }) {
                 activeProps={{ className: "bg-card shadow-[var(--shadow-soft)] text-foreground", "aria-current": "page" }}
                 className={`flex min-w-0 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm transition-colors ${forcado ? "bg-card text-foreground shadow-[var(--shadow-soft)]" : "text-muted-foreground"}`}
               >
-                <a.icone className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                <span className="relative">
+                  <a.icone className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                  {a.to === "/b/$slug/loja" && qtdCarrinho > 0 && (
+                    <span className="absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{qtdCarrinho}</span>
+                  )}
+                </span>
                 <span className="sm:hidden">{a.curto}</span>
                 <span className="hidden sm:inline">{a.label}</span>
               </Link>
@@ -119,7 +128,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-5">
+      <main className={`mx-auto ${naLoja ? "max-w-3xl lg:max-w-6xl" : "max-w-3xl"} px-4 py-8 sm:px-5`}>
         <Outlet />
         {mostrarMapa && <LocalizacaoBarbearia barbearia={barbearia} />}
       </main>
@@ -140,7 +149,12 @@ function Conteudo({ slugRota }: { slugRota: string }) {
                 activeProps={{ className: "bg-card shadow-[var(--shadow-soft)] text-foreground", "aria-current": "page" }}
                 className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-center text-[11px] font-medium leading-tight transition-colors ${forcado ? "bg-card text-foreground shadow-[var(--shadow-soft)]" : "text-muted-foreground"}`}
               >
-                <a.icone className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                <span className="relative">
+                  <a.icone className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
+                  {a.to === "/b/$slug/loja" && qtdCarrinho > 0 && (
+                    <span className="absolute -right-2.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{qtdCarrinho}</span>
+                  )}
+                </span>
                 <span className="sm:hidden">{a.curto}</span>
                 <span className="hidden sm:inline">{a.label}</span>
               </Link>

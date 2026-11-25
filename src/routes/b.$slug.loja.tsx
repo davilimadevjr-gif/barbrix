@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { CheckCircle2, MessageCircle, Minus, Plus, Search, ShoppingBag, Store } from "lucide-react";
@@ -60,14 +61,108 @@ function Loja() {
     (s, [id, q]) => s + q * (produtos.find((p) => p.id === id)?.preco ?? 0),
     0,
   );
+  const qtd = itens.reduce((n, [, q]) => n + q, 0);
+  const rotuloQtd = `${qtd} ${qtd === 1 ? "item" : "itens"}`;
+  const [aberto, setAberto] = useState(false);
+  const [celular, setCelular] = useState(true);
+  const [pulso, setPulso] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 639px)");
+    const f = () => setCelular(mq.matches);
+    f(); mq.addEventListener("change", f);
+    return () => mq.removeEventListener("change", f);
+  }, []);
+  const adicionar = (id: string, max: number) => {
+    add(id, 1, max);
+    setPulso(true); setTimeout(() => setPulso(false), 400);
+    toast.success("Adicionado ao carrinho", { duration: 1500 });
+  };
+
+  const painel = (
+        <>
+          <ul className="mt-4 divide-y divide-border text-sm">
+            {itens.map(([id, q]) => {
+              const p = produtos.find((x) => x.id === id)!;
+              return (
+                <li key={id} className="flex items-center justify-between gap-2 py-2.5">
+                  <span className="flex min-w-0 items-center">
+                    <span className="inline-flex items-center gap-1 rounded-full border border-border">
+                      <button className="grid h-7 w-7 place-items-center" aria-label="Menos" onClick={() => add(id, -1)}><Minus className="h-3 w-3" /></button>
+                      <span className="w-4 text-center">{q}</span>
+                      <button className="grid h-7 w-7 place-items-center disabled:opacity-40" aria-label="Mais" disabled={q >= p.estoque} onClick={() => add(id, 1, p.estoque)}><Plus className="h-3 w-3" /></button>
+                    </span>{" "}
+                    <span className="ml-2">{p.nome}</span>
+                  </span>
+                  <span>{brl(q * p.preco)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="mt-4 grid gap-2 ">
+            {(
+              [
+                { key: "retirar", label: "Retirar no estabelecimento", icon: Store },
+                { key: "agendamento", label: "Levar no próximo atendimento", icon: ShoppingBag },
+              ] as const
+            ).map((o) => (
+              <button
+                key={o.key}
+                onClick={() => setEntrega(o.key)}
+                className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${
+                  entrega === o.key ? "border-brand bg-brand-soft" : "border-border"
+                }`}
+              >
+                <o.icon className="h-4 w-4" /> {o.label}
+              </button>
+            ))}
+          </div>
+          <div className="mt-4 flex items-center justify-between font-display text-lg font-bold">
+            <span>Total</span>
+            <span>{brl(total)}</span>
+          </div>
+          <div className="mt-4 grid gap-2 ">
+            <Input placeholder="Seu nome" value={cliente} onChange={(e) => setCliente(e.target.value)} aria-label="Seu nome" autoComplete="name" />
+            <Input placeholder="WhatsApp com DDD" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} aria-label="WhatsApp" inputMode="tel" autoComplete="tel" />
+          </div>
+          <Button
+            size="lg"
+            className="mt-4 w-full rounded-full"
+            disabled={enviando}
+            onClick={async () => {
+              if (cliente.trim().length < 2 || whatsapp.replace(/\D/g, "").length < 10) { toast.error("Informe seu nome e WhatsApp com DDD."); return; }
+              setEnviando(true);
+              try {
+                const r = await pedir({ data: { slug: barbearia.slug, itens: itens.map(([produto_id, quantidade]) => ({ produto_id, quantidade })), cliente, whatsapp, entrega } });
+                if (!r.ok) { toast.error(r.erro); return; }
+                setFeito({ numero: r.numero, total: r.total, whatsapp: r.whatsapp }); setAberto(false);
+                limpar();
+              } catch {
+                toast.error("Não foi possível registrar o pedido. Tente de novo.");
+              } finally {
+                setEnviando(false);
+              }
+            }}
+          >
+            {enviando ? "Enviando..." : "Finalizar pedido"}
+          </Button>
+          <p className="mt-2 text-center text-xs text-muted-foreground">Pagamento no estabelecimento, na retirada.</p>
+        </>
+  );
 
   return (
-    <div className="space-y-8">
-      <div>
+    <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
+    <div className="space-y-8 pb-16 sm:pb-0">
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
         <h2 className="font-display text-xl font-bold tracking-tight">Loja do estabelecimento</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Os mesmos produtos que a equipe usa no atendimento.
         </p>
+        </div>
+        <Button variant="outline" className="relative hidden rounded-full sm:inline-flex lg:hidden" onClick={() => setAberto(true)} aria-label={`Carrinho, ${rotuloQtd}`}>
+          <ShoppingBag className="mr-1.5 h-4 w-4" /> Carrinho
+          {qtd > 0 && <span className={`ml-2 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1.5 text-xs text-primary-foreground transition-transform ${pulso ? "scale-125" : ""}`}>{qtd}</span>}
+        </Button>
       </div>
 
       <div className="space-y-3">
@@ -137,7 +232,7 @@ function Loja() {
                     </Button>
                   </div>
                 ) : (
-                  <Button className="rounded-full" disabled={p.estoque <= 0} onClick={() => add(p.id, 1, p.estoque)}>
+                  <Button className="rounded-full" disabled={p.estoque <= 0} onClick={() => adicionar(p.id, p.estoque)}>
                     <ShoppingBag className="mr-1.5 h-4 w-4" /> Adicionar
                   </Button>
                 )}
@@ -162,78 +257,33 @@ function Loja() {
         </section>
       )}
 
-      {itens.length > 0 && !feito && (
-        <a href="#carrinho" className="fixed inset-x-4 bottom-20 z-30 flex items-center justify-between rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-[var(--shadow-lift)] sm:bottom-6 sm:left-auto sm:right-6 sm:w-72">
-          <span>Ver carrinho · {itens.reduce((n, [, q]) => n + q, 0)} {itens.reduce((n, [, q]) => n + q, 0) === 1 ? "item" : "itens"}</span>
-          <span>{brl(total)}</span>
-        </a>
-      )}
-      {itens.length > 0 && (
-        <section id="carrinho" className="scroll-mt-4 rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-lift)]">
-          <h3 className="font-display text-lg font-semibold">Seu carrinho</h3>
-          <ul className="mt-4 divide-y divide-border text-sm">
-            {itens.map(([id, q]) => {
-              const p = produtos.find((x) => x.id === id)!;
-              return (
-                <li key={id} className="flex justify-between py-2.5">
-                  <span>
-                    {q}× {p.nome}
-                  </span>
-                  <span>{brl(q * p.preco)}</span>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {(
-              [
-                { key: "retirar", label: "Retirar no estabelecimento", icon: Store },
-                { key: "agendamento", label: "Levar no próximo atendimento", icon: ShoppingBag },
-              ] as const
-            ).map((o) => (
-              <button
-                key={o.key}
-                onClick={() => setEntrega(o.key)}
-                className={`flex items-center gap-2 rounded-xl border p-3 text-sm ${
-                  entrega === o.key ? "border-brand bg-brand-soft" : "border-border"
-                }`}
-              >
-                <o.icon className="h-4 w-4" /> {o.label}
-              </button>
-            ))}
-          </div>
-          <div className="mt-4 flex items-center justify-between font-display text-lg font-bold">
-            <span>Total</span>
-            <span>{brl(total)}</span>
-          </div>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            <Input placeholder="Seu nome" value={cliente} onChange={(e) => setCliente(e.target.value)} aria-label="Seu nome" autoComplete="name" />
-            <Input placeholder="WhatsApp com DDD" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} aria-label="WhatsApp" inputMode="tel" autoComplete="tel" />
-          </div>
-          <Button
-            size="lg"
-            className="mt-4 w-full rounded-full"
-            disabled={enviando}
-            onClick={async () => {
-              if (cliente.trim().length < 2 || whatsapp.replace(/\D/g, "").length < 10) { toast.error("Informe seu nome e WhatsApp com DDD."); return; }
-              setEnviando(true);
-              try {
-                const r = await pedir({ data: { slug: barbearia.slug, itens: itens.map(([produto_id, quantidade]) => ({ produto_id, quantidade })), cliente, whatsapp, entrega } });
-                if (!r.ok) { toast.error(r.erro); return; }
-                setFeito({ numero: r.numero, total: r.total, whatsapp: r.whatsapp });
-                limpar();
-              } catch {
-                toast.error("Não foi possível registrar o pedido. Tente de novo.");
-              } finally {
-                setEnviando(false);
-              }
-            }}
-          >
-            {enviando ? "Enviando..." : "Finalizar pedido"}
-          </Button>
-          <p className="mt-2 text-center text-xs text-muted-foreground">Pagamento no estabelecimento, na retirada.</p>
+    </div>
+
+      <aside className="hidden lg:sticky lg:top-4 lg:block" aria-label="Carrinho">
+        <section className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-lift)]">
+          <h3 className="font-display text-lg font-semibold">Seu carrinho {qtd > 0 && <span className="text-sm font-normal text-muted-foreground">· {rotuloQtd}</span>}</h3>
+          {itens.length === 0 ? <p className="mt-6 py-6 text-center text-sm text-muted-foreground"><ShoppingBag className="mx-auto mb-2 h-8 w-8 opacity-40" />Seu carrinho está vazio.</p> : painel}
         </section>
+      </aside>
+
+      {itens.length > 0 && !feito && (
+        <div className="fixed inset-x-0 bottom-[calc(3.75rem+env(safe-area-inset-bottom))] z-30 flex items-center justify-between gap-3 border-t border-border bg-background/95 px-4 py-2 backdrop-blur sm:hidden">
+          <div className="min-w-0 text-sm leading-tight">
+            <p className={`font-semibold transition-transform ${pulso ? "scale-105" : ""}`}>{rotuloQtd}</p>
+            <p className="text-muted-foreground">{brl(total)}</p>
+          </div>
+          <Button size="sm" className="shrink-0 rounded-full" onClick={() => setAberto(true)}>Ver carrinho</Button>
+        </div>
       )}
+
+      <Sheet open={aberto} onOpenChange={setAberto}>
+        <SheetContent side={celular ? "bottom" : "right"} className={celular ? "max-h-[88vh] overflow-y-auto rounded-t-3xl" : "w-full overflow-y-auto sm:max-w-md"}>
+          <SheetHeader><SheetTitle>Seu carrinho · {rotuloQtd}</SheetTitle></SheetHeader>
+          <div className="px-1 pb-4">
+            {itens.length === 0 ? <p className="py-10 text-center text-sm text-muted-foreground">Seu carrinho está vazio.</p> : painel}
+          </div>
+        </SheetContent>
+      </Sheet>
     </div>
   );
 }
