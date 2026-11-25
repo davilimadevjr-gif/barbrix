@@ -13,9 +13,11 @@ import {
   Users,
 } from "lucide-react";
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
 import { Mail, MessageCircle } from "lucide-react";
 import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
-import { AbasDiferenciais, AgendaDemo, Carrossel, ChatIA, HeroInclinado, Numeros, PalavraRotativa, Revelar, SeletorSegmento, WhatsappFlutuante } from "@/components/home/interativos";
+import { AbasDiferenciais, AgendaDemo, Carrossel, ChatIA, HeroInclinado, Numeros, PalavraRotativa, Revelar, SeletorSegmento, WhatsappFlutuante, ProgressoLeitura, MenuMobile, Simulador, ComoFunciona, AntesDepois } from "@/components/home/interativos";
 import heroImg from "@/assets/hero-operah.jpg";
 import { Button } from "@/components/ui/button";
 import {
@@ -138,14 +140,24 @@ const depoimentos = [
   },
 ];
 
+const VITRINE = "exclusive-studio";
 const EMAIL = "davilimadevjr@gmail.com";
 const waLink = (t: string) => `https://wa.me/${WHATSAPP_COMERCIAL}?text=${encodeURIComponent(t)}`;
 
 function Landing() {
   const [segmento, setSegmento] = useState("Barbearia");
+  const est = useQuery({
+    queryKey: ["estatisticas-vitrine", VITRINE],
+    queryFn: async () => {
+      const { data } = await supabase.rpc("estatisticas_vitrine", { _slug: VITRINE });
+      return data as { nome: string; agendamentos: number; clientes: number; profissionais: number } | null;
+    },
+    staleTime: 60_000,
+  });
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
+      <ProgressoLeitura />
+      <header className="relative sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <Link to="/" className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
@@ -158,11 +170,12 @@ function Landing() {
             <a href="#planos" className="hover:text-foreground">Planos</a>
             <a href="#faq" className="hover:text-foreground">FAQ</a>
             <a href="#contato" className="hover:text-foreground">Contato</a>
-            <Link to="/b/$slug" params={{ slug: "navalha-co" }} className="hover:text-foreground">
+            <Link to="/b/$slug" params={{ slug: VITRINE }} className="hover:text-foreground">
               Ver demo
             </Link>
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <MenuMobile links={[{ href: "#diferenciais", nome: "Diferenciais" }, { href: "#como", nome: "Como funciona" }, { href: "#planos", nome: "Planos" }, { href: "#faq", nome: "FAQ" }, { href: "#contato", nome: "Contato" }]} />
             <Button asChild variant="ghost" size="sm">
               <Link to="/auth" search={{ modo: undefined }}>Entrar</Link>
             </Button>
@@ -192,12 +205,12 @@ function Landing() {
               </Link>
             </Button>
             <Button asChild size="lg" variant="outline" className="rounded-full">
-              <Link to="/b/$slug" params={{ slug: "navalha-co" }}>Ver página de exemplo</Link>
+              <Link to="/b/$slug" params={{ slug: VITRINE }}>Ver página de exemplo</Link>
             </Button>
           </div>
           <div className="mt-8 flex items-center gap-6 text-sm text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <Star className="h-4 w-4 fill-brand text-brand" /> 4.9 de 320 estabelecimentos
+              <Check className="h-4 w-4 text-success" /> Sem taxa de setup
             </span>
             <span className="flex items-center gap-1.5">
               <CalendarCheck className="h-4 w-4" /> Sem fidelidade
@@ -208,15 +221,22 @@ function Landing() {
           <img
             src={heroImg}
             alt="Agenda do Operah aberta em um notebook e em um celular"
+            fetchPriority="high"
+            decoding="async"
             width={1400}
             height={1000}
             className="w-full rounded-3xl object-cover shadow-[var(--shadow-soft)]"
           />
-          <div className="absolute -bottom-5 left-5 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-lift)]">
-            <p className="text-xs text-muted-foreground">Hoje</p>
-            <p className="font-display text-lg font-bold">12 agendamentos</p>
-            <p className="text-xs text-success">+ R$ 380 em produtos</p>
-          </div>
+          {est.data && (
+            <Link to="/b/$slug" params={{ slug: VITRINE }} className="absolute -bottom-6 left-5 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-lift)] transition-transform hover:-translate-y-1">
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className="h-2 w-2 animate-pulse rounded-full bg-success" /> Usando o Operah · {est.data.nome}</p>
+              <div className="mt-1 flex gap-5">
+                <div><p className="font-display text-lg font-bold">{est.data.agendamentos}</p><p className="text-[11px] text-muted-foreground">agendamentos</p></div>
+                <div><p className="font-display text-lg font-bold">{est.data.clientes}</p><p className="text-[11px] text-muted-foreground">clientes</p></div>
+                <div><p className="font-display text-lg font-bold">{est.data.profissionais}</p><p className="text-[11px] text-muted-foreground">profissionais</p></div>
+              </div>
+            </Link>
+          )}
         </HeroInclinado>
       </section>
 
@@ -232,6 +252,33 @@ function Landing() {
             <div className="mt-6"><SeletorSegmento valor={segmento} onChange={setSegmento} /></div>
           </Revelar>
           <Revelar atraso={150}><AgendaDemo key={segmento} segmento={segmento} /></Revelar>
+        </div>
+      </section>
+
+      <section id="como" className="py-16 md:py-24">
+        <div className="mx-auto max-w-6xl px-5">
+          <Revelar><h2 className="text-center font-display text-3xl font-bold tracking-tight md:text-4xl">Comece em 3 passos</h2></Revelar>
+          <div className="mt-12"><ComoFunciona /></div>
+        </div>
+      </section>
+
+      <section className="border-y border-border/60 bg-card/60 py-16 md:py-24">
+        <div className="mx-auto max-w-5xl px-5">
+          <Revelar>
+            <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Antes e depois</h2>
+            <p className="mt-3 text-muted-foreground">Arraste para comparar o dia a dia com e sem o Operah.</p>
+          </Revelar>
+          <div className="mt-8"><AntesDepois /></div>
+        </div>
+      </section>
+
+      <section className="py-16 md:py-24">
+        <div className="mx-auto max-w-5xl px-5">
+          <Revelar>
+            <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Quanto as faltas custam para você?</h2>
+            <p className="mt-3 text-muted-foreground">Mexa nos valores e veja o impacto dos lembretes automáticos.</p>
+          </Revelar>
+          <div className="mt-8"><Simulador /></div>
         </div>
       </section>
 
@@ -358,6 +405,24 @@ function Landing() {
               <AccordionTrigger>Como funciona a cobrança?</AccordionTrigger>
               <AccordionContent>
                 Assinatura mensal no cartão, cancelável a qualquer momento pelo painel.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="5">
+              <AccordionTrigger>Aceita Pix?</AccordionTrigger>
+              <AccordionContent>
+                A assinatura do Operah é no cartão de crédito. Os pagamentos dos seus clientes no local você recebe como preferir.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="6">
+              <AccordionTrigger>Quantos profissionais posso cadastrar?</AccordionTrigger>
+              <AccordionContent>
+                No Mensal, até 5 profissionais ativos. No Pro, ilimitados.
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="7">
+              <AccordionTrigger>Posso trocar de plano depois?</AccordionTrigger>
+              <AccordionContent>
+                Sim, a qualquer momento pelo painel. A diferença é ajustada na próxima fatura.
               </AccordionContent>
             </AccordionItem>
           </Accordion>

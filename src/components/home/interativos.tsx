@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Bot, CalendarCheck, Check, MessageCircle, Star, Wallet, Store, ShoppingBag, Globe } from "lucide-react";
+import { ArrowUp, Bot, CalendarCheck, Check, Menu, MessageCircle, Star, Wallet, Store, ShoppingBag, Globe, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 function useMovimentoReduzido() {
@@ -360,5 +360,125 @@ export function WhatsappFlutuante({ href }: { href: string }) {
       className="fixed right-4 bottom-4 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-success text-primary-foreground shadow-[var(--shadow-lift)] transition-transform hover:scale-110 md:hidden">
       <MessageCircle className="h-6 w-6" />
     </a>
+  );
+}
+
+export function ProgressoLeitura() {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    const f = () => {
+      const h = document.documentElement;
+      setP(h.scrollHeight > h.clientHeight ? (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100 : 0);
+    };
+    f();
+    window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
+  return (
+    <>
+      <div className="fixed inset-x-0 top-0 z-[60] h-0.5 bg-transparent"><div className="h-full bg-brand transition-[width] duration-100" style={{ width: `${p}%` }} /></div>
+      {p > 15 && (
+        <button aria-label="Voltar ao topo" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed right-4 bottom-20 z-50 flex h-11 w-11 animate-entrar items-center justify-center rounded-full border border-border bg-card shadow-[var(--shadow-soft)] md:bottom-6">
+          <ArrowUp className="h-4 w-4" />
+        </button>
+      )}
+    </>
+  );
+}
+
+export function MenuMobile({ links }: { links: { href: string; nome: string }[] }) {
+  const [aberto, setAberto] = useState(false);
+  return (
+    <div className="md:hidden">
+      <Button variant="ghost" size="icon" aria-label="Abrir menu" aria-expanded={aberto} onClick={() => setAberto((x) => !x)}>
+        {aberto ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+      </Button>
+      {aberto && (
+        <nav className="absolute inset-x-0 top-full animate-entrar border-b border-border bg-background px-5 py-3 shadow-[var(--shadow-soft)]">
+          {links.map((l) => (
+            <a key={l.href} href={l.href} onClick={() => setAberto(false)} className="block rounded-lg px-2 py-3 text-base hover:bg-muted">{l.nome}</a>
+          ))}
+        </nav>
+      )}
+    </div>
+  );
+}
+
+export function Simulador() {
+  const [atend, setAtend] = useState(200);
+  const [preco, setPreco] = useState(45);
+  const [taxa, setTaxa] = useState(15);
+  const perdido = Math.round(atend * (taxa / 100) * preco);
+  const recupera = Math.round(perdido * 0.5);
+  const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+  const Faixa = ({ rot, v, set, min, max, passo, fmt }: { rot: string; v: number; set: (n: number) => void; min: number; max: number; passo: number; fmt: string }) => (
+    <label className="block">
+      <span className="flex justify-between text-sm"><span>{rot}</span><span className="font-semibold">{fmt}</span></span>
+      <input type="range" min={min} max={max} step={passo} value={v} onChange={(e) => set(Number(e.target.value))} className="mt-2 w-full accent-[var(--brand)]" />
+    </label>
+  );
+  return (
+    <div className="grid gap-6 rounded-3xl border border-border bg-card p-6 md:grid-cols-2 md:p-8">
+      <div className="space-y-5">
+        <Faixa rot="Atendimentos por mês" v={atend} set={setAtend} min={20} max={1000} passo={10} fmt={String(atend)} />
+        <Faixa rot="Preço médio" v={preco} set={setPreco} min={10} max={300} passo={5} fmt={brl(preco)} />
+        <Faixa rot="Clientes que faltam" v={taxa} set={setTaxa} min={0} max={40} passo={1} fmt={`${taxa}%`} />
+      </div>
+      <div className="flex flex-col justify-center rounded-2xl bg-brand-soft p-6 text-center">
+        <p className="text-sm text-muted-foreground">Você deixa de ganhar por mês com faltas</p>
+        <p className="font-display text-4xl font-bold">{brl(perdido)}</p>
+        <p className="mt-4 text-sm text-muted-foreground">Se os lembretes evitarem metade das faltas</p>
+        <p className="font-display text-3xl font-bold text-success">+{brl(recupera)}</p>
+        <p className="mt-4 text-xs text-muted-foreground">Estimativa ilustrativa; o resultado real varia por negócio.</p>
+      </div>
+    </div>
+  );
+}
+
+export function ComoFunciona() {
+  const [ref, vis] = useVisivel<HTMLDivElement>();
+  const passos = [
+    { t: "Cadastre seu negócio", d: "Crie a conta, escolha o segmento e adicione serviços e profissionais." },
+    { t: "Personalize sua página", d: "Logo, cores, horários, loja e redes sociais em poucos minutos." },
+    { t: "Compartilhe o link", d: "Coloque na bio e no WhatsApp. Os clientes agendam sozinhos." },
+  ];
+  return (
+    <div ref={ref} className="relative grid gap-8 md:grid-cols-3">
+      <div className="absolute top-5 right-[16%] left-[16%] hidden h-0.5 bg-border md:block">
+        <div className="h-full bg-brand transition-all duration-[1500ms] ease-out" style={{ width: vis ? "100%" : "0%" }} />
+      </div>
+      {passos.map((p, k) => (
+        <div key={p.t} className="relative text-center transition-all duration-700" style={{ transitionDelay: `${k * 300}ms`, opacity: vis ? 1 : 0, transform: vis ? "none" : "translateY(16px)" }}>
+          <span className="relative mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-primary font-display font-bold text-primary-foreground">{k + 1}</span>
+          <h3 className="mt-4 font-display text-lg font-semibold">{p.t}</h3>
+          <p className="mt-2 text-sm text-muted-foreground">{p.d}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function AntesDepois() {
+  const [pos, setPos] = useState(50);
+  const antes = ["📒 Caderno rasurado", "💬 40 mensagens sem resposta", "😕 Cliente esqueceu o horário", "❓ Quanto entrou este mês?"];
+  const depois = ["📅 Agenda organizada por profissional", "🤖 IA responde no WhatsApp", "🔔 Lembrete automático", "📊 Financeiro em tempo real"];
+  const Lista = ({ itens, titulo, cls }: { itens: string[]; titulo: string; cls: string }) => (
+    <div className={`absolute inset-0 flex flex-col justify-center gap-3 p-6 md:p-10 ${cls}`}>
+      <p className="font-display text-xl font-bold">{titulo}</p>
+      {itens.map((i) => <p key={i} className="rounded-xl bg-background/70 px-4 py-3 text-sm">{i}</p>)}
+    </div>
+  );
+  return (
+    <div className="relative h-96 overflow-hidden rounded-3xl border border-border select-none">
+      <Lista itens={depois} titulo="Com o Operah" cls="bg-brand-soft items-end text-right" />
+      <div className="absolute inset-0" style={{ clipPath: `inset(0 ${100 - pos}% 0 0)` }}>
+        <Lista itens={antes} titulo="Sem o Operah" cls="bg-muted" />
+      </div>
+      <div className="pointer-events-none absolute inset-y-0 w-1 bg-primary" style={{ left: `calc(${pos}% - 2px)` }}>
+        <span className="absolute top-1/2 left-1/2 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">⇆</span>
+      </div>
+      <input aria-label="Comparar antes e depois" type="range" min={0} max={100} value={pos} onChange={(e) => setPos(Number(e.target.value))} className="absolute inset-0 h-full w-full cursor-ew-resize opacity-0" />
+    </div>
   );
 }

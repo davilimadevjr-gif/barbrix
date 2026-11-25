@@ -2242,6 +2242,7 @@ export type Database = {
         Args: { _segredo: string; _token: string }
         Returns: Json
       }
+      estatisticas_vitrine: { Args: { _slug: string }; Returns: Json }
       fidelidade_candidatos: {
         Args: { _limite?: number }
         Returns: {
