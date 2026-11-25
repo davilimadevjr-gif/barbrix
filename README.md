@@ -33,6 +33,7 @@ SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócio
 20. [Guia de contribuição](#21-guia-de-contribuição)
 21. [Primeiros passos](#22-primeiros-passos-para-quem-está-chegando)
 22. [FAQ](#23-faq)
+23. [Licença](#24-licença)
 
 ---
 
@@ -418,3 +419,6 @@ Regras detalhadas em `AGENTS.md`. Resumo:
 - **Como mudo um texto de modelo do WhatsApp?** `src/lib/whatsapp-modelos.ts` + incrementar `VERSAO_MODELOS`; requer nova aprovação Meta.
 - **Preview e produção usam bancos diferentes?** Não, o mesmo.
 - **Onde obter a service role key?** Não é acessível no Lovable Cloud; use o sandbox do Lovable para testes de aceite.
+
+## 24. Licença
+Código **proprietário — todos os direitos reservados** ao Operah (Davi Lima). Não há arquivo `LICENSE`: sem autorização escrita, não é permitido redistribuir, sublicenciar nem usar o código ou a marca em produto comercial. Contribuições continuam sendo do autor, com licença de uso ao projeto. Se um dia for abrir o código, escolher a licença e criar o `LICENSE` é decisão à parte.
