@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grupoDia, rotuloContador, tempoRelativo } from "./avisos";
+import { grupoDia, rotuloContador, tempoRelativo } from "../src/lib/avisos";
 
 describe("avisos", () => {
   it("contador mostra 9+ acima de 9", () => {
