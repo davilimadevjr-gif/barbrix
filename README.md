@@ -91,7 +91,7 @@ SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócio
 | vite-plugin-pwa + Web Push | 1.3 | App instalável e push | `vite.config.ts`, `push.functions.ts`, `public/push-sw.js` |
 | Vitest / Bun | — | Testes | `scripts/` |
 
-Gerenciador: **Bun** (`bun.lock`). Versão de Node: A confirmar (não fixada; Node 20+ recomendado).
+Gerenciador: **Bun** (`bun.lock`). Versão de Node: 22 (`.nvmrc` e `engines`).
 
 ## 4. Arquitetura
 
@@ -159,6 +159,9 @@ scripts/               # *.test.ts (vitest, puro) e teste-*.ts (aceite contra o 
 docs/                  # Auditoria de front-end, pendências de marca
 public/                # ícones, manifest, push-sw.js
 AGENTS.md              # Regras técnicas permanentes (leia!)
+CONTRIBUTING.md        # Fluxo de contribuição e checklist
+.github/               # CI (typecheck, testes, lint), templates de PR e issues
+.nvmrc, .editorconfig  # Node 22 e padrão de editor
 ```
 Convenções: nomes em português; rotas `painel.x.tsx` → `/painel/x`; `$param` = parâmetro; arquivos de server function terminam em `.functions.ts`.
 
@@ -171,7 +174,8 @@ bun run dev             # http://localhost:8080 (A confirmar porta fora do sandb
 bun run build           # build de produção
 bun run preview
 bun run lint
-bunx vitest run scripts # testes puros
+bun run typecheck
+bun run test            # testes puros (vitest)
 bun scripts/teste-motor-agenda.ts   # testes de aceite (exigem SUPABASE_SERVICE_ROLE_KEY)
 ```
 Problemas comuns
@@ -352,7 +356,7 @@ Regras detalhadas em `AGENTS.md`. Resumo:
 ## 16. Qualidade, testes e segurança
 - Testes puros (vitest): `scripts/*.test.ts` — `bunx vitest run scripts`.
 - Aceite contra o banco (bun): `scripts/teste-*.ts` (agenda, isolamento, cobrança, IA, WhatsApp, fidelidade, clientes, financeiro, loja, clube, aniversários, foto, períodos, telefone). Criam e apagam dados temporários. Exigem service role.
-- Sem testes de UI/E2E. Sem CI configurado no repositório.
+- Sem testes de UI/E2E. CI em `.github/workflows/ci.yml` (typecheck + testes; lint informativo).
 - Lint: ESLint 9 + Prettier.
 - Segurança observada:
   - `.env` está versionado (só chaves publicáveis; não há `.env` no `.gitignore`). Recomenda-se ignorar.
@@ -377,13 +381,12 @@ Regras detalhadas em `AGENTS.md`. Resumo:
 **Alta**
 - `src/components/painel/agenda/agenda-visual.tsx` (~1000 linhas) e `painel.agenda.tsx` (~700) concentram muita lógica.
 - `TenantProvider` carrega 10 tabelas inteiras sem paginação (`src/lib/tenant.tsx`) — cresce mal com muitos clientes/agendamentos.
-- Sem CI nem E2E: regressões de UI só são pegas manualmente.
+- Sem E2E: regressões de UI só são pegas manualmente.
 **Média**
 - Dois diretórios de migração (`supabase/migrations` legado + `drizzle/migrations`).
 - `data_hora` legado ainda sincronizado.
 - Casts `as never`/`as any` pontuais (`assinatura.functions.ts`, `stripe.server.ts`, formulários).
 - Guardas de rota via `useEffect` em vez de `beforeLoad`; poucos loaders (ver `docs/FRONTEND_AUDIT.md`).
-- Vitest não está em `devDependencies`.
 **Baixa**
 - Nome antigo (Barbrix) em domínio, modelos e Stripe.
 - `README` de rotas em `src/routes/README.md` possivelmente desatualizado (A confirmar).
