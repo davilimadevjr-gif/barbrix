@@ -13,3 +13,12 @@ describe("aniversário", () => {
     expect(lerAniversarioMensagem("quero agendar")).toBeNull();
   });
 });
+
+import { proximoAniversario } from "../src/lib/aniversario";
+describe("próximo aniversário", () => {
+  it("hoje conta 0 dias", () => expect(proximoAniversario("2000-11-25", "2026-11-25")?.dias).toBe(0));
+  it("já passou vai para o ano seguinte", () => expect(proximoAniversario("2000-01-02", "2026-12-31")).toMatchObject({ dias: 2, data: "2027-01-02" }));
+  it("29/02 em ano comum cai em 28/02", () => expect(proximoAniversario("2000-02-29", "2026-11-25")?.data).toBe("2027-02-28"));
+  it("29/02 em ano bissexto mantém", () => expect(proximoAniversario("2000-02-29", "2027-11-25")?.data).toBe("2028-02-29"));
+  it("sem data retorna nulo", () => expect(proximoAniversario(null, "2026-11-25")).toBeNull());
+});

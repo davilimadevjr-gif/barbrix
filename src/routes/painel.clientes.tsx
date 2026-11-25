@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { Automacoes } from "@/components/painel/clientes/automacoes";
+import { AbaAniversariantes } from "@/components/painel/aba-aniversariantes";
+import { useAniversariantes } from "@/components/painel/aniversariantes";
 import { Fidelidade } from "@/components/painel/clientes/fidelidade";
 import { FidelidadeCliente } from "@/components/painel/clientes/fidelidade-cliente";
 import { Button } from "@/components/ui/button";
@@ -19,7 +21,7 @@ import { useTenant, useTermos } from "@/lib/tenant";
 import { cap } from "@/lib/segmentos";
 import { ORIGEM_ANIVERSARIO } from "@/lib/aniversario";
 
-const ABAS = ["lista", "automacoes", "fidelidade"] as const;
+const ABAS = ["lista", "aniversariantes", "automacoes", "fidelidade"] as const;
 type Aba = (typeof ABAS)[number];
 
 export const Route = createFileRoute("/painel/clientes")({
@@ -73,6 +75,8 @@ function Clientes() {
   const [aberto, setAberto] = useState(false);
   const [excluir, setExcluir] = useState<Cliente | null>(null);
   const [ficha, setFicha] = useState<Cliente | null>(null);
+  const abaUrl = Route.useSearch().aba;
+  const { data: anivHoje } = useAniversariantes("hoje");
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
   const [configAberta, setConfigAberta] = useState(false);
   const [limites, setLimites] = useState({ a: b.recencia_ativo_dias ?? 30, r: b.recencia_risco_dias ?? 60 });
@@ -159,9 +163,10 @@ function Clientes() {
           </Button>
         }
       />
-      <Tabs defaultValue={Route.useSearch().aba ?? "lista"}>
-        <TabsList className="mb-5 grid h-auto w-full grid-cols-3 sm:inline-flex sm:w-auto">
+      <Tabs key={abaUrl ?? "lista"} defaultValue={abaUrl ?? "lista"}>
+        <TabsList className="mb-5 grid h-auto w-full grid-cols-4 sm:inline-flex sm:w-auto">
           <TabsTrigger value="lista" className="gap-1.5 text-xs sm:text-sm"><Users className="h-4 w-4" /> Clientes</TabsTrigger>
+          <TabsTrigger value="aniversariantes" className="relative gap-1.5 text-xs sm:text-sm"><Cake className="h-4 w-4" /> <span className="sm:hidden">Aniver.</span><span className="hidden sm:inline">Aniversariantes</span>{(anivHoje?.lista.length ?? 0) > 0 && <span className="ml-1 rounded-full bg-destructive px-1.5 text-[10px] font-semibold text-destructive-foreground">{anivHoje!.lista.length}</span>}</TabsTrigger>
           <TabsTrigger value="automacoes" className="gap-1.5 text-xs sm:text-sm"><Send className="h-4 w-4" /> <span className="sm:hidden">Mensagens</span><span className="hidden sm:inline">Mensagens automáticas</span></TabsTrigger>
           <TabsTrigger value="fidelidade" className="gap-1.5 text-xs sm:text-sm"><Gift className="h-4 w-4" /> Fidelidade</TabsTrigger>
         </TabsList>
@@ -295,6 +300,7 @@ function Clientes() {
         <TabsContent value="automacoes">
           <Automacoes barbeariaId={barbearia.id} fuso={fuso} />
         </TabsContent>
+        <TabsContent value="aniversariantes"><AbaAniversariantes onAbrir={setFicha} /></TabsContent>
         <TabsContent value="fidelidade"><Fidelidade /></TabsContent>
       </Tabs>
 

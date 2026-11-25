@@ -58,7 +58,7 @@ export function CartaoAniversariantes() {
             </li>
           ))}
         </ul>}
-      <Link to="/painel/clientes" className="mt-3 inline-block text-sm text-brand underline-offset-2 hover:underline">Ver todos os clientes</Link>
+      <Link to="/painel/clientes" search={{ aba: "aniversariantes" }} className="mt-3 inline-block text-sm text-brand underline-offset-2 hover:underline">Ver todos os aniversariantes</Link>
     </div>
   );
 }

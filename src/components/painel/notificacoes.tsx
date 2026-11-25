@@ -226,6 +226,9 @@ export function Notificacoes() {
   };
 
   const { data: aniversariosHoje } = useAniversariantes("hoje");
+  const { data: aniversariosSemana } = useAniversariantes("semana");
+  const [anivProxDispensado, setAnivProxDispensado] = useState(false);
+  useEffect(() => { setAnivProxDispensado(localStorage.getItem("operah:aniv-prox-dispensado") === new Date().toISOString().slice(0, 10)); }, []);
   const [anivDispensado, setAnivDispensado] = useState(false);
   useEffect(() => { setAnivDispensado(localStorage.getItem("operah:aniv-dispensado") === new Date().toISOString().slice(0, 10)); }, []);
   useEffect(() => { if (!pulsar) return; const t = setTimeout(() => setPulsar(false), 2500); return () => clearTimeout(t); }, [pulsar]);
@@ -236,7 +239,7 @@ export function Notificacoes() {
     acao?: { rotulo: string; fazer: () => Promise<unknown> | void } | undefined;
   };
   const fechar = () => setAberto(false);
-  const ir = (to: string) => () => { fechar(); navigate({ to }); };
+  const ir = (to: string) => () => { fechar(); navigate({ href: to }); };
   const nomeServico = (id: string | null) => servicos.find((s) => s.id === id)?.nome ?? "Serviço";
   const executar = (f: () => Promise<unknown> | void, ok?: string) => async () => {
     try { await f(); if (ok) toast.success(ok); } catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível concluir."); }
@@ -247,8 +250,15 @@ export function Notificacoes() {
   if ((aniversariosHoje?.lista.length ?? 0) > 0 && !anivDispensado) {
     const nomes = aniversariosHoje!.lista.map((a) => a.nome.split(" ")[0]);
     itens.push({ id: `aniv-${hojeAniv}`, tipo: "agenda", titulo: `Hoje é aniversário de ${nomes.length > 3 ? `${nomes.slice(0, 3).join(", ")} e mais ${nomes.length - 3}` : nomes.join(" e ")}`,
-      detalhe: "Toque para parabenizar pelo WhatsApp.", em: null, icone: Cake, abrir: ir("/painel"),
+      detalhe: "Toque para parabenizar pelo WhatsApp.", em: null, icone: Cake, abrir: ir("/painel/clientes?aba=aniversariantes"),
       dispensar: () => { localStorage.setItem("operah:aniv-dispensado", hojeAniv); setAnivDispensado(true); } });
+  }
+  const proximos = (aniversariosSemana?.lista ?? []).filter((a) => a.dias >= 1 && a.dias <= 3);
+  if (proximos.length > 0 && !anivProxDispensado) {
+    itens.push({ id: `aniv-prox-${hojeAniv}`, tipo: "agenda", titulo: `${proximos.length} ${proximos.length === 1 ? "aniversário" : "aniversários"} nos próximos 3 dias`,
+      detalhe: proximos.slice(0, 3).map((a) => `${a.nome.split(" ")[0]} (${a.dias === 1 ? "amanhã" : `em ${a.dias} dias`})`).join(", "), em: null, icone: Cake,
+      abrir: ir("/painel/clientes?aba=aniversariantes"),
+      dispensar: () => { localStorage.setItem("operah:aniv-prox-dispensado", hojeAniv); setAnivProxDispensado(true); } });
   }
   if (cotaEsgotada) itens.push({ id: "cota", tipo: "atendimento", urgente: true, titulo: "Cota do Atendente IA esgotada", detalhe: "A IA parou de atender novas conversas este mês.", em: null, icone: AlertTriangle, abrir: ir("/painel/atendente") });
   for (const c of pedidos) itens.push({

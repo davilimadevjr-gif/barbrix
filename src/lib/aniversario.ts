@@ -21,3 +21,17 @@ export function mensagemAniversario(nome: string, loja: string, pontos?: number 
   const p = pontos != null && pontos > 0 ? ` Você tem ${pontos} ${pontos === 1 ? "ponto" : "pontos"} no nosso programa de fidelidade.` : "";
   return `Feliz aniversário, ${nome.split(" ")[0]}! Toda a equipe da ${loja} deseja um dia incrível.${p}`;
 }
+
+/** Próximo aniversário a partir de hoje (YYYY-MM-DD no fuso da loja). 29/02 vira 28/02 em anos comuns. */
+export function proximoAniversario(aniversario: string | null | undefined, hoje: string): { dias: number; data: string; dia: number; mes: number } | null {
+  const m = /^\d{4}-(\d{2})-(\d{2})/.exec(aniversario ?? "");
+  if (!m) return null;
+  const mes = Number(m[1]), dia = Number(m[2]);
+  const ano = Number(hoje.slice(0, 4));
+  const bissexto = (a: number) => (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0;
+  const em = (a: number) => `${a}-${String(mes).padStart(2, "0")}-${String(mes === 2 && dia === 29 && !bissexto(a) ? 28 : dia).padStart(2, "0")}`;
+  let data = em(ano);
+  if (data < hoje) data = em(ano + 1);
+  const dias = Math.round((Date.parse(`${data}T00:00:00Z`) - Date.parse(`${hoje}T00:00:00Z`)) / 86400000);
+  return { dias, data, dia, mes };
+}
