@@ -1,8 +1,10 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { FUNCOES_PLANO, PERIODOS, isPeriodo, type Periodo } from "@/lib/periodos";
+import { PlanosPeriodos } from "@/components/planos-periodos";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { AlertTriangle, Check, ChevronDown, CreditCard, Download, ExternalLink, HelpCircle, MessageCircle, ShieldCheck, Sparkles, Users } from "lucide-react";
+import { AlertTriangle, Check, ChevronDown, CreditCard, Download, ExternalLink, HelpCircle, MessageCircle, ShieldCheck, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
@@ -36,29 +38,6 @@ export const Route = createFileRoute("/painel/assinatura")({
   component: Assinatura,
 });
 
-type PlanoPago = "mensal" | "pro";
-const planos: { id: PlanoPago; nome: string; preco: number; itens: string[] }[] = [
-  {
-    id: "mensal",
-    nome: "Mensal",
-    preco: 50,
-    itens: ["Agenda ilimitada", "Página pública", "Até 5 profissionais ativos", "Loja de produtos", "Suporte por WhatsApp"],
-  },
-  {
-    id: "pro",
-    nome: "Pro",
-    preco: 120,
-    itens: [
-      "Tudo do Mensal",
-      "Profissionais ilimitados",
-      "Relatórios de faturamento",
-      "Comissão automática por produto",
-      "Multi-unidades",
-      "Atendente IA com cota maior",
-    ],
-  },
-];
-
 const statusTexto: Record<string, string> = {
   trialing: "Em teste grátis",
   active: "Ativa",
@@ -80,7 +59,7 @@ function Assinatura() {
   const checkout = useServerFn(iniciarCheckout);
   const portal = useServerFn(abrirPortal);
   const alterar = useServerFn(alterarAssinatura);
-  const [checkoutPlano, setCheckoutPlano] = useState<PlanoPago | null>(null);
+  const [checkoutPlano, setCheckoutPlano] = useState<Periodo | null>(null);
   const [cancelar, setCancelar] = useState(false);
   const [ocupado, setOcupado] = useState(false);
 
@@ -101,8 +80,8 @@ function Assinatura() {
   const a = s?.assinatura ?? null;
   const temStripe = !!a?.stripe_subscription_id && a.environment === q.data?.ambiente;
   const ativa = temStripe && ["active", "trialing", "past_due"].includes(a!.status);
-  const planoAtual = s?.plano_vigente ?? "trial";
-  const infoPlano = planos.find((p) => p.id === planoAtual);
+  const periodoAtual: Periodo | null = ativa ? (q.data?.periodo ?? "mensal") : null;
+  const infoPlano = periodoAtual ? PERIODOS[periodoAtual] : null;
 
   const atualizar = async () => {
     await qc.invalidateQueries({ queryKey: ["assinatura", barbearia.id] });
@@ -110,13 +89,13 @@ function Assinatura() {
     await qc.invalidateQueries({ queryKey: ["minha-barbearia"] });
   };
 
-  const executar = async (acao: "cancelar" | "reativar" | "trocar", plano?: PlanoPago) => {
+  const executar = async (acao: "cancelar" | "reativar" | "trocar", periodo?: Periodo) => {
     setOcupado(true);
     try {
-      const r = await alterar({ data: { acao, plano } });
+      const r = await alterar({ data: { acao, periodo } });
       if ("error" in r) throw new Error(r.error);
       toast.success(
-        acao === "cancelar" ? "Assinatura cancelada ao fim do período" : acao === "reativar" ? "Assinatura reativada" : "Plano alterado",
+        acao === "cancelar" ? "Assinatura cancelada ao fim do período" : acao === "reativar" ? "Assinatura reativada" : "Forma de pagamento alterada",
       );
       await atualizar();
     } catch (e) {
@@ -139,7 +118,7 @@ function Assinatura() {
     }
   };
 
-  const escolherPlano = (p: PlanoPago) => {
+  const escolherPlano = (p: Periodo) => {
     if (ativa) void executar("trocar", p);
     else setCheckoutPlano(p);
   };
@@ -147,7 +126,7 @@ function Assinatura() {
   useEffect(() => {
     if (q.isPending || q.isError) return;
     const escolhido = localStorage.getItem("barbrix_plano");
-    if (escolhido !== "mensal" && escolhido !== "pro") return;
+    if (!isPeriodo(escolhido)) return;
     localStorage.removeItem("barbrix_plano");
     if (!ativa) setCheckoutPlano(escolhido);
   }, [q.isPending, q.isError, ativa]);
@@ -186,29 +165,21 @@ function Assinatura() {
     faixa = {
       tom: "border-success/40 bg-success/10",
       titulo: a!.status === "trialing" ? "Período de teste ativo" : "Assinatura ativa",
-      texto: a!.status === "trialing" ? `Teste até ${dataBR(a!.trial_ends_at)}.` : `Próxima cobrança em ${dataBR(a!.current_period_end)}${infoPlano ? `: ${brl(infoPlano.preco)}` : ""}.`,
+      texto: a!.status === "trialing" ? `Teste até ${dataBR(a!.trial_ends_at)}.` : `Próxima cobrança em ${dataBR(a!.current_period_end)}${infoPlano ? `: ${brl(infoPlano.total)}` : ""}.`,
     };
   } else if (s) {
     faixa = {
       tom: "border-brand bg-brand-soft",
       titulo: "Falta só o pagamento",
-      texto: "Escolha um plano abaixo para liberar seu painel e sua página de agendamento.",
+      texto: "Escolha como pagar abaixo para liberar seu painel e sua página de agendamento. No anual você paga R$ 40 por mês.",
     };
   }
 
-  const comparar: [string, string, string][] = [
-    ["Profissionais ativos", "Até 5", "Ilimitados"],
-    ["Agenda e página pública", "Sim", "Sim"],
-    ["Loja de produtos", "Sim", "Sim"],
-    ["Relatórios de faturamento", "—", "Sim"],
-    ["Comissão automática", "—", "Sim"],
-    ["Várias unidades", "—", "Sim"],
-    ["Atendente IA", "Cota básica", "Cota maior"],
-  ];
   const faq: [string, string][] = [
     ["Como cancelo?", "Aqui mesmo, em “Cancelar assinatura”. Você mantém o acesso até o fim do período já pago."],
     ["O que acontece com meus dados?", "Nada é apagado. Sem assinatura, o painel fica em modo leitura e a página pública fica indisponível até você voltar."],
-    ["Posso trocar de plano?", "Sim, a qualquer momento. A troca vale na hora e a diferença é ajustada na próxima fatura."],
+    ["Muda alguma função entre mensal, bimestral e anual?", "Não. Todos os períodos têm todas as funções; só muda o valor e a frequência da cobrança."],
+    ["Posso trocar o período?", "Sim, a qualquer momento. A troca vale na hora e a diferença é ajustada na próxima fatura."],
     ["Quais formas de pagamento?", "Cartão de crédito, com pagamento seguro processado pelo Stripe."],
   ];
 
@@ -253,13 +224,13 @@ function Assinatura() {
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Seu plano</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-2xl font-bold">{semPagamento ? "Nenhum plano" : s?.limites.nome}</h2>
+                    <h2 className="font-display text-2xl font-bold">{semPagamento ? "Nenhum plano" : `Operah ${infoPlano?.nome ?? ""}`}</h2>
                     {a && <Badge variant="outline">{statusTexto[a.status] ?? a.status}</Badge>}
                     {s?.acesso === "leitura" && <Badge variant="destructive">Modo leitura</Badge>}
                   </div>
                   {!semPagamento && infoPlano && (
                     <p className="mt-1 font-display text-3xl font-bold">
-                      {brl(infoPlano.preco)}<span className="text-base font-medium text-muted-foreground">/mês</span>
+                      {brl(infoPlano.total)}<span className="text-base font-medium text-muted-foreground">{infoPlano.id === "anual" ? "/ano" : infoPlano.id === "bimestral" ? "/2 meses" : "/mês"}</span>
                     </p>
                   )}
                   <p className="mt-1 text-sm text-muted-foreground">{proximaCobranca}</p>
@@ -274,17 +245,12 @@ function Assinatura() {
                     <span>{s.barbeiros_ativos}{max ? ` de ${max}` : " · sem limite"}</span>
                   </div>
                   {max && <Progress value={usoPct} className="mt-2 h-2" />}
-                  {max && usoPct >= 80 && (
-                    <p className="mt-2 text-xs text-muted-foreground">
-                      Você está perto do limite. O plano Pro libera profissionais ilimitados.
-                    </p>
-                  )}
                 </div>
               )}
 
               {!semPagamento && infoPlano && (
                 <ul className="mt-5 grid gap-2 text-sm sm:grid-cols-2">
-                  {infoPlano.itens.map((i) => (
+                  {FUNCOES_PLANO.map((i) => (
                     <li key={i} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {i}</li>
                   ))}
                 </ul>
@@ -331,54 +297,32 @@ function Assinatura() {
       </div>
 
       <section id="planos" className="mt-8">
-        <h2 className="font-display text-xl font-semibold">{semPagamento ? "Escolha seu plano" : "Planos"}</h2>
+        <h2 className="font-display text-xl font-semibold">{semPagamento ? "Escolha como pagar" : "Forma de pagamento"}</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           {ativa ? "A troca vale na hora; a diferença é ajustada na próxima fatura." : "Cancele quando quiser. Nenhum dado é apagado."}
         </p>
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
-          {planos.map((p) => {
-            const atual = ativa && p.id === planoAtual;
-            const destaque = p.id === "pro";
-            return (
-              <div key={p.id} className={`relative flex flex-col rounded-2xl border bg-card p-5 ${atual ? "border-brand ring-2 ring-brand/30" : destaque ? "border-brand" : "border-border"}`}>
-                {destaque && !atual && <Badge className="absolute -top-3 left-5 bg-brand text-brand-foreground"><Sparkles className="mr-1 h-3 w-3" /> Mais completo</Badge>}
-                {atual && <Badge className="absolute -top-3 left-5 bg-brand text-brand-foreground">Plano atual</Badge>}
-                <p className="font-display text-lg font-semibold">{p.nome}</p>
-                <p className="mt-1 font-display text-3xl font-bold">{brl(p.preco)}<span className="text-sm font-medium text-muted-foreground">/mês</span></p>
-                <ul className="mt-4 flex-1 space-y-2 text-sm">
-                  {p.itens.map((i) => <li key={i} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {i}</li>)}
-                </ul>
-                <Button className="mt-5 w-full rounded-full" variant={atual ? "outline" : destaque ? "default" : "secondary"} disabled={atual || ocupado || q.isPending} onClick={() => escolherPlano(p.id)}>
-                  {atual ? "Plano atual" : ativa ? "Trocar para este" : `Assinar ${p.nome}`}
-                </Button>
-              </div>
-            );
-          })}
-          <div className="flex flex-col rounded-2xl border border-border bg-card p-5">
-            <p className="font-display text-lg font-semibold">Sob medida</p>
-            <p className="mt-1 font-display text-3xl font-bold">Fale conosco</p>
-            <p className="mt-4 flex-1 text-sm text-muted-foreground">Redes, franquias e necessidades especiais, com condições combinadas com você.</p>
-            <Button asChild variant="outline" className="mt-5 w-full rounded-full">
+        <div className="mt-6">
+          <PlanosPeriodos
+            compacto
+            atual={periodoAtual}
+            acao={(p, ehAtual, destaque) => (
+              <Button className="w-full rounded-full" variant={ehAtual ? "outline" : destaque ? "default" : "secondary"} disabled={ehAtual || ocupado || q.isPending} onClick={() => escolherPlano(p.id)}>
+                {ehAtual ? "Plano atual" : ativa ? `Mudar para ${p.nome}` : `Assinar ${p.nome}`}
+              </Button>
+            )}
+          />
+          <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-2xl border border-border bg-card p-5 sm:flex-row sm:items-center">
+            <div>
+              <p className="font-display text-lg font-semibold">Sob medida</p>
+              <p className="text-sm text-muted-foreground">Redes, franquias e necessidades especiais, com condições combinadas com você.</p>
+            </div>
+            <Button asChild variant="outline" className="rounded-full">
               <a href={`https://wa.me/${WHATSAPP_COMERCIAL}?text=${encodeURIComponent(`Olá! Quero um plano sob medida para a ${barbearia.nome}.`)}`} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="mr-1 h-4 w-4" /> Falar no WhatsApp
               </a>
             </Button>
           </div>
         </div>
-
-        <details className="group mt-4 rounded-2xl border border-border bg-card">
-          <summary className="flex cursor-pointer list-none items-center justify-between p-4 font-medium">
-            Compare os planos <ChevronDown className="h-4 w-4 transition group-open:rotate-180" />
-          </summary>
-          <div className="overflow-x-auto px-4 pb-4">
-            <table className="w-full min-w-[420px] text-sm">
-              <thead><tr className="text-left text-muted-foreground"><th className="py-2 font-medium">Recurso</th><th className="py-2 font-medium">Mensal</th><th className="py-2 font-medium">Pro</th></tr></thead>
-              <tbody className="divide-y divide-border">
-                {comparar.map(([r, m, p]) => <tr key={r}><td className="py-2">{r}</td><td className="py-2">{m}</td><td className="py-2 font-medium">{p}</td></tr>)}
-              </tbody>
-            </table>
-          </div>
-        </details>
       </section>
 
       <section className="mt-8">
@@ -405,7 +349,7 @@ function Assinatura() {
       <Dialog open={!!checkoutPlano} onOpenChange={(o) => !o && setCheckoutPlano(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="font-display">Assinar plano {planos.find((p) => p.id === checkoutPlano)?.nome}</DialogTitle>
+            <DialogTitle className="font-display">Assinar Operah {checkoutPlano ? PERIODOS[checkoutPlano].nome : ""}</DialogTitle>
             <DialogDescription>Pagamento seguro processado pelo Stripe.</DialogDescription>
           </DialogHeader>
           {checkoutPlano && (
@@ -416,7 +360,7 @@ function Assinatura() {
                 fetchClientSecret: async () => {
                   const r = await checkout({
                     data: {
-                      plano: checkoutPlano,
+                      periodo: checkoutPlano,
                       returnUrl: `${window.location.origin}/painel/assinatura?session_id={CHECKOUT_SESSION_ID}`,
                     },
                   });

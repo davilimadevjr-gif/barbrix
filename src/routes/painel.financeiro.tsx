@@ -165,7 +165,7 @@ function Financeiro() {
       <>
         <PageHeader titulo="Financeiro" sub="Relatórios do estabelecimento" />
         <div className="rounded-2xl border border-border bg-card p-8 text-center">
-          <p className="font-display text-lg font-semibold">Relatórios fazem parte do plano Pro</p>
+          <p className="font-display text-lg font-semibold">Relatórios fazem parte da assinatura Operah</p>
           <p className="mt-1 text-sm text-muted-foreground">Mude de plano em Assinatura para liberar o Financeiro.</p>
         </div>
       </>

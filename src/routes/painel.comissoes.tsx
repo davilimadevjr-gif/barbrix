@@ -55,7 +55,7 @@ function Comissoes() {
     return (<><PageHeader titulo="Comissões" sub="Comissões dos profissionais" />
       <div className="rounded-2xl border border-border bg-card p-8 text-center">
         <BadgePercent className="mx-auto h-9 w-9 text-brand" />
-        <p className="mt-3 font-display text-lg font-semibold">Comissão automática faz parte do plano Pro</p>
+        <p className="mt-3 font-display text-lg font-semibold">Comissão automática faz parte da assinatura Operah</p>
         <p className="mt-1 text-sm text-muted-foreground">Faça upgrade em Assinatura para definir o percentual de cada {tt.profissional}.</p>
       </div></>);
   }

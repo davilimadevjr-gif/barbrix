@@ -37,3 +37,5 @@
 - Product sales: `registrar_venda_produto`, profit from `produtos_relatorio`; test `scripts/teste-produtos.ts`.
 - Commissions: `agendamentos_comissao` snapshots rate on concluded+paid. Why: keep old rates.
 - Segment vocabulary only in `src/lib/segmentos.ts` (`barbearias.segmento`); tables keep old names. Why: shared core.
+
+- Subscription prices/periods live only in `src/lib/periodos.ts` (Stripe prices created on demand by lookup_key); every price maps to the full plan. Test `scripts/teste-periodos.ts`. Why: one plan, prices defined in one place.

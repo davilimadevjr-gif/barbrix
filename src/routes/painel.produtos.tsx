@@ -329,7 +329,7 @@ function RelatorioProdutos({ barbeariaId }: { barbeariaId: string }) {
         </div>
       </div>
       {isPending ? <p className="text-sm text-muted-foreground">Carregando…</p> : rel?.bloqueado ? (
-        <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm"><p className="mb-3 text-muted-foreground">Relatórios de vendas fazem parte do plano Pro.</p><BotaoUpgrade texto="Fazer upgrade" /></div>
+        <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm"><p className="mb-3 text-muted-foreground">Relatórios de vendas fazem parte da assinatura Operah.</p><BotaoUpgrade texto="Fazer upgrade" /></div>
       ) : !rel ? <p className="text-sm text-muted-foreground">Sem acesso aos relatórios.</p> : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

@@ -3,8 +3,24 @@ import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 
-type Plano = "mensal" | "pro";
-const PRECOS = { mensal: "barbrix_mensal_brl", pro: "barbrix_pro_brl" } as const;
+import { LISTA_PERIODOS, PERIODOS, isPeriodo, periodoDoLookup, type Periodo } from "@/lib/periodos";
+
+// Busca o preço do período no Stripe; cria produto/preço na primeira vez (idempotente pelo lookup_key).
+async function precoDoPeriodo(stripe: ReturnType<typeof createStripeClient>, periodo: Periodo) {
+  const info = PERIODOS[periodo];
+  const achado = await stripe.prices.list({ lookup_keys: [info.lookup], active: true, limit: 1 });
+  if (achado.data[0]) return achado.data[0];
+  const prods = await stripe.products.search({ query: "metadata['operah']:'plano_unico'", limit: 1 });
+  const produto = prods.data[0] ?? (await stripe.products.create({ name: "Operah", metadata: { operah: "plano_unico" } }));
+  return stripe.prices.create({
+    product: produto.id,
+    currency: "brl",
+    unit_amount: Math.round(info.total * 100),
+    recurring: { interval: info.intervalo, interval_count: info.intervaloQtd },
+    lookup_key: info.lookup,
+    nickname: `Operah ${info.nome}`,
+  });
+}
 
 // O ambiente é decidido no servidor pelo endereço do site: prévia = teste, site publicado = real.
 function ambiente(): StripeEnv {
@@ -89,7 +105,7 @@ export const obterAssinatura = createServerFn({ method: "POST" })
           pdf: f.invoice_pdf ?? null,
         }));
       }
-      return { ambiente: env, situacao: situacao as any, faturas };
+      return { ambiente: env, situacao: situacao as any, faturas, periodo: assin?.price_id ? periodoDoLookup(assin.price_id) : null };
     } catch (e) {
       return { error: getStripeErrorMessage(e) };
     }
@@ -97,8 +113,8 @@ export const obterAssinatura = createServerFn({ method: "POST" })
 
 export const iniciarCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { plano: Plano; returnUrl: string }) => {
-    if (d.plano !== "mensal" && d.plano !== "pro") throw new Error("Plano inválido");
+  .inputValidator((d: { periodo: Periodo; returnUrl: string }) => {
+    if (!isPeriodo(d.periodo)) throw new Error("Período inválido");
     if (!/^https?:\/\//.test(d.returnUrl)) throw new Error("URL inválida");
     return d;
   })
@@ -110,9 +126,7 @@ export const iniciarCheckout = createServerFn({ method: "POST" })
         return { error: "Você já tem uma assinatura ativa. Use “Trocar plano”." };
       }
       const stripe = createStripeClient(env);
-      const prices = await stripe.prices.list({ lookup_keys: [PRECOS[data.plano]] });
-      const price = prices.data[0];
-      if (!price) return { error: "Preço não encontrado." };
+      const price = await precoDoPeriodo(stripe, data.periodo);
       const { data: u } = await context.supabase.auth.getUser();
       const customer =
         assin?.stripe_customer_id && assin.environment === env
@@ -147,12 +161,13 @@ export const iniciarCheckout = createServerFn({ method: "POST" })
 
 async function configuracaoPortal(stripe: ReturnType<typeof createStripeClient>) {
   const lista = await stripe.billingPortal.configurations.list({ active: true, limit: 100 });
-  const existente = lista.data.find((c) => c.metadata?.["barbrix"] === "2");
+  const existente = lista.data.find((c) => c.metadata?.["barbrix"] === "3");
   if (existente) return existente.id;
-  const prices = await stripe.prices.list({ lookup_keys: [PRECOS.mensal, PRECOS.pro] });
+  const precos = await Promise.all(LISTA_PERIODOS.map((p) => precoDoPeriodo(stripe, p.id)));
+  const prices = { data: precos };
   const prod = (p: (typeof prices.data)[number]) => (typeof p.product === "string" ? p.product : p.product.id);
   const conf = await stripe.billingPortal.configurations.create({
-    metadata: { barbrix: "2" },
+    metadata: { barbrix: "3" },
     features: {
       invoice_history: { enabled: true },
       payment_method_update: { enabled: true },
@@ -161,7 +176,7 @@ async function configuracaoPortal(stripe: ReturnType<typeof createStripeClient>)
         enabled: true,
         default_allowed_updates: ["price"],
         proration_behavior: "create_prorations",
-        products: prices.data.map((p) => ({ product: prod(p), prices: [p.id] })),
+        products: [{ product: prod(prices.data[0]!), prices: prices.data.map((p) => p.id) }],
       },
     },
   });
@@ -193,9 +208,9 @@ export const abrirPortal = createServerFn({ method: "POST" })
 
 export const alterarAssinatura = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { acao: "cancelar" | "reativar" | "trocar"; plano?: Plano | undefined }) => {
+  .inputValidator((d: { acao: "cancelar" | "reativar" | "trocar"; periodo?: Periodo | undefined }) => {
     if (!["cancelar", "reativar", "trocar"].includes(d.acao)) throw new Error("Ação inválida");
-    if (d.acao === "trocar" && d.plano !== "mensal" && d.plano !== "pro") throw new Error("Plano inválido");
+    if (d.acao === "trocar" && !isPeriodo(d.periodo)) throw new Error("Período inválido");
     return d;
   })
   .handler(async ({ data, context }) => {
@@ -208,10 +223,10 @@ export const alterarAssinatura = createServerFn({ method: "POST" })
       const stripe = createStripeClient(env);
       if (data.acao === "trocar") {
         const sub = await stripe.subscriptions.retrieve(assin.stripe_subscription_id);
-        const prices = await stripe.prices.list({ lookup_keys: [PRECOS[data.plano!]] });
-        if (!prices.data[0] || !sub.items.data[0]) return { error: "Preço não encontrado." };
+        const preco = await precoDoPeriodo(stripe, data.periodo!);
+        if (!sub.items.data[0]) return { error: "Assinatura sem item." };
         await stripe.subscriptions.update(sub.id, {
-          items: [{ id: sub.items.data[0].id, price: prices.data[0].id }],
+          items: [{ id: sub.items.data[0].id, price: preco.id }],
           proration_behavior: "create_prorations",
           cancel_at_period_end: false,
         });

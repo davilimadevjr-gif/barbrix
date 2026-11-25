@@ -16,6 +16,7 @@ import { useState } from "react";
 import { Mail, MessageCircle } from "lucide-react";
 import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
 import { AbasDiferenciais, AgendaDemo, Carrossel, ChatIA, HeroInclinado, Numeros, PalavraRotativa, Revelar, SeletorSegmento, WhatsappFlutuante } from "@/components/home/interativos";
+import { PlanosPeriodos } from "@/components/planos-periodos";
 import heroImg from "@/assets/hero-operah.jpg";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Sistema de agendamento multi-tenant para estabelecimentos: agenda online, vitrine dos profissionais e loja de produtos no mesmo fluxo. A partir de R$50/mês.",
+          "Sistema de agendamento multi-tenant para estabelecimentos: agenda online, vitrine dos profissionais e loja de produtos no mesmo fluxo. A partir de R$40/mês no plano anual.",
       },
       { property: "og:title", content: "Operah — Agenda + loja para estabelecimentos" },
       {
@@ -80,42 +81,6 @@ const diferenciais = [
     icon: Store,
     titulo: "Marca própria",
     texto: "Logo, banner e cor de destaque do estabelecimento em uma página só sua.",
-  },
-];
-
-const planos = [
-  {
-    nome: "Mensal",
-    id: "mensal",
-    preco: "R$50",
-    destaque: true,
-    itens: [
-      "Agenda ilimitada",
-      "Página pública com sua marca",
-      "Até 5 profissionais",
-      "Loja de produtos integrada",
-      "Suporte por WhatsApp",
-    ],
-  },
-  {
-    nome: "Pro",
-    id: "pro",
-    preco: "R$120",
-    destaque: false,
-    itens: [
-      "Tudo do Mensal",
-      "Profissionais ilimitados",
-      "Relatórios de faturamento",
-      "Comissão automática por produto",
-      "Multi-unidades",
-    ],
-  },
-  {
-    nome: "Sob medida",
-    id: null,
-    preco: "Falar",
-    destaque: false,
-    itens: ["Rede de estabelecimentos", "Domínio próprio", "Onboarding assistido", "SLA dedicado"],
   },
 ];
 
@@ -264,61 +229,29 @@ function Landing() {
 
       <section id="planos" className="py-16 md:py-24">
         <div className="mx-auto max-w-6xl px-5">
-          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Planos</h2>
-          <p className="mt-3 text-muted-foreground">Cancele quando quiser. Sem taxa de setup.</p>
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {planos.map((p, k) => (
-              <Revelar key={p.nome} atraso={k * 100} className="h-full"><div
-                className={`h-full rounded-3xl border p-7 transition-all duration-300 hover:-translate-y-2 hover:shadow-[var(--shadow-lift)] ${
-                  p.destaque
-                    ? "border-brand bg-card shadow-[var(--shadow-lift)]"
-                    : "border-border bg-card/60"
-                }`}
-              >
-                {p.destaque && (
-                  <span className="rounded-full bg-brand px-3 py-1 text-xs font-semibold text-brand-foreground">
-                    Mais escolhido
-                  </span>
-                )}
-                <h3 className="mt-4 font-display text-xl font-semibold">{p.nome}</h3>
-                <p className="mt-2 font-display text-4xl font-bold">
-                  {p.preco}
-                  {p.preco !== "Falar" && (
-                    <span className="text-base font-medium text-muted-foreground">/mês</span>
-                  )}
-                </p>
-                <ul className="mt-6 space-y-2.5 text-sm">
-                  {p.itens.map((i) => (
-                    <li key={i} className="flex gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {i}
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  asChild
-                  className="mt-7 w-full rounded-full"
-                  variant={p.destaque ? "default" : "outline"}
-                >
-                  {p.id ? (
-                    <Link
-                      to="/auth"
-                      search={{ modo: "criar" }}
-                      onClick={() => localStorage.setItem("barbrix_plano", p.id!)}
-                    >
+          <h2 className="font-display text-3xl font-bold tracking-tight md:text-4xl">Um plano, tudo incluído</h2>
+          <p className="mt-3 text-muted-foreground">Escolha como pagar. Quanto maior o período, menor o valor por mês. Sem taxa de setup.</p>
+          <div className="mt-10">
+            <Revelar>
+              <PlanosPeriodos
+                acao={(p, _a, destaque) => (
+                  <Button asChild className="w-full rounded-full" variant={destaque ? "default" : "outline"}>
+                    <Link to="/auth" search={{ modo: "criar" }} onClick={() => localStorage.setItem("barbrix_plano", p.id)}>
                       Assinar {p.nome}
                     </Link>
-                  ) : (
-                    <a
-                      href={waLink("Olá! Quero um plano sob medida do Operah.")}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      Falar no WhatsApp
-                    </a>
-                  )}
-                </Button>
-              </div></Revelar>
-            ))}
+                  </Button>
+                )}
+              />
+            </Revelar>
+            <div className="mt-4 flex flex-col items-start justify-between gap-3 rounded-2xl border border-border bg-card/60 p-5 sm:flex-row sm:items-center">
+              <div>
+                <p className="font-display text-lg font-semibold">Sob medida</p>
+                <p className="text-sm text-muted-foreground">Redes, franquias, domínio próprio e onboarding assistido.</p>
+              </div>
+              <Button asChild variant="outline" className="rounded-full">
+                <a href={waLink("Olá! Quero um plano sob medida do Operah.")} target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
+              </Button>
+            </div>
           </div>
         </div>
       </section>

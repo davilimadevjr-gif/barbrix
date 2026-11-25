@@ -2,10 +2,9 @@
 import type Stripe from "stripe";
 import type { StripeEnv } from "@/lib/stripe.server";
 
-export const PRECOS = { mensal: "barbrix_mensal_brl", pro: "barbrix_pro_brl" } as const;
-
-export function planoDoPreco(lookup: string | null | undefined): "mensal" | "pro" {
-  return lookup === PRECOS.pro ? "pro" : "mensal";
+// Plano único: qualquer preço (novo ou antigo) libera tudo, gravado como "pro" (limites completos).
+export function planoDoPreco(_lookup: string | null | undefined): "pro" {
+  return "pro";
 }
 
 const iso = (s: number | null | undefined) => (s ? new Date(s * 1000).toISOString() : null);
