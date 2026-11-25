@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CalendarOff, Plus, Trash2 } from "lucide-react";
+import { CalendarOff, Coffee, Copy, Plus, Trash2 } from "lucide-react";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { dividirPausa, formatarDuracao, minutos, minutosDia, MODELOS, pausaSugerida, sobrepoe, type Semana } from "@/lib/expediente";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { Campo, FormDialog } from "@/components/painel/form-dialog";
@@ -109,92 +111,220 @@ function Configuracoes() {
 }
 
 function ExpedienteBarbeiros() {
-  const { barbeiros, barbeiroHorarios, salvarBarbeiroHorario, removerBarbeiroHorario } = useTenant();
+  const { barbeiros, barbeiroHorarios, horarios, salvarBarbeiroHorario, removerBarbeiroHorario } = useTenant();
   const [sel, setSel] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const [editando, setEditando] = useState<string | null>(null);
+  const [novoDia, setNovoDia] = useState<number | null>(null);
+  const [copiarDe, setCopiarDe] = useState<number | null>(null);
+  const [destinos, setDestinos] = useState<number[]>([]);
   const atual = sel ?? barbeiros[0]?.id ?? null;
   const doBarbeiro = barbeiroHorarios.filter((h) => h.barbeiro_id === atual);
+  const doDia = (d: number) => doBarbeiro.filter((h) => h.dia_semana === d).sort((x, y) => x.inicio.localeCompare(y.inicio));
+  const semanaMin = DIAS_SEMANA.reduce((t, _n, d) => t + minutosDia(doDia(d)), 0);
+  const diasTrab = DIAS_SEMANA.filter((_n, d) => doDia(d).length > 0).length;
+
+  const rodar = async (f: () => Promise<unknown>, ok: string) => {
+    if (ocupado) return;
+    setOcupado(true);
+    try { await f(); toast.success(ok); } catch { toast.error("Não foi possível salvar"); } finally { setOcupado(false); }
+  };
+  /** Substitui os dias informados pelos intervalos dados. */
+  const aplicar = async (semana: Semana, dias: number[]) => {
+    if (!atual) return;
+    for (const d of dias) {
+      for (const h of doDia(d)) await removerBarbeiroHorario(h.id);
+      for (const i of semana[d] ?? []) await salvarBarbeiroHorario({ barbeiro_id: atual, dia_semana: d, inicio: i.inicio, fim: i.fim });
+    }
+  };
+  const todos = DIAS_SEMANA.map((_n, d) => d);
+  const doPadrao = (): Semana => {
+    const s: Semana = {};
+    for (const h of horarios) if (h.ativo) (s[h.dia_semana] ??= []).push({ inicio: hm(h.inicio), fim: hm(h.fim) });
+    return s;
+  };
+  const deProfissional = (id: string): Semana => {
+    const s: Semana = {};
+    for (const h of barbeiroHorarios) if (h.barbeiro_id === id) (s[h.dia_semana] ??= []).push({ inicio: hm(h.inicio), fim: hm(h.fim) });
+    return s;
+  };
+  const confirmarSubstituir = () => doBarbeiro.length === 0 || confirm("Isso substitui o expediente atual deste profissional. Continuar?");
 
   return (
     <section>
       <h2 className="font-display text-lg font-semibold">Expediente por profissional</h2>
-      <p className="text-sm text-muted-foreground">
-        Adicione mais de um intervalo no mesmo dia para criar a pausa de almoço (ex.: 09:00–12:00 e 14:00–19:00).
-      </p>
+      <p className="text-sm text-muted-foreground">Defina os dias e horários de cada um. Use "Pausa" para criar o intervalo de almoço.</p>
       {barbeiros.length === 0 ? (
         <p className="mt-4 rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
           Cadastre um profissional em “Equipe” para configurar o expediente.
         </p>
       ) : (
         <>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="-mx-1 mt-4 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
             {barbeiros.map((b) => {
               const vazio = !barbeiroHorarios.some((h) => h.barbeiro_id === b.id);
               return (
-                <button
-                  key={b.id}
-                  onClick={() => setSel(b.id)}
-                  className={`min-h-10 rounded-full border px-3.5 py-1.5 text-sm ${
-                    atual === b.id ? "border-brand bg-brand-soft" : "border-border text-muted-foreground"
-                  }`}
-                >
+                <button key={b.id} type="button" onClick={() => { setSel(b.id); setEditando(null); setNovoDia(null); }}
+                  className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full border py-1 pl-1 pr-3.5 text-sm ${atual === b.id ? "border-brand bg-brand-soft text-foreground" : "border-border text-muted-foreground"}`}>
+                  {b.foto ? <img src={b.foto} alt="" className="h-8 w-8 rounded-full object-cover" /> : <span className="grid h-8 w-8 place-items-center rounded-full bg-muted font-medium">{b.nome.slice(0, 1).toUpperCase()}</span>}
                   {b.nome}
-                  {vazio && " · sem expediente"}
+                  {vazio && <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-[11px] text-destructive">sem expediente</span>}
                 </button>
               );
             })}
           </div>
-          <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {DIAS_SEMANA.map((nomeDia, dia) => {
-              const intervalos = doBarbeiro
-                .filter((h) => h.dia_semana === dia)
-                .sort((a, b) => a.inicio.localeCompare(b.inicio));
-              return (
-                <div key={nomeDia} className="rounded-2xl border border-border bg-card p-4">
-                  <p className="font-display font-semibold">{nomeDia}</p>
-                  {intervalos.length === 0 && <p className="mt-1 text-sm text-muted-foreground">Folga</p>}
-                  <ul className="mt-2 space-y-1.5">
-                    {intervalos.map((h) => (
-                      <li key={h.id} className="flex items-center justify-between rounded-xl bg-muted px-3 py-1.5 text-sm">
-                        {hm(h.inicio)} – {hm(h.fim)}
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label="Remover intervalo"
-                          onClick={() => removerBarbeiroHorario(h.id).then(() => toast.success("Intervalo removido"))}
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </li>
-                    ))}
-                  </ul>
-                  <form
-                    className="mt-3 flex items-center gap-2"
-                    onSubmit={async (e) => {
-                      e.preventDefault();
-                      const f = new FormData(e.currentTarget);
-                      const inicio = String(f.get("inicio"));
-                      const fim = String(f.get("fim"));
-                      if (!atual || fim <= inicio) return void toast.error("O fim precisa ser depois do início");
-                      if (intervalos.some((h) => inicio < hm(h.fim) && fim > hm(h.inicio)))
-                        return void toast.error("Esse intervalo se sobrepõe a outro do mesmo dia");
-                      try {
-                        await salvarBarbeiroHorario({ barbeiro_id: atual, dia_semana: dia, inicio, fim });
-                        toast.success("Intervalo adicionado");
-                      } catch {
-                        toast.error("Não foi possível salvar");
-                      }
-                    }}
-                  >
-                    <Input name="inicio" type="time" defaultValue="09:00" className="h-9" aria-label="Início" />
-                    <Input name="fim" type="time" defaultValue="18:00" className="h-9" aria-label="Fim" />
-                    <Button type="submit" size="icon" variant="outline" aria-label="Adicionar intervalo">
-                      <Plus className="h-4 w-4" />
-                    </Button>
-                  </form>
-                </div>
-              );
-            })}
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(2,minmax(0,1fr))_auto]">
+            <div className="rounded-2xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Horas por semana</p><p className="font-display text-2xl font-semibold">{formatarDuracao(semanaMin)}</p></div>
+            <div className="rounded-2xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">Dias de trabalho</p><p className="font-display text-2xl font-semibold">{diasTrab} <span className="text-sm font-normal text-muted-foreground">de 7</span></p></div>
+            <div className="col-span-2 flex flex-col gap-2 sm:col-span-1 sm:justify-center">
+              <select aria-label="Aplicar modelo" disabled={ocupado} className={selectCls + " rounded-full"} value=""
+                onChange={(e) => {
+                  const v = e.target.value; if (!v || !confirmarSubstituir()) return;
+                  const sem = v === "padrao" ? doPadrao() : v.startsWith("prof:") ? deProfissional(v.slice(5)) : MODELOS.find((m) => m.id === v)?.semana ?? {};
+                  void rodar(() => aplicar(sem, todos), "Expediente aplicado");
+                }}>
+                <option value="">Aplicar modelo…</option>
+                {MODELOS.map((m) => <option key={m.id} value={m.id}>{m.nome}</option>)}
+                {horarios.length > 0 && <option value="padrao">Igual ao expediente padrão</option>}
+                {barbeiros.filter((b) => b.id !== atual && barbeiroHorarios.some((h) => h.barbeiro_id === b.id)).map((b) => <option key={b.id} value={`prof:${b.id}`}>Copiar de {b.nome}</option>)}
+              </select>
+            </div>
           </div>
+
+          {doBarbeiro.length === 0 && (
+            <p className="mt-3 rounded-2xl bg-destructive/10 px-4 py-3 text-sm text-destructive">Este profissional ainda não tem expediente: clientes não conseguem agendar com ele. Aplique um modelo ou abra os dias abaixo.</p>
+          )}
+
+          <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_16rem]">
+            <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+              {DIAS_SEMANA.map((nomeDia, dia) => {
+                const ints = doDia(dia);
+                const aberto = ints.length > 0;
+                return (
+                  <li key={nomeDia} className="p-3 sm:p-4">
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Switch checked={aberto} disabled={ocupado} aria-label={`${nomeDia} aberto`}
+                          onCheckedChange={(v) => void rodar(() => aplicar({ [dia]: v ? [{ inicio: "09:00", fim: "18:00" }] : [] }, [dia]), v ? `${nomeDia}: aberto` : `${nomeDia}: folga`)} />
+                        <div className="min-w-0">
+                          <p className="font-medium">{nomeDia}</p>
+                          <p className="text-xs text-muted-foreground">{aberto ? formatarDuracao(minutosDia(ints)) : "Folga"}</p>
+                        </div>
+                      </div>
+                      {aberto && (
+                        <div className="flex shrink-0 gap-1">
+                          <Button size="sm" variant="ghost" className="rounded-full" onClick={() => { setNovoDia(novoDia === dia ? null : dia); setEditando(null); }}><Plus className="mr-1 h-3.5 w-3.5" />Intervalo</Button>
+                          <Button size="sm" variant="ghost" className="rounded-full" onClick={() => { setCopiarDe(dia); setDestinos([]); }}><Copy className="mr-1 h-3.5 w-3.5" /><span className="hidden sm:inline">Copiar para…</span><span className="sm:hidden">Copiar</span></Button>
+                        </div>
+                      )}
+                    </div>
+                    {aberto && (
+                      <div className="mt-2 flex flex-wrap gap-2 pl-0 sm:pl-14">
+                        {ints.map((h) => editando === h.id ? (
+                          <form key={h.id} className="flex flex-wrap items-center gap-2 rounded-2xl bg-muted p-2"
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const f = new FormData(e.currentTarget);
+                              const inicio = String(f.get("inicio")), fim = String(f.get("fim"));
+                              if (fim <= inicio) return void toast.error("O fim precisa ser depois do início");
+                              if (sobrepoe(ints.filter((x) => x.id !== h.id), { inicio, fim })) return void toast.error("Sobrepõe outro intervalo do dia");
+                              void rodar(async () => { await salvarBarbeiroHorario({ id: h.id, barbeiro_id: h.barbeiro_id, dia_semana: dia, inicio, fim }); setEditando(null); }, "Intervalo atualizado");
+                            }}>
+                            <Input name="inicio" type="time" defaultValue={hm(h.inicio)} className="h-10 w-28" aria-label="Início" />
+                            <Input name="fim" type="time" defaultValue={hm(h.fim)} className="h-10 w-28" aria-label="Fim" />
+                            <Button type="submit" size="sm" className="rounded-full" disabled={ocupado}>Salvar</Button>
+                            <Button type="button" size="icon" variant="ghost" aria-label="Remover intervalo" onClick={() => void rodar(() => removerBarbeiroHorario(h.id), "Intervalo removido")}><Trash2 className="h-4 w-4" /></Button>
+                            <Button type="button" size="sm" variant="ghost" onClick={() => setEditando(null)}>Cancelar</Button>
+                          </form>
+                        ) : (
+                          <span key={h.id} className="inline-flex items-center overflow-hidden rounded-full border border-border bg-muted text-sm">
+                            <button type="button" className="min-h-9 px-3 hover:bg-background/60" onClick={() => { setEditando(h.id); setNovoDia(null); }} aria-label={`Editar ${hm(h.inicio)} a ${hm(h.fim)}`}>
+                              {hm(h.inicio)}–{hm(h.fim)}
+                            </button>
+                            {(() => {
+                              const p = dividirPausa(h, { inicio: "12:00", fim: "13:00" }) ? { inicio: "12:00", fim: "13:00" } : pausaSugerida(h);
+                              const partes = p && dividirPausa(h, p);
+                              return partes ? (
+                                <button type="button" disabled={ocupado} title={`Pausa ${p!.inicio}–${p!.fim}`} className="flex min-h-9 items-center gap-1 border-l border-border px-2.5 text-xs text-muted-foreground hover:bg-background/60"
+                                  onClick={() => void rodar(async () => {
+                                    await salvarBarbeiroHorario({ id: h.id, barbeiro_id: h.barbeiro_id, dia_semana: dia, ...partes[0] });
+                                    await salvarBarbeiroHorario({ barbeiro_id: h.barbeiro_id, dia_semana: dia, ...partes[1] });
+                                  }, `Pausa ${p!.inicio}–${p!.fim} adicionada`)}>
+                                  <Coffee className="h-3.5 w-3.5" /> Pausa
+                                </button>
+                              ) : null;
+                            })()}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {novoDia === dia && (
+                      <form className="mt-3 flex flex-wrap items-center gap-2 sm:pl-14"
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          const f = new FormData(e.currentTarget);
+                          const inicio = String(f.get("inicio")), fim = String(f.get("fim"));
+                          if (!atual || fim <= inicio) return void toast.error("O fim precisa ser depois do início");
+                          if (sobrepoe(ints, { inicio, fim })) return void toast.error("Esse intervalo se sobrepõe a outro do mesmo dia");
+                          void rodar(async () => { await salvarBarbeiroHorario({ barbeiro_id: atual, dia_semana: dia, inicio, fim }); setNovoDia(null); }, "Intervalo adicionado");
+                        }}>
+                        <Input name="inicio" type="time" defaultValue={ints.length ? hm(ints[ints.length - 1]!.fim) : "09:00"} className="h-10 w-28" aria-label="Início" />
+                        <Input name="fim" type="time" defaultValue="18:00" className="h-10 w-28" aria-label="Fim" />
+                        <Button type="submit" size="sm" className="rounded-full" disabled={ocupado}>Adicionar</Button>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => setNovoDia(null)}>Cancelar</Button>
+                      </form>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+
+            <div className="hidden self-start rounded-2xl border border-border bg-card p-4 lg:sticky lg:top-4 lg:block" aria-hidden>
+              <p className="text-sm font-medium">Visão da semana</p>
+              <div className="mt-3 space-y-2">
+                {DIAS_SEMANA.map((n, d) => (
+                  <div key={n} className="flex items-center gap-2 text-xs">
+                    <span className="w-8 text-muted-foreground">{n.slice(0, 3)}</span>
+                    <div className="relative h-3 flex-1 rounded-full bg-muted">
+                      {doDia(d).map((h) => {
+                        const ini = 6 * 60, tot = 17 * 60;
+                        const l = Math.max(0, (minutos(h.inicio) - ini) / tot) * 100;
+                        const w = Math.max(1, (minutos(h.fim) - minutos(h.inicio)) / tot) * 100;
+                        return <span key={h.id} className="absolute inset-y-0 rounded-full bg-brand" style={{ left: `${l}%`, width: `${Math.min(w, 100 - l)}%` }} />;
+                      })}
+                    </div>
+                  </div>
+                ))}
+                <div className="flex justify-between pl-10 text-[10px] text-muted-foreground"><span>06h</span><span>14h</span><span>23h</span></div>
+              </div>
+            </div>
+          </div>
+
+          <Dialog open={copiarDe !== null} onOpenChange={(v) => !v && setCopiarDe(null)}>
+            <DialogContent>
+              <DialogHeader><DialogTitle>Copiar {copiarDe !== null ? DIAS_SEMANA[copiarDe] : ""} para…</DialogTitle></DialogHeader>
+              <div className="flex flex-wrap gap-2">
+                {DIAS_SEMANA.map((n, d) => d === copiarDe ? null : (
+                  <button key={n} type="button" onClick={() => setDestinos((l) => l.includes(d) ? l.filter((x) => x !== d) : [...l, d])}
+                    className={`min-h-10 rounded-full border px-3.5 text-sm ${destinos.includes(d) ? "border-brand bg-brand-soft" : "border-border text-muted-foreground"}`}>{n}</button>
+                ))}
+              </div>
+              <div className="flex flex-wrap gap-2 text-xs">
+                <button type="button" className="underline" onClick={() => setDestinos([1, 2, 3, 4, 5].filter((d) => d !== copiarDe))}>Segunda a sexta</button>
+                <button type="button" className="underline" onClick={() => setDestinos(todos.filter((d) => d !== copiarDe))}>Todos</button>
+              </div>
+              <p className="text-xs text-muted-foreground">Os horários dos dias escolhidos serão substituídos.</p>
+              <DialogFooter>
+                <Button className="rounded-full" disabled={!destinos.length || ocupado} onClick={() => {
+                  if (copiarDe === null) return;
+                  const origem = doDia(copiarDe).map((h) => ({ inicio: hm(h.inicio), fim: hm(h.fim) }));
+                  const sem: Semana = Object.fromEntries(destinos.map((d) => [d, origem]));
+                  void rodar(async () => { await aplicar(sem, destinos); setCopiarDe(null); }, "Horários copiados");
+                }}>Copiar para {destinos.length || ""} dia{destinos.length === 1 ? "" : "s"}</Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
         </>
       )}
     </section>
