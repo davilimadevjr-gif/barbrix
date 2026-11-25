@@ -10,7 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Regras técnicas
-- Loyalty: balance = completed appointments since first activation minus `fidelidade_resgates`, computed only by `fidelidade_pontos`; redemptions go through `resgatar_fidelidade` (locks, checks balance); public pages get only the rule (`fidelidade_publica`) and a customer's balance is sent only to their own WhatsApp ("MEUS PONTOS" → `ia_fidelidade_saldo`); loyalty messages come from `fidelidade_candidatos` + `processarFidelidade`; check `scripts/teste-fidelidade.ts`. Why: one authoritative balance, no phone-based leak.
+- Loyalty balance only via `fidelidade_pontos` (earned − `fidelidade_resgates`); redeem via `resgatar_fidelidade`; public gets rule only, balance only to own WhatsApp; test `scripts/teste-fidelidade.ts`. Why: one balance, no leak.
 - Location resolution uses one authenticated bounded Places New search on save; retain only Place ID and user-entered address, with lazy Maps Embed and external navigation links. Why: avoid public paid proxies and permanent storage of Google coordinates.
 - Public booking goes only through the `agendarPublico` server function → `agendar_publico` DB function (service_role only); the DB derives barbearia from slug, prices, limits and slot validity. Why: never trust barbearia_id/price from the browser.
 - Public pages read data only via `catalogo_publico(slug)`; business tables have no anon/public SELECT policies. Why: tenant isolation and no leakage of commission/owner data.
@@ -31,9 +31,9 @@
 - WhatsApp message templates are defined only in `src/lib/whatsapp-modelos.ts` (bump `VERSAO_MODELOS` on any text change); they are created per barbearia WABA via `sincronizarModelos`, status lives in `whatsapp_modelos`, and reminders/retomada send only when the template is APPROVED. Why: templates belong to each shop's WABA and must be approved by Meta.
 - Phone identity is the canonical key from `public.telefone_canonico` (mirrored in `src/lib/telefone.ts`, parity checked by `scripts/teste-telefone.ts`); triggers canonicalize clientes/agendamentos/conversas, and WhatsApp replies go to `conversas.wa_id` (original Meta id). Why: Meta may drop the 9th digit, one person must be one customer.
 - Customer automations (retorno/aniversário/pós-atendimento/reativação): eligibility lives in `automacoes_candidatos` (opt-out, consent, window, interval), sending in `src/lib/automacoes.server.ts` through a provider-neutral `Canal` (WhatsApp uses template `barbrix_mensagem`); history in `automacao_envios`. Why: channel can change without touching rules.
-- Customer recency/metrics come from DB functions `clientes_metricas` and `clientes_resumo` (only `concluido` counts as a visit). `scripts/teste-clientes.ts` is the acceptance check. Why: aggregations stay in the DB.
+- Customer metrics: DB `clientes_metricas`/`clientes_resumo` (only `concluido` counts); test `scripts/teste-clientes.ts`. Why: aggregation in DB.
 - Financial reports come from `fin_relatorio` (owner sees all; a barbeiro linked via `barbeiros.user_id` is pinned to own numbers; gated by `recurso_liberado(...,'relatorios')`). Shop sales = product in agendamento + `pedidos`/`pedido_itens`. Per-user layout prefs in `painel_prefs`. `scripts/teste-financeiro.ts` is the acceptance check. Why: aggregation and permissions stay in the DB.
-- Financial dashboard charts use existing report aggregates; presentation helpers align equal-length comparison days and group recorded expenses without introducing business queries. Why: charts stay consistent with authorized reports and require no schema changes.
-- Product sales: `registrar_venda_produto` + stock triggers; profit from `produtos_relatorio` with sale-time price/cost snapshots; check `scripts/teste-produtos.ts`. Why: stable profit, no negative stock.
+- Financial charts only reuse report aggregates. Why: consistent with authorized reports.
+- Product sales: `registrar_venda_produto` + stock triggers, profit from `produtos_relatorio` snapshots; test `scripts/teste-produtos.ts`. Why: stable profit.
 - Commissions: trigger `agendamentos_comissao` snapshots rate/value on concluded+paid appointments; `comissoes_relatorio`/`pagar_comissoes`. Why: history keeps old rates.
 - Segment vocabulary only in `src/lib/segmentos.ts` (`barbearias.segmento`); tables keep old names. Why: shared core.
