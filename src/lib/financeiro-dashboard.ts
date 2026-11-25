@@ -22,3 +22,11 @@ export function despesasPorCategoria(despesas: { categoria: string; valor: numbe
   }
   return [...categorias].map(([nome, valor]) => ({ nome, valor })).sort((a, b) => b.valor - a.valor);
 }
+
+export function rankingPor<T>(linhas: T[], valor: (linha: T) => number, limite = 10): T[] {
+  return [...linhas].sort((a, b) => valor(b) - valor(a)).slice(0, limite);
+}
+
+export function participacao(quantidade: number, total: number): number {
+  return total > 0 ? quantidade / total * 100 : 0;
+}

@@ -12,6 +12,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { GraficoDistribuicao, GraficoEvolucao, GraficoResultado, IndicadoresDashboard } from "@/components/painel/financeiro-dashboard";
 import { despesasPorCategoria } from "@/lib/financeiro-dashboard";
+import { rankingPor } from "@/lib/financeiro-dashboard";
+import { DesfechosAgenda, EstatisticasClientes, OcupacaoEquipe, RankingComissoes, TabelaEstatistica } from "@/components/painel/financeiro-estatisticas";
 import { supabase } from "@/integrations/supabase/client";
 import { useSessao } from "@/lib/auth";
 import { brl, FUSO_PADRAO } from "@/lib/tipos";
@@ -60,12 +62,15 @@ const BLOCOS = [
   { id: "mapa", aba: "barbearia", nome: "Mapa de calor (dia x hora)" },
   { id: "pagamento", aba: "barbearia", nome: "Formas de pagamento" },
   { id: "cancelamentos", aba: "barbearia", nome: "Ocupação, cancelamentos e faltas" },
+  { id: "desfechos", aba: "barbearia", nome: "Desfecho dos agendamentos" },
   { id: "loja_kpis", aba: "loja", nome: "Indicadores da loja" },
   { id: "produtos", aba: "loja", nome: "Produtos mais vendidos" },
   { id: "pedidos", aba: "loja", nome: "Pedidos" },
   { id: "estoque", aba: "loja", nome: "Estoque baixo" },
   { id: "destaque", aba: "equipe", nome: "Destaque do período" },
   { id: "ranking", aba: "equipe", nome: "Ranking da equipe" },
+  { id: "ocupacao_equipe", aba: "equipe", nome: "Ocupação por profissional" },
+  { id: "comissoes_equipe", aba: "equipe", nome: "Ranking de comissões" },
 ] as const;
 type IdBloco = (typeof BLOCOS)[number]["id"];
 type Prefs = { ordem: IdBloco[]; ocultos: IdBloco[] };
@@ -179,6 +184,9 @@ function Financeiro() {
   );
 
   const blocos: Record<IdBloco, () => React.ReactNode> = {
+    desfechos: () => <DesfechosAgenda kpis={k} />,
+    ocupacao_equipe: () => <OcupacaoEquipe equipe={rel?.equipe ?? []} />,
+    comissoes_equipe: () => <RankingComissoes periodo={periodo} />,
     kpis: () => <IndicadoresDashboard kpis={k} anteriores={ka} dias={diffDias(periodo.inicio, periodo.fim) + 1} dono={rel?.dono ?? false} />,
     evolucao: () => (
       <Caixa titulo="Evolução do faturamento" csv={() => baixarCSV("evolucao.csv", [["Dia", "Serviços (R$)", "Loja (R$)", "Atendimentos"], ...(rel?.serie ?? []).map((s) => [br(s.dia), s.servicos, s.loja, s.atendimentos])])}>
@@ -219,9 +227,7 @@ function Financeiro() {
       </Caixa>
     ),
     mais_vendidos_srv: () => (
-      <Caixa titulo="Serviços mais vendidos">
-        {!rel?.por_servico.length ? vazio() : <Barras dados={[...rel.por_servico].sort((a, b) => b.quantidade - a.quantidade).map((s) => ({ nome: s.nome, valor: Number(s.quantidade) }))} />}
-      </Caixa>
+      <TabelaEstatistica titulo="10 serviços mais populares" colunas={["Serviço", "Atendimentos", "Receita"]} linhas={rankingPor(rel?.por_servico ?? [], (s) => Number(s.quantidade)).map((s) => ({ id: s.nome, nome: s.nome, valores: [String(s.quantidade), brl(Number(s.faturamento))] }))} />
     ),
     mapa: () => <Caixa titulo="Dias e horários mais cheios">{!rel?.mapa_calor.length ? vazio() : <MapaCalor dados={rel.mapa_calor} />}</Caixa>,
     pagamento: () => (
@@ -230,7 +236,7 @@ function Financeiro() {
       </Caixa>
     ),
     cancelamentos: () => (
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Kpi titulo="Ocupação da agenda" valor={k["ocupacao"] == null ? "—" : `${String(k["ocupacao"]).replace(".", ",")}%`} atual={Number(k["ocupacao"] ?? 0)} anterior={Number(ka["ocupacao"] ?? 0)} />
         <Kpi titulo="Cancelamentos" valor={String(k["cancelamentos"] ?? 0)} atual={Number(k["cancelamentos"] ?? 0)} anterior={Number(ka["cancelamentos"] ?? 0)} inverso />
         <Kpi titulo="Faltas" valor={String(k["faltas"] ?? 0)} atual={Number(k["faltas"] ?? 0)} anterior={Number(ka["faltas"] ?? 0)} inverso />
@@ -289,7 +295,7 @@ function Financeiro() {
       </Caixa>
     ),
     destaque: () => {
-      const top = rel?.equipe.find((e) => e.atendimentos > 0);
+      const top = rankingPor(rel?.equipe ?? [], (e) => Number(e.faturamento)).find((e) => e.atendimentos > 0);
       return top ? (
         <div className="flex items-center gap-4 rounded-2xl border border-brand/40 bg-brand/10 p-5">
           <Trophy className="h-8 w-8 text-brand" />
@@ -299,26 +305,7 @@ function Financeiro() {
       ) : null;
     },
     ranking: () => (
-      <Caixa titulo="Ranking da equipe" csv={() => baixarCSV("equipe.csv", [[cap(tt.profissional), "Atendimentos", "Faturamento (R$)", "Ticket médio (R$)", "Ocupação (%)"], ...(rel?.equipe ?? []).map((e) => [e.nome, e.atendimentos, e.faturamento, e.ticket_medio, e.ocupacao ?? ""])])}>
-        {!rel?.equipe.some((e) => e.atendimentos > 0) ? vazio() : (
-          <>
-            <div className="grid gap-4 md:grid-cols-2">
-              <div><p className="mb-1 text-xs text-muted-foreground">Por faturamento</p><Barras dados={rel.equipe.map((e) => ({ nome: e.nome, valor: Number(e.faturamento) }))} moeda /></div>
-              <div><p className="mb-1 text-xs text-muted-foreground">Por atendimentos</p><Barras dados={[...rel.equipe].sort((a, b) => b.atendimentos - a.atendimentos).map((e) => ({ nome: e.nome, valor: Number(e.atendimentos) }))} /></div>
-            </div>
-            <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[480px] text-sm">
-                <thead className="text-left text-muted-foreground"><tr><th className="py-2">#</th><th>{cap(tt.profissional)}</th><th>Atend.</th><th>Faturamento</th><th>Ticket</th><th>Ocupação</th></tr></thead>
-                <tbody className="divide-y divide-border">
-                  {rel.equipe.map((e, i) => (
-                    <tr key={e.id}><td className="py-2">{i + 1}º</td><td>{e.nome}</td><td>{e.atendimentos}</td><td>{brl(Number(e.faturamento))}</td><td>{brl(Number(e.ticket_medio))}</td><td>{e.ocupacao == null ? "—" : `${String(e.ocupacao).replace(".", ",")}%`}</td></tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        )}
-      </Caixa>
+      <TabelaEstatistica titulo="Top 10 por receita" colunas={[cap(tt.profissional), "Atendimentos", "Receita", "Ticket médio"]} linhas={rankingPor((rel?.equipe ?? []).filter((e) => e.atendimentos > 0), (e) => Number(e.faturamento)).map((e) => ({ id: e.id, nome: e.nome, valores: [String(e.atendimentos), brl(Number(e.faturamento)), brl(Number(e.ticket_medio))] }))} />
     ),
   };
 
@@ -349,14 +336,16 @@ function Financeiro() {
       </div>
       {isError && <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm"><span>Não foi possível carregar os indicadores financeiros.</span><Button variant="outline" onClick={() => refetch()}>Tentar novamente</Button></div>}
       <Tabs defaultValue="geral">
-        <TabsList className="mb-4 flex w-full overflow-x-auto sm:w-auto">
+        <div className="mb-4 max-w-full overflow-x-auto"><TabsList className="w-max min-w-full justify-start sm:min-w-0">
           <TabsTrigger value="geral">Dashboard</TabsTrigger>
-          <TabsTrigger value="barbearia">{cap(tt.estabelecimento)}</TabsTrigger>
+          <TabsTrigger value="barbearia">Agendamentos</TabsTrigger>
+          {rel?.dono && <TabsTrigger value="clientes">Clientes</TabsTrigger>}
           <TabsTrigger value="loja">Loja</TabsTrigger>
           <TabsTrigger value="equipe">Equipe</TabsTrigger>
-        </TabsList>
+        </TabsList></div>
         <TabsContent value="geral">{aba("geral")}</TabsContent>
         <TabsContent value="barbearia">{aba("barbearia")}</TabsContent>
+        {rel?.dono && <TabsContent value="clientes"><EstatisticasClientes periodo={periodo} anterior={anterior} /></TabsContent>}
         <TabsContent value="loja">{aba("loja")}</TabsContent>
         <TabsContent value="equipe">{aba("equipe")}</TabsContent>
       </Tabs>

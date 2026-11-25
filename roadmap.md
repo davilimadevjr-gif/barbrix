@@ -1,4 +1,5 @@
 # Roadmap
+- [x] Financeiro — abas de agendamentos/clientes, rankings de serviços, ocupação e comissões reais; filtros e CSV validados na conta do dono em 394, 768 e 1440px; sem alterações no banco ou projeções fictícias
 - [x] Agenda mobile — menu dentro da tela, grade contida e cartão salvo visível; criação às 09h/13h/17h em três celulares e Dia/Semana em seis larguras validados
 - [x] Mapa — corrigir envio da origem para autorização Google e impedir exposição de prévias com credenciais
 - [x] Fidelidade — ativar/desativar e pontos reais; testes de persistência, pontuação e isolamento passaram

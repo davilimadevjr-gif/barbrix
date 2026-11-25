@@ -1,7 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { despesasPorCategoria, serieComparativa, variacaoFinanceira } from "../src/lib/financeiro-dashboard";
+import { despesasPorCategoria, participacao, rankingPor, serieComparativa, variacaoFinanceira } from "../src/lib/financeiro-dashboard";
 
 describe("Indicadores do dashboard financeiro", () => {
+  test("ranking apresenta os dez maiores valores sem alterar o relatório original", () => {
+    const linhas = Array.from({ length: 12 }, (_, i) => ({ valor: i }));
+    expect(rankingPor(linhas, (l) => l.valor).map((l) => l.valor)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2]);
+    expect(linhas[0]?.valor).toBe(0);
+  });
+  test("distribuição usa apenas os desfechos conhecidos e não inventa percentual sem registros", () => {
+    expect(participacao(79, 94)).toBeCloseTo(84.04255, 4);
+    expect(participacao(0, 0)).toBe(0);
+  });
   test("compara dias equivalentes sem alterar datas ou somar o período anterior", () => {
     const resultado = serieComparativa(
       [{ dia: "2026-11-19", servicos: 150, loja: 90, atendimentos: 3 }, { dia: "2026-11-20", servicos: 0, loja: 0, atendimentos: 0 }],
