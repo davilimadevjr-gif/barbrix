@@ -30,7 +30,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/ui/popover";
 import { formatarTelefone, telefoneCanonico } from "@/lib/telefone";
-import { useTermos } from "@/lib/tenant";
+import { useTenant, useTermos } from "@/lib/tenant";
+import { useFotosClientes } from "@/lib/foto-cliente";
 import { cap } from "@/lib/segmentos";
 import { brl, diaDaSemana, somarDias, type Agendamento, type Barbeiro, type Servico } from "@/lib/tipos";
 
@@ -802,6 +803,9 @@ export function DetalheAgendamento({
   const dur = duracaoAg(ag, servicos, passo);
   const extra = extras[ag.id] ?? {};
   const pago = ag.status === "concluido" && !!forma;
+  const { clientes } = useTenant();
+  const caminhoFoto = clientes.find((c) => c.whatsapp && c.whatsapp === ag.cliente_whatsapp)?.foto ?? null;
+  const fotoUrl = useFotosClientes([caminhoFoto]).get(caminhoFoto ?? "");
   const ativo = ag.status === "pendente" || ag.status === "confirmado";
 
   const salvarForma = async (f: string) => {
@@ -833,7 +837,7 @@ export function DetalheAgendamento({
           to="/painel/clientes"
           className="relative z-10 mx-5 -mt-8 flex items-center gap-4 rounded-xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] hover:bg-muted/40"
         >
-          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-muted text-lg text-muted-foreground">{iniciais(ag.cliente)}</span>
+          {fotoUrl ? <img src={fotoUrl} alt={ag.cliente} className="h-14 w-14 shrink-0 rounded-full object-cover" /> : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-muted text-lg text-muted-foreground">{iniciais(ag.cliente)}</span>}
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold">{ag.cliente}{anivSemana.has(ag.cliente_whatsapp ?? "") && <span role="img" aria-label="Aniversário esta semana"> 🎂</span>}</span>
             <span className="block text-sm text-muted-foreground">{ag.cliente_whatsapp ? formatarTelefone(ag.cliente_whatsapp) : "Sem telefone"}</span>

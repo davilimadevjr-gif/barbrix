@@ -29,6 +29,7 @@ export interface Barbearia {
   localizacao_endereco?: string | null;
   cartao_presente_publico?: boolean;
   aniversario_publico?: boolean;
+  foto_cliente_publica?: boolean;
   cartao_presente_valores?: number[];
   segmento?: import("./segmentos").Segmento;
   segmento_outro?: string | null;
@@ -111,6 +112,7 @@ export interface Cliente {
   aniversario_origem?: string | null;
   optout?: boolean;
   consentimento_em?: string | null;
+  foto?: string | null;
 }
 
 export interface Horario {

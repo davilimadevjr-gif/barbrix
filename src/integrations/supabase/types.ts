@@ -307,6 +307,7 @@ export type Database = {
           fidelidade_mensagens: boolean
           fidelidade_meta: number
           fidelidade_recompensa: string
+          foto_cliente_publica: boolean
           fuso: string
           google_place_id: string | null
           id: string
@@ -343,6 +344,7 @@ export type Database = {
           fidelidade_mensagens?: boolean
           fidelidade_meta?: number
           fidelidade_recompensa?: string
+          foto_cliente_publica?: boolean
           fuso?: string
           google_place_id?: string | null
           id?: string
@@ -379,6 +381,7 @@ export type Database = {
           fidelidade_mensagens?: boolean
           fidelidade_meta?: number
           fidelidade_recompensa?: string
+          foto_cliente_publica?: boolean
           fuso?: string
           google_place_id?: string | null
           id?: string
@@ -684,6 +687,7 @@ export type Database = {
           consentimento_em: string | null
           consentimento_origem: string | null
           created_at: string
+          foto: string | null
           gasto_total: number
           id: string
           nome: string
@@ -700,6 +704,7 @@ export type Database = {
           consentimento_em?: string | null
           consentimento_origem?: string | null
           created_at?: string
+          foto?: string | null
           gasto_total?: number
           id?: string
           nome: string
@@ -716,6 +721,7 @@ export type Database = {
           consentimento_em?: string | null
           consentimento_origem?: string | null
           created_at?: string
+          foto?: string | null
           gasto_total?: number
           id?: string
           nome?: string
@@ -2288,6 +2294,14 @@ export type Database = {
           _inicio: string
         }
         Returns: Json
+      }
+      foto_cliente_contexto: {
+        Args: { _segredo: string; _token: string }
+        Returns: Json
+      }
+      foto_cliente_por_token: {
+        Args: { _caminho: string; _segredo: string; _token: string }
+        Returns: string
       }
       gerar_token_agendamento: {
         Args: { _id: string; _segredo: string }

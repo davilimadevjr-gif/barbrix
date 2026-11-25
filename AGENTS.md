@@ -39,3 +39,4 @@
 - Segment vocabulary only in `src/lib/segmentos.ts` (`barbearias.segmento`); tables keep old names. Why: shared core.
 
 - Subscription prices/periods live only in `src/lib/periodos.ts` (Stripe prices created on demand by lookup_key); every price maps to the full plan. Test `scripts/teste-periodos.ts`. Why: one plan, prices defined in one place.
+- Customer photos: private bucket `clientes-fotos` path `{barbearia}/{cliente}/…`; public upload only via signed booking token (`foto_cliente_por_token`, honors `barbearias.foto_cliente_publica`); staff read via storage RLS `owns_barbearia`; test `scripts/teste-foto-cliente.ts`. Why: no lookup by phone, no public photos.

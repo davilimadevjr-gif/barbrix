@@ -20,6 +20,8 @@ import { brl, FUSO_PADRAO, type Cliente } from "@/lib/tipos";
 import { useTenant, useTermos } from "@/lib/tenant";
 import { cap } from "@/lib/segmentos";
 import { ORIGEM_ANIVERSARIO } from "@/lib/aniversario";
+import { FotosCtx, useFotosClientes } from "@/lib/foto-cliente";
+import { useContext } from "react";
 
 const ABAS = ["lista", "aniversariantes", "automacoes", "fidelidade"] as const;
 type Aba = (typeof ABAS)[number];
@@ -151,9 +153,19 @@ function Clientes() {
 
   const pct = (v: number | null | undefined) => (v == null ? "—" : `${String(v).replace(".", ",")}%`);
   const m = ficha ? metricas?.get(ficha.id) : undefined;
+  const fotos = useFotosClientes(clientes.map((c) => c.foto));
+  const removerFoto = async (c: Cliente) => {
+    try {
+      if (c.foto) await supabase.storage.from("clientes-fotos").remove([c.foto]);
+      await salvarCliente({ ...c, foto: null });
+      setFicha({ ...c, foto: null });
+      toast.success("Foto removida");
+    } catch { toast.error("Não foi possível remover a foto."); }
+  };
+  const fotoPublica = barbearia.foto_cliente_publica !== false;
 
   return (
-    <>
+    <FotosCtx.Provider value={fotos}>
       <PageHeader
         titulo="Clientes"
         sub={`${clientes.length} clientes cadastrados`}
@@ -221,14 +233,20 @@ function Clientes() {
               <Button variant="outline" className="rounded-full" onClick={exportarCSV}><Download className="mr-1.5 h-4 w-4" /> CSV</Button>
             </div>
           </div>
-          <p className="text-xs text-muted-foreground">{lista.length} {lista.length === 1 ? "cliente" : "clientes"}</p>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-xs text-muted-foreground">{lista.length} {lista.length === 1 ? "cliente" : "clientes"}</p>
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input type="checkbox" checked={fotoPublica} onChange={async (e) => { const v = e.target.checked; try { await salvarBarbearia({ foto_cliente_publica: v }); toast.success(v ? "Clientes podem enviar foto pela página" : "A página não pede mais foto"); } catch { toast.error("Não foi possível salvar."); } }} />
+              Permitir que clientes enviem foto de perfil
+            </label>
+          </div>
 
           <ul className="space-y-2 md:hidden">
             {lista.map(({ c, m }) => {
               const st = ROTULO[m?.status_recencia ?? "sem_visitas"]!;
               return (
                 <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-[var(--shadow-soft)]" onClick={() => setFicha(c)}>
-                  <Avatar nome={c.nome} />
+                  <Avatar nome={c.nome} foto={c.foto} />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-1 truncate font-medium">{c.nome}{anivSemana(c.aniversario) && <Cake className="h-3.5 w-3.5 text-brand" aria-label="Aniversário esta semana" />}</p>
                     <p className="truncate text-xs text-muted-foreground">{m?.ultima_visita ? `há ${m.dias_sem_vir} dias` : "Sem visitas"} · {brl(m?.gasto ?? 0)}</p>
@@ -265,7 +283,7 @@ function Clientes() {
                     <tr key={c.id} className="cursor-pointer hover:bg-muted/30" onClick={() => setFicha(c)}>
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
-                          <Avatar nome={c.nome} />
+                          <Avatar nome={c.nome} foto={c.foto} />
                           <div>
                             <p className="flex items-center gap-1 font-medium">{c.nome}{anivSemana(c.aniversario) && <Cake className="h-3.5 w-3.5 text-brand" aria-label="Aniversário esta semana" />}</p>
                             <p className="text-xs text-muted-foreground">{formatarTelefone(c.whatsapp)}{c.optout ? " · não recebe mensagens" : ""}</p>
@@ -352,7 +370,8 @@ function Clientes() {
           {ficha && (
             <div className="mt-4 space-y-4 text-sm">
               <div className="flex items-center gap-3">
-                <Avatar nome={ficha.nome} grande />
+                <Avatar nome={ficha.nome} foto={ficha.foto} grande />
+                {ficha.foto && <Button variant="ghost" size="sm" className="ml-auto text-destructive" onClick={() => removerFoto(ficha)}>Remover foto</Button>}
                 <div className="min-w-0">
                   <p className="text-muted-foreground">{formatarTelefone(ficha.whatsapp)}</p>
                   <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs ${ROTULO[m?.status_recencia ?? "sem_visitas"]!.c}`}>{ROTULO[m?.status_recencia ?? "sem_visitas"]!.t}</span>
@@ -451,12 +470,14 @@ function Clientes() {
           toast.success("Cliente excluído");
         }}
       />
-    </>
+    </FotosCtx.Provider>
   );
 }
 
 const CORES = ["bg-brand/15 text-brand", "bg-success/15 text-foreground", "bg-warning/20 text-foreground", "bg-muted text-foreground", "bg-destructive/10 text-destructive"];
-function Avatar({ nome, grande }: { nome: string; grande?: boolean }) {
+function Avatar({ nome, grande, foto }: { nome: string; grande?: boolean; foto?: string | null | undefined }) {
+  const url = useContext(FotosCtx).get(foto ?? "");
+  if (url) return <img src={url} alt={nome} className={`shrink-0 rounded-full object-cover ${grande ? "h-12 w-12" : "h-9 w-9"}`} />;
   const i = [...nome].reduce((s, ch) => s + ch.charCodeAt(0), 0) % CORES.length;
   return <span className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${CORES[i]} ${grande ? "h-12 w-12 text-lg" : "h-9 w-9 text-sm"}`}>{nome.trim().charAt(0).toUpperCase() || "?"}</span>;
 }

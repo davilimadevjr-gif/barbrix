@@ -1,3 +1,5 @@
+import { FotoClientePublica } from "@/components/foto-cliente-publica";
+import { guardarTokenCliente } from "@/lib/foto-cliente";
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { ERRO_TELEFONE, telefoneValido } from "@/lib/telefone";
 import { useMemo, useRef, useState } from "react";
@@ -59,6 +61,7 @@ function Agendar() {
   const [anivPos, setAnivPos] = useState<{ dia: number; mes: number } | null>(null);
   const [anivSalvo, setAnivSalvo] = useState(false);
   const [enviando, setEnviando] = useState(false);
+  const [fotoPulada, setFotoPulada] = useState(false);
   const [confirmado, setConfirmado] = useState<{
     dia: string;
     hora: string;
@@ -128,6 +131,7 @@ function Agendar() {
         toast.error(r.erro);
         return;
       }
+      guardarTokenCliente(barbearia.slug, r.token ?? "");
       setConfirmado({ dia, hora, token: r.token ?? "", total: r.total ?? 0, barbeiro: r.barbeiro_id ?? null, precisaAniv: !!r.precisaAniversario && barbearia.aniversario_publico !== false && !anivLembrado(barbearia.slug) });
     } finally {
       setEnviando(false);
@@ -144,6 +148,7 @@ function Agendar() {
     const zapCliente = tel.length >= 10 ? (tel.length <= 11 ? `55${tel}` : tel) : "";
     const prof = barbeiros.find((b) => b.id === confirmado.barbeiro);
     return (
+      <div className="space-y-4">
       <ConfirmacaoAgendamento
         nome={nome} dia={confirmado.dia} hora={confirmado.hora} total={confirmado.total} link={link} prazo={prazo}
         mensagem={mensagem} zapCliente={zapCliente} fuso={barbearia.fuso ?? "America/Fortaleza"} slug={barbearia.slug} nomeLoja={barbearia.nome}
@@ -158,6 +163,8 @@ function Agendar() {
         }}
         novo={() => { setConfirmado(null); setHora(null); refetch(); }}
       />
+      {confirmado.token && !fotoPulada && <div className="mx-auto max-w-lg"><FotoClientePublica token={confirmado.token} compacto onFechar={() => setFotoPulada(true)} /></div>}
+      </div>
     );
   }
 
