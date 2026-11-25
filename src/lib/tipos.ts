@@ -28,6 +28,7 @@ export interface Barbearia {
   google_place_id?: string | null;
   localizacao_endereco?: string | null;
   cartao_presente_publico?: boolean;
+  aniversario_publico?: boolean;
   cartao_presente_valores?: number[];
   segmento?: import("./segmentos").Segmento;
   segmento_outro?: string | null;

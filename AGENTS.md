@@ -33,7 +33,7 @@
 - Automations: eligibility in `automacoes_candidatos`, sending via provider-neutral `Canal` in `automacoes.server.ts`, history `automacao_envios`. Why: swap channel without touching rules.
 - Customer metrics: DB `clientes_metricas`/`clientes_resumo` (only `concluido` counts); test `scripts/teste-clientes.ts`. Why: aggregation in DB.
 - Financial reports from `fin_relatorio` (barbeiro pinned to own numbers, gated by `recurso_liberado`); test `scripts/teste-financeiro.ts`. Why: permissions in DB.
-- Birthdays: public sets only if empty via signed token (`aniversario_por_token`), WhatsApp may overwrite (`ia_definir_aniversario`), panel reads `aniversariantes`; test `scripts/teste-aniversarios.ts`. Why: no overwrite by phone.
+- Birthdays: public asks only after booking when `aniversario_pendente_por_token` says missing and `barbearias.aniversario_publico` is on, sets only if empty via signed token (`aniversario_por_token`, refuses when off); WhatsApp may overwrite (`ia_definir_aniversario`); panel reads `aniversariantes`; test `scripts/teste-aniversarios.ts`. Why: ask once, no overwrite or lookup by phone.
 - Product sales: `registrar_venda_produto`, profit from `produtos_relatorio`; test `scripts/teste-produtos.ts`.
 - Commissions: `agendamentos_comissao` snapshots rate on concluded+paid. Why: keep old rates.
 - Segment vocabulary only in `src/lib/segmentos.ts` (`barbearias.segmento`); tables keep old names. Why: shared core.

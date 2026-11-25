@@ -176,7 +176,12 @@ export const agendarPublico = createServerFn({ method: "POST" })
     const { enviarPushBarbearia } = await import("./push.functions");
     const barbeariaId = (r as { barbearia_id?: string }).barbearia_id;
     if (barbeariaId) await enviarPushBarbearia(barbeariaId).catch(() => {});
-    return { ok: true as const, total: Number(res.total ?? 0), token: res.token ?? "", barbeiro_id: res.barbeiro_id ?? null };
+    let precisaAniversario = false;
+    if (res.token) {
+      const { data: p } = await supabaseAdmin.rpc("aniversario_pendente_por_token", { _token: res.token, _segredo: segredoToken() });
+      precisaAniversario = p === true;
+    }
+    return { ok: true as const, total: Number(res.total ?? 0), token: res.token ?? "", barbeiro_id: res.barbeiro_id ?? null, precisaAniversario };
   });
 
 export interface DetalhesAgendamento {
@@ -297,6 +302,6 @@ export const salvarAniversarioPublico = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: ok, error } = await supabaseAdmin.rpc("aniversario_por_token", { _token: data.token, _segredo: segredoToken(), _dia: data.dia, _mes: data.mes });
-    if (error) return { ok: false as const, erro: /inválida/.test(error.message) ? "Data inválida." : "Não foi possível salvar agora." };
+    if (error) return { ok: false as const, erro: /desativada/.test(error.message) ? "Este estabelecimento não coleta aniversário pela página." : /inválida/.test(error.message) ? "Data inválida." : "Não foi possível salvar agora." };
     return { ok: true as const, gravado: !!ok };
   });

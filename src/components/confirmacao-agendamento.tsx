@@ -27,7 +27,7 @@ export function ConfirmacaoAgendamento(p: {
   endereco?: string | null; placeId?: string | null; servico?: { nome: string; duracao: number } | null;
   profissionalRotulo: string; profissional?: { nome: string; foto?: string | null } | null; produto?: string | null;
   temLoja: boolean; mostrarAniv: boolean; anivPos: Aniv; setAnivPos: (a: Aniv) => void; anivSalvo: boolean;
-  salvarAniv: () => void; novo: () => void;
+  salvarAniv: () => void; pularAniv: () => void; novo: () => void;
 }) {
   const [, mes, d] = p.dia.split("-");
   const semana = DIAS_SEMANA[diaDaSemana(p.dia)];
@@ -105,10 +105,11 @@ export function ConfirmacaoAgendamento(p: {
       {p.mostrarAniv && (
         <div className="rounded-3xl border border-border bg-card p-5 text-left text-sm">
           <p className="flex items-center gap-2 font-medium"><Cake className="h-4 w-4 text-brand" /> Ganhe um mimo no seu aniversário <span className="text-xs font-normal text-muted-foreground">(opcional)</span></p>
-          {p.anivSalvo ? <p className="mt-2 text-muted-foreground">Anotado! Vamos lembrar de você no seu dia.</p> : (
+          {p.anivSalvo ? <p className="mt-2 text-muted-foreground">Anotado! Vamos lembrar de você no seu dia. Não vamos perguntar de novo.</p> : (
             <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
               <div className="flex-1"><CampoAniversario id="aniv-pos" valor={p.anivPos} onChange={p.setAnivPos} /></div>
               <Button className="min-h-11 rounded-full" disabled={!p.anivPos || !aniversarioValido(p.anivPos.dia, p.anivPos.mes)} onClick={p.salvarAniv}>Salvar</Button>
+              <Button variant="ghost" className="min-h-11 rounded-full" onClick={p.pularAniv}>Agora não</Button>
             </div>
           )}
         </div>

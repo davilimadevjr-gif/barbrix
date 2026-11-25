@@ -4,6 +4,8 @@ import { Link } from "@tanstack/react-router";
 import { BellRing, CalendarPlus, Cake, MessageCircle, Search, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/lib/tenant";
 import { telefoneCanonico } from "@/lib/telefone";
@@ -16,7 +18,14 @@ const quando = (d: number) => (d === 0 ? "Hoje" : d === 1 ? "Amanhã" : `Em ${d}
 const zap = (tel: string, txt: string) => `https://wa.me/${telefoneCanonico(tel)}?text=${encodeURIComponent(txt)}`;
 
 export function AbaAniversariantes({ onAbrir }: { onAbrir: (c: Cliente) => void }) {
-  const { barbearia, clientes } = useTenant();
+  const { barbearia, clientes, salvarBarbearia } = useTenant();
+  const pedePagina = barbearia.aniversario_publico !== false;
+  const [salvandoOpcao, setSalvandoOpcao] = useState(false);
+  const alternarPagina = async (v: boolean) => {
+    setSalvandoOpcao(true);
+    try { await salvarBarbearia({ aniversario_publico: v }); toast.success(v ? "A página vai pedir o aniversário (só uma vez por cliente)" : "A página não pede mais o aniversário"); }
+    catch { toast.error("Não foi possível salvar."); } finally { setSalvandoOpcao(false); }
+  };
   const hoje = hojeISO(barbearia.fuso ?? FUSO_PADRAO);
   const [filtro, setFiltro] = useState<Filtro>("30");
   const [busca, setBusca] = useState("");
@@ -61,6 +70,12 @@ export function AbaAniversariantes({ onAbrir }: { onAbrir: (c: Cliente) => void 
         <p className="flex-1">{auto?.ativo ? "Mensagem automática de aniversário ligada: o cliente recebe parabéns pelo WhatsApp no dia." : "Mensagem automática de aniversário desligada. Ligue para parabenizar sem esforço."} O sino avisa os aniversários de hoje e dos próximos 3 dias.</p>
         <Button asChild size="sm" variant="outline" className="rounded-full"><Link to="/painel/clientes" search={{ aba: "automacoes" }}>Configurar</Link></Button>
       </div>
+
+      <label className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
+        <Switch checked={pedePagina} disabled={salvandoOpcao} onCheckedChange={alternarPagina} aria-label="Pedir aniversário na página de agendamento" />
+        <span><span className="block font-medium">Pedir aniversário na página de agendamento</span>
+          <span className="text-xs text-muted-foreground">{pedePagina ? "Perguntado só uma vez, depois do primeiro agendamento, e só para quem ainda não informou." : "Desligado: a página não pergunta. Você ainda pode cadastrar na ficha do cliente ou o cliente pode enviar pelo WhatsApp."}</span></span>
+      </label>
 
       <div className="rounded-2xl border border-border bg-card p-4">
         <p className="mb-3 text-sm font-medium">Aniversários por mês</p>

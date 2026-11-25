@@ -293,6 +293,7 @@ export type Database = {
       }
       barbearias: {
         Row: {
+          aniversario_publico: boolean
           antecedencia_max_dias: number
           antecedencia_min: number
           banner: string
@@ -328,6 +329,7 @@ export type Database = {
           whatsapp: string
         }
         Insert: {
+          aniversario_publico?: boolean
           antecedencia_max_dias?: number
           antecedencia_min?: number
           banner?: string
@@ -363,6 +365,7 @@ export type Database = {
           whatsapp?: string
         }
         Update: {
+          aniversario_publico?: boolean
           antecedencia_max_dias?: number
           antecedencia_min?: number
           banner?: string
@@ -2112,6 +2115,10 @@ export type Database = {
         Returns: Json
       }
       aniversariantes: { Args: { _periodo?: string }; Returns: Json }
+      aniversario_pendente_por_token: {
+        Args: { _segredo: string; _token: string }
+        Returns: boolean
+      }
       aniversario_por_token: {
         Args: { _dia: number; _mes: number; _segredo: string; _token: string }
         Returns: boolean

@@ -218,6 +218,13 @@
       "when": 1795613305145,
       "tag": "0030_aniversariantes_qualquer_ano",
       "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1795615343826,
+      "tag": "0031_aniversario_publico_opcao",
+      "breakpoints": true
     }
   ]
 }

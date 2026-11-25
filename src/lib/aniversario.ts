@@ -35,3 +35,16 @@ export function proximoAniversario(aniversario: string | null | undefined, hoje:
   const dias = Math.round((Date.parse(`${data}T00:00:00Z`) - Date.parse(`${hoje}T00:00:00Z`)) / 86400000);
   return { dias, data, dia, mes };
 }
+
+/** Lembrança no aparelho: "salvo" nunca pergunta de novo; "depois" volta a perguntar após 90 dias. */
+const DIAS_PULAR = 90;
+export function anivLembrado(slug: string, agora = Date.now()): boolean {
+  if (typeof localStorage === "undefined") return false;
+  const v = localStorage.getItem(`operah:aniv:${slug}`);
+  if (v === "salvo") return true;
+  const t = Number(v?.startsWith("depois:") ? v.slice(7) : NaN);
+  return Number.isFinite(t) && agora - t < DIAS_PULAR * 86400000;
+}
+export function lembrarAniv(slug: string, tipo: "salvo" | "depois") {
+  try { localStorage.setItem(`operah:aniv:${slug}`, tipo === "salvo" ? "salvo" : `depois:${Date.now()}`); } catch { /* modo privado */ }
+}

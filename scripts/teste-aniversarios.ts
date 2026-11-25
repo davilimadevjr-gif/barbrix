@@ -36,11 +36,18 @@ try {
   const mkAg = async (tel: string) => must(await admin.from("agendamentos").insert({ barbearia_id: A.b.id, barbeiro_id: bb.id, servico_id: s.id, cliente: "x", cliente_whatsapp: tel, status: "pendente", total: 50, inicio: ini.toISOString(), fim: new Date(+ini + 18e5).toISOString(), data_hora: ini.toISOString().slice(0, 16) }).select("id").single());
   const ag2 = await mkAg(cli[1]!.whatsapp);
   const tok = must(await admin.rpc("gerar_token_agendamento", { _id: ag2.id, _segredo: SEG } as never)) as string;
+  assert.equal(must(await admin.rpc("aniversario_pendente_por_token", { _token: tok, _segredo: SEG })), true); console.log("OK cliente sem data: página pergunta");
+  must(await admin.from("barbearias").update({ aniversario_publico: false }).eq("id", A.b.id));
+  assert.equal(must(await admin.rpc("aniversario_pendente_por_token", { _token: tok, _segredo: SEG })), false); console.log("OK opção desligada: página não pergunta");
+  assert.ok((await admin.rpc("aniversario_por_token", { _token: tok, _segredo: SEG, _dia: 15, _mes: 3 })).error); console.log("OK opção desligada: servidor recusa a data");
+  assert.ok((await client(pub).rpc("aniversario_pendente_por_token", { _token: tok, _segredo: SEG })).error); console.log("OK anônimo não consulta");
+  must(await admin.from("barbearias").update({ aniversario_publico: true }).eq("id", A.b.id));
   assert.ok((await admin.rpc("aniversario_por_token", { _token: tok, _segredo: SEG, _dia: 31, _mes: 4 })).error); console.log("OK data inválida recusada");
   assert.equal(must(await admin.rpc("aniversario_por_token", { _token: tok, _segredo: SEG, _dia: 15, _mes: 3 })), true);
   assert.equal(must(await admin.rpc("aniversario_por_token", { _token: tok, _segredo: SEG, _dia: 20, _mes: 8 })), false);
   let c2 = must(await admin.from("clientes").select("aniversario,aniversario_origem").eq("id", cli[1]!.id).single());
   assert.equal(c2.aniversario, "2000-03-15"); assert.equal(c2.aniversario_origem, "cliente"); console.log("OK página grava só se vazio e marca origem cliente");
+  assert.equal(must(await admin.rpc("aniversario_pendente_por_token", { _token: tok, _segredo: SEG })), false); console.log("OK já tem data: não pergunta de novo");
   assert.ok((await admin.rpc("aniversario_por_token", { _token: tok.slice(0, -2) + "00", _segredo: SEG, _dia: 1, _mes: 1 })).error); console.log("OK link adulterado recusado");
   assert.ok((await A.c.rpc("aniversario_por_token", { _token: tok, _segredo: SEG, _dia: 1, _mes: 1 })).error); console.log("OK navegador não chama direto");
   assert.equal(must(await admin.rpc("ia_definir_aniversario", { _barbearia_id: A.b.id, _telefone: cli[1]!.whatsapp, _dia: 20, _mes: 8 })), true);
