@@ -1,32 +1,24 @@
-# Próximos passos possíveis
+# Loja – Etapa 3
 
-Escolha uma frente para eu executar (posso fazer uma por vez).
+## O que o cliente vai ver
+- **Busca** no topo da loja (por nome ou descrição, ignora acentos) e **chips de categoria** para filtrar.
+- **Página de cada produto** (`/b/<seu-link>/loja/<produto>`): galeria de fotos, descrição completa, estoque ("Últimas 3", "Esgotado"), botão adicionar ao carrinho e produtos relacionados. Link compartilhável no WhatsApp com foto e preço.
+- **Promoção "de/por"**: preço antigo riscado, novo preço e selo "-20%", com contagem "termina em 2 dias". Ao vencer o prazo, volta sozinho ao preço normal.
+- **Selo "Mais vendido"**: nos 3 produtos com mais unidades vendidas nos últimos 90 dias (vendas reais da loja e do balcão). Opção de ordenar por "Mais vendidos", "Menor preço", "Promoções".
 
-## 1. Loja – Etapa 3 (recomendado, pronto para começar)
-- Busca e filtro por categoria na loja do cliente
-- Página própria de cada produto (fotos, descrição, estoque)
-- Promoções: preço "de/por" com prazo
-- Selo "Mais vendido" usando as vendas reais
+## O que o dono vai fazer (tela Produtos)
+- Campo **Categoria** (escolhe uma existente ou digita nova).
+- **Fotos extras** (até 5, além da principal).
+- **Promoção**: preço promocional + data de início e fim, com prévia do selo.
 
-## 2. Acesso do profissional (login próprio)
-- Convite por e-mail para cada profissional da equipe
-- Painel restrito: só a própria agenda, comissões e números
-- Já aprovado antes; falta só executar
+## Regras importantes
+- O preço cobrado no pedido é calculado no servidor: se a promoção estiver valendo naquele momento, usa o preço promocional; senão, o normal. O navegador não decide o preço.
+- Promoção precisa ser menor que o preço normal e ter data de fim depois da de início.
+- "Mais vendido" só aparece com pelo menos 1 venda real; números de vendas não são mostrados ao cliente.
 
-## 3. Loja – Etapa 4: pagamento online
-- Pagar o pedido da loja com cartão pelo Stripe já configurado
-- Depende de você confirmar que quer cobrar online
-
-## 4. Fases da expansão multi-segmento (3 a 7)
-- Fase 3: fichas extras do cliente (pet, veículo, aluno)
-- Fase 4: salas e equipamentos na agenda
-- Fase 5: ordens de serviço
-- Fase 6: aulas em grupo e recorrência
-- Fase 7: painel, financeiro e IA por segmento
-
-## 5. Pendências de configuração (feitas por você)
-- Reconectar Google Maps neste workspace
-- Publicar e validar mapa e endereço no link oficial
-
-## Sugestão
-Começar pela opção 1 (Loja Etapa 3) e depois a 2 (acesso do profissional).
+## Detalhes técnicos
+- Migração incremental em `produtos`: `categoria text default ''`, `fotos text[] default '{}'`, `preco_promocional numeric null`, `promocao_inicio/fim timestamptz null`, com CHECKs.
+- `catalogo_publico(slug)` passa a devolver categoria, fotos, preço efetivo, preço original, fim da promoção e flag `mais_vendido` (calculada no banco a partir de `pedido_itens` + vendas em agendamento).
+- Função do pedido público passa a usar o preço efetivo no servidor (snapshot de venda mantém-se).
+- Nova rota `b.$slug.loja.$produtoId.tsx` com `head()` próprio; busca/categoria/ordem via search params na loja.
+- Helpers puros em `src/lib/loja.ts` (preço efetivo, busca sem acento) com testes; `scripts/teste-produtos.ts` ganha casos de promoção vencida/ativa no pedido.
