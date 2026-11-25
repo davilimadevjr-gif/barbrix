@@ -35,7 +35,7 @@ async function processar(request: Request, env: StripeEnv) {
       break;
     }
     default:
-      console.log("Evento não tratado:", event.type);
+      console.info("Evento não tratado:", event.type);
   }
 
   await supabaseAdmin
