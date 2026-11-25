@@ -1,36 +1,92 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Gift, Search } from "lucide-react";
+import { Gift, MessageCircle, Search, Trophy } from "lucide-react";
 import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { useTenant } from "@/lib/tenant";
-import { formatarTelefone } from "@/lib/telefone";
+import { formatarTelefone, telefoneCanonico } from "@/lib/telefone";
+
+const MEDALHA = ["🥇", "🥈", "🥉"];
 
 export function Fidelidade() {
   const { barbearia, recarregar } = useTenant();
   const [salvando, setSalvando] = useState(false);
   const [busca, setBusca] = useState("");
+  const [ordem, setOrdem] = useState<"pontos" | "nome">("pontos");
   const ativa = barbearia.fidelidade_ativa ?? false;
   const { data, isPending, isError } = useQuery({
     queryKey: ["fidelidade", barbearia.id, ativa], enabled: ativa,
     queryFn: async () => { const r = await supabase.rpc("painel_fidelidade"); if (r.error) throw r.error; return r.data; },
   });
-  const lista = (data ?? []).filter(c => c.nome.toLowerCase().includes(busca.toLowerCase()) || (busca.replace(/\D/g, "") !== "" && c.whatsapp.includes(busca.replace(/\D/g, ""))));
+  const todos = useMemo(() => [...(data ?? [])].map((c) => ({ ...c, pontos: Number(c.pontos) })).sort((a, b) => b.pontos - a.pontos), [data]);
+  const comPontos = todos.filter((c) => c.pontos > 0);
+  const total = todos.reduce((s, c) => s + c.pontos, 0);
+  const max = comPontos[0]?.pontos ?? 1;
+  const q = busca.toLowerCase(); const dig = busca.replace(/\D/g, "");
+  const lista = todos.filter((c) => c.nome.toLowerCase().includes(q) || (dig !== "" && c.whatsapp.includes(dig)))
+    .sort((a, b) => (ordem === "nome" ? a.nome.localeCompare(b.nome) : b.pontos - a.pontos));
+  const zap = (c: { nome: string; whatsapp: string; pontos: number }) =>
+    `https://wa.me/${telefoneCanonico(c.whatsapp)}?text=${encodeURIComponent(`Olá, ${c.nome.split(" ")[0]}! Você já tem ${c.pontos} ${c.pontos === 1 ? "ponto" : "pontos"} no nosso programa de fidelidade em ${barbearia.nome}. Obrigado pela preferência!`)}`;
+
+  const alternar = async (v: boolean) => {
+    setSalvando(true);
+    try { const { error } = await supabase.rpc("configurar_fidelidade", { _ativa: v }); if (error) throw error; await recarregar(); toast.success(v ? "Fidelidade ativada" : "Fidelidade desativada"); }
+    catch { toast.error("Não foi possível alterar a fidelidade."); } finally { setSalvando(false); }
+  };
+
   return <section className="space-y-5">
-    <div className="flex items-center justify-between gap-4 border-b border-border pb-5">
-      <div><h2 className="flex items-center gap-2 font-display text-xl font-semibold"><Gift className="h-5 w-5 text-brand" /> Fidelidade</h2><p className="mt-1 text-sm text-muted-foreground">{ativa ? "Ativa" : "Desativada"} · 1 ponto por atendimento concluído</p></div>
-      <Switch aria-label="Ativar fidelidade" checked={ativa} disabled={salvando} onCheckedChange={async v => {
-        setSalvando(true);
-        try { const { error } = await supabase.rpc("configurar_fidelidade", { _ativa: v }); if (error) throw error; await recarregar(); toast.success(v ? "Fidelidade ativada" : "Fidelidade desativada"); } catch { toast.error("Não foi possível alterar a fidelidade."); } finally { setSalvando(false); }
-      }} />
+    <div className="flex items-start justify-between gap-4 rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+      <div className="flex gap-3">
+        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${ativa ? "bg-brand/15 text-brand" : "bg-muted text-muted-foreground"}`}><Gift className="h-5 w-5" /></span>
+        <div>
+          <h2 className="font-display text-lg font-semibold">Programa de fidelidade · {ativa ? "Ativo" : "Desativado"}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Cada atendimento concluído vale 1 ponto. Desativar só esconde a fidelidade: o histórico continua salvo.</p>
+        </div>
+      </div>
+      <Switch aria-label="Ativar fidelidade" checked={ativa} disabled={salvando} onCheckedChange={alternar} />
     </div>
-    {!ativa ? <div className="py-10 text-center text-muted-foreground"><Gift className="mx-auto mb-3 h-9 w-9" /><p>Fidelidade desativada</p><p className="mt-1 text-sm">O histórico dos clientes permanece salvo.</p></div> : <>
-      <div className="grid gap-4 sm:grid-cols-2"><div className="rounded-lg border border-border bg-card p-5"><p className="text-sm text-muted-foreground">Pontos dos clientes</p><p className="mt-2 font-display text-3xl font-semibold">{(data ?? []).reduce((s, c) => s + Number(c.pontos), 0)}</p></div><div className="rounded-lg border border-border bg-card p-5"><p className="text-sm text-muted-foreground">Clientes com pontos</p><p className="mt-2 font-display text-3xl font-semibold">{(data ?? []).filter(c => Number(c.pontos) > 0).length}</p></div></div>
-      <p className="text-xs text-muted-foreground">Atendimentos concluídos desde a primeira ativação. Desativar oculta a fidelidade sem apagar o histórico.</p>
-      <div className="relative max-w-md"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar clientes na fidelidade" placeholder="Nome ou WhatsApp" value={busca} onChange={e => setBusca(e.target.value)} className="pl-9" /></div>
-      {isError ? <p role="alert" className="text-destructive">Não foi possível carregar os pontos.</p> : isPending ? <p role="status">Carregando pontos...</p> : <div className="overflow-x-auto rounded-lg border border-border"><table className="w-full text-sm"><thead className="bg-muted text-left"><tr><th className="p-4">Cliente</th><th className="p-4 text-right">Pontos</th></tr></thead><tbody className="divide-y divide-border">{lista.map(c => <tr key={c.cliente_id}><td className="p-4"><p className="font-medium">{c.nome}</p><p className="text-xs text-muted-foreground">{formatarTelefone(c.whatsapp)}</p></td><td className="p-4 text-right font-semibold text-brand">{c.pontos}</td></tr>)}{!lista.length && <tr><td colSpan={2} className="p-8 text-center text-muted-foreground">Nenhum cliente encontrado.</td></tr>}</tbody></table></div>}
+
+    {!ativa ? <div className="rounded-2xl border border-dashed border-border py-12 text-center text-muted-foreground"><Gift className="mx-auto mb-3 h-9 w-9" /><p className="font-medium text-foreground">Recompense quem volta sempre</p><p className="mt-1 text-sm">Ative para ver os pontos de cada cliente.</p><Button className="mt-4 rounded-full" disabled={salvando} onClick={() => alternar(true)}>Ativar fidelidade</Button></div> : isError ? <p role="alert" className="text-destructive">Não foi possível carregar os pontos.</p> : isPending ? <p role="status" className="text-muted-foreground">Carregando pontos...</p> : <>
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[["Pontos distribuídos", String(total)], ["Clientes com pontos", String(comPontos.length)], ["Média por cliente", comPontos.length ? (total / comPontos.length).toFixed(1).replace(".", ",") : "0"], ["Cliente destaque", comPontos[0] ? `${comPontos[0].nome.split(" ")[0]} · ${comPontos[0].pontos}` : "—"]].map(([t, v]) => (
+          <div key={t} className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]"><p className="text-xs text-muted-foreground">{t}</p><p className="mt-1 truncate font-display text-xl font-bold">{v}</p></div>
+        ))}
+      </div>
+
+      {comPontos.length > 0 && <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
+        <p className="mb-3 flex items-center gap-2 font-medium"><Trophy className="h-4 w-4 text-brand" /> Top 10</p>
+        <ol className="space-y-2.5">
+          {comPontos.slice(0, 10).map((c, i) => (
+            <li key={c.cliente_id} className="flex items-center gap-3 text-sm">
+              <span className="w-6 text-center">{MEDALHA[i] ?? <span className="text-muted-foreground">{i + 1}</span>}</span>
+              <div className="min-w-0 flex-1">
+                <div className="flex justify-between gap-2"><span className="truncate font-medium">{c.nome}</span><span className="font-semibold text-brand">{c.pontos}</span></div>
+                <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand" style={{ width: `${(c.pontos / max) * 100}%` }} /></div>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>}
+
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <div className="relative flex-1 sm:max-w-md"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar clientes na fidelidade" placeholder="Nome ou WhatsApp" value={busca} onChange={(e) => setBusca(e.target.value)} className="pl-9" /></div>
+        <select aria-label="Ordenar fidelidade" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}>
+          <option value="pontos">Mais pontos</option><option value="nome">Nome</option>
+        </select>
+      </div>
+      <ul className="divide-y divide-border rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
+        {lista.map((c) => (
+          <li key={c.cliente_id} className="flex items-center gap-3 px-4 py-3">
+            <div className="min-w-0 flex-1"><p className="truncate font-medium">{c.nome}</p><p className="text-xs text-muted-foreground">{formatarTelefone(c.whatsapp)}</p></div>
+            <span className="rounded-full bg-brand/10 px-2.5 py-1 text-sm font-semibold text-brand">{c.pontos} pts</span>
+            {c.whatsapp && <Button size="icon" variant="ghost" aria-label={`Avisar ${c.nome} dos pontos`} asChild><a href={zap(c)} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /></a></Button>}
+          </li>
+        ))}
+        {!lista.length && <li className="p-8 text-center text-muted-foreground">Nenhum cliente encontrado.</li>}
+      </ul>
     </>}
   </section>;
 }

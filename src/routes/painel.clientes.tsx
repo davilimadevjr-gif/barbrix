@@ -1,7 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Download, MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
+import { Cake, Download, Gift, MessageCircle, Pencil, Plus, Send, Settings2, SlidersHorizontal, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
@@ -66,6 +66,8 @@ function Clientes() {
   const [aberto, setAberto] = useState(false);
   const [excluir, setExcluir] = useState<Cliente | null>(null);
   const [ficha, setFicha] = useState<Cliente | null>(null);
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const [configAberta, setConfigAberta] = useState(false);
   const [limites, setLimites] = useState({ a: b.recencia_ativo_dias ?? 30, r: b.recencia_risco_dias ?? 60 });
 
   const { data: metricas, refetch } = useQuery({
@@ -81,6 +83,28 @@ function Clientes() {
     queryFn: async () => (await supabase.rpc("clientes_resumo", { _barbearia_id: barbearia.id, _inicio: periodo.inicio, _fim: periodo.fim })).data as Record<string, number | null> | null,
   });
 
+  const { data: historico } = useQuery({
+    queryKey: ["cliente_historico", ficha?.id], enabled: !!ficha,
+    queryFn: async () => {
+      const { data } = await supabase.from("agendamentos").select("id, inicio, total, status, servicos(nome), barbeiros(nome)")
+        .eq("barbearia_id", barbearia.id).eq("cliente_whatsapp", ficha!.whatsapp).order("inicio", { ascending: false }).limit(8);
+      return (data ?? []).map((x) => ({ id: x.id, inicio: x.inicio, total: x.total, status: x.status,
+        servico: (x.servicos as { nome: string } | null)?.nome ?? null, barbeiro: (x.barbeiros as { nome: string } | null)?.nome ?? null }));
+    },
+  });
+  const contagem = useMemo(() => {
+    const r: Record<string, number> = { todos: clientes.length, aniversario: 0 };
+    for (const c of clientes) {
+      const k = metricas?.get(c.id)?.status_recencia ?? "sem_visitas"; r[k] = (r[k] ?? 0) + 1;
+      if (c.aniversario && c.aniversario.slice(5, 7) === hoje.slice(5, 7)) r["aniversario"]!++;
+    }
+    return r;
+  }, [clientes, metricas, hoje]);
+  const anivSemana = (a: string | null | undefined) => {
+    if (!a) return false;
+    for (let i = 0; i < 7; i++) if (somarDias(hoje, i).slice(5) === a.slice(5)) return true;
+    return false;
+  };
   const fmtData = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString("pt-BR", { timeZone: fuso }) : "—");
   const lista = useMemo(() => {
     const q = busca.toLowerCase().trim();
@@ -88,7 +112,7 @@ function Clientes() {
     return clientes
       .map((c) => ({ c, m: metricas?.get(c.id) }))
       .filter(({ c }) => !q || c.nome.toLowerCase().includes(q) || (dig !== "" && c.whatsapp.includes(telefoneCanonico(busca).slice(-8) || dig)))
-      .filter(({ m }) => fStatus === "todos" || (m?.status_recencia ?? "sem_visitas") === fStatus)
+      .filter(({ c, m }) => fStatus === "todos" || (fStatus === "aniversario" ? !!c.aniversario && c.aniversario.slice(5, 7) === hoje.slice(5, 7) : (m?.status_recencia ?? "sem_visitas") === fStatus))
       .filter(({ m }) => fBarbeiro === "todos" || (m?.barbeiros ?? []).includes(fBarbeiro))
       .filter(({ m }) => {
         if (!fPeriodo) return true;
@@ -129,61 +153,95 @@ function Clientes() {
         }
       />
       <Tabs defaultValue="lista">
-        <TabsList className="mb-5">
-          <TabsTrigger value="lista">Clientes</TabsTrigger>
-          <TabsTrigger value="automacoes">Mensagens automáticas</TabsTrigger>
-          <TabsTrigger value="fidelidade">Fidelidade</TabsTrigger>
+        <TabsList className="mb-5 grid h-auto w-full grid-cols-3 sm:inline-flex sm:w-auto">
+          <TabsTrigger value="lista" className="gap-1.5 text-xs sm:text-sm"><Users className="h-4 w-4" /> Clientes</TabsTrigger>
+          <TabsTrigger value="automacoes" className="gap-1.5 text-xs sm:text-sm"><Send className="h-4 w-4" /> <span className="sm:hidden">Mensagens</span><span className="hidden sm:inline">Mensagens automáticas</span></TabsTrigger>
+          <TabsTrigger value="fidelidade" className="gap-1.5 text-xs sm:text-sm"><Gift className="h-4 w-4" /> Fidelidade</TabsTrigger>
         </TabsList>
         <TabsContent value="lista" className="space-y-5">
-          <div className="flex flex-wrap items-end gap-3">
-            <Campo label="De"><Input type="date" value={periodo.inicio} max={periodo.fim} onChange={(e) => setPeriodo((p) => ({ ...p, inicio: e.target.value }))} /></Campo>
-            <Campo label="Até"><Input type="date" value={periodo.fim} min={periodo.inicio} onChange={(e) => setPeriodo((p) => ({ ...p, fim: e.target.value }))} /></Campo>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div className="flex flex-wrap items-end gap-3">
+              <Campo label="De"><Input type="date" value={periodo.inicio} max={periodo.fim} onChange={(e) => setPeriodo((p) => ({ ...p, inicio: e.target.value }))} /></Campo>
+              <Campo label="Até"><Input type="date" value={periodo.fim} min={periodo.inicio} onChange={(e) => setPeriodo((p) => ({ ...p, fim: e.target.value }))} /></Campo>
+            </div>
+            <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setConfigAberta(true)}><Settings2 className="mr-1.5 h-4 w-4" /> Limites de recência</Button>
           </div>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-            {[
-              ["Novos x recorrentes", `${resumo?.["novos"] ?? 0} / ${resumo?.["recorrentes"] ?? 0}`],
-              ["Retorno 30/60/90 dias", `${pct(resumo?.["retorno_30"])} · ${pct(resumo?.["retorno_60"])} · ${pct(resumo?.["retorno_90"])}`],
-              ["Em risco", String(resumo?.["em_risco"] ?? 0)],
-              ["Inativos", String(resumo?.["inativos"] ?? 0)],
-              ["Valor médio por cliente", brl(Number(resumo?.["valor_medio_cliente"] ?? 0))],
-              ["Taxa de falta", pct(resumo?.["taxa_falta"])],
-            ].map(([t, v]) => (
-              <div key={t} className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
-                <p className="text-xs text-muted-foreground">{t}</p>
-                <p className="mt-1 font-display text-lg font-bold">{v}</p>
-              </div>
+            {([
+              ["Novos x recorrentes", `${resumo?.["novos"] ?? 0} / ${resumo?.["recorrentes"] ?? 0}`, null],
+              ["Retorno 30/60/90 dias", `${pct(resumo?.["retorno_30"])} · ${pct(resumo?.["retorno_60"])} · ${pct(resumo?.["retorno_90"])}`, null],
+              ["Em risco", String(resumo?.["em_risco"] ?? 0), "em_risco"],
+              ["Inativos", String(resumo?.["inativos"] ?? 0), "inativo"],
+              ["Valor médio por cliente", brl(Number(resumo?.["valor_medio_cliente"] ?? 0)), null],
+              ["Taxa de falta", pct(resumo?.["taxa_falta"]), null],
+            ] as const).map(([t, v, f]) => {
+              const corpo = (<><p className="text-xs text-muted-foreground">{t}</p><p className="mt-1 font-display text-lg font-bold">{v}</p>{f && <p className="mt-1 text-[11px] text-brand">Ver clientes →</p>}</>);
+              return f ? (
+                <button key={t} type="button" onClick={() => setFStatus(f)} className={`rounded-2xl border bg-card p-4 text-left shadow-[var(--shadow-soft)] transition hover:border-brand ${fStatus === f ? "border-brand" : "border-border"}`}>{corpo}</button>
+              ) : <div key={t} className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">{corpo}</div>;
+            })}
+          </div>
+
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+            {[["todos", "Todos"], ["ativo", "Ativos"], ["em_risco", "Em risco"], ["inativo", "Inativos"], ["sem_visitas", "Sem visitas"], ["aniversario", "Aniversariantes do mês"]].map(([k, t]) => (
+              <button key={k} type="button" onClick={() => setFStatus(k!)} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${fStatus === k ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:bg-muted"}`}>
+                {k === "aniversario" && <Cake className="mr-1 inline h-3.5 w-3.5" />}{t} <span className="opacity-60">{contagem[k!] ?? 0}</span>
+              </button>
             ))}
           </div>
 
-          <div className="flex flex-wrap items-end gap-3">
+          <div className="flex items-center gap-2">
             <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome ou WhatsApp..." className="w-full sm:max-w-xs" />
-            <select aria-label="Status" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={fStatus} onChange={(e) => setFStatus(e.target.value)}>
-              <option value="todos">Todos os status</option>
-              {Object.entries(ROTULO).map(([k, v]) => <option key={k} value={k}>{v.t}</option>)}
-            </select>
-            <select aria-label={cap(tt.profissional)} className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
+            <Button variant="outline" size="icon" className="shrink-0 rounded-full md:hidden" aria-label="Filtros" onClick={() => setFiltrosAbertos(true)}><SlidersHorizontal className="h-4 w-4" /></Button>
+            <div className="hidden flex-wrap items-center gap-3 md:flex">
+              <select aria-label={cap(tt.profissional)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
               <option value="todos">Todos os profissionais</option>
               {barbeiros.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
             </select>
-            <select aria-label="Ordenar" className="h-10 rounded-md border border-input bg-background px-3 text-sm" value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}>
-              <option value="ultima">Última visita</option>
-              <option value="gasto">Total gasto</option>
-              <option value="nome">Nome</option>
+            <select aria-label="Ordenar" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}>
+              <option value="ultima">Ordenar: última visita</option>
+              <option value="gasto">Ordenar: total gasto</option>
+              <option value="nome">Ordenar: nome</option>
             </select>
             <label className="flex items-center gap-2 text-sm">
               <input type="checkbox" checked={fPeriodo} onChange={(e) => setFPeriodo(e.target.checked)} /> Só quem veio no período
             </label>
-            <Button variant="outline" className="rounded-full" onClick={exportarCSV}><Download className="mr-1.5 h-4 w-4" /> CSV</Button>
+              <Button variant="outline" className="rounded-full" onClick={exportarCSV}><Download className="mr-1.5 h-4 w-4" /> CSV</Button>
+            </div>
           </div>
+          <p className="text-xs text-muted-foreground">{lista.length} {lista.length === 1 ? "cliente" : "clientes"}</p>
 
-          <div className="overflow-x-auto rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)]">
-            <table className="w-full min-w-[640px] text-sm">
+          <ul className="space-y-2 md:hidden">
+            {lista.map(({ c, m }) => {
+              const st = ROTULO[m?.status_recencia ?? "sem_visitas"]!;
+              return (
+                <li key={c.id} className="flex items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-[var(--shadow-soft)]" onClick={() => setFicha(c)}>
+                  <Avatar nome={c.nome} />
+                  <div className="min-w-0 flex-1">
+                    <p className="flex items-center gap-1 truncate font-medium">{c.nome}{anivSemana(c.aniversario) && <Cake className="h-3.5 w-3.5 text-brand" aria-label="Aniversário esta semana" />}</p>
+                    <p className="truncate text-xs text-muted-foreground">{m?.ultima_visita ? `há ${m.dias_sem_vir} dias` : "Sem visitas"} · {brl(m?.gasto ?? 0)}</p>
+                    <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] ${st.c}`}>{st.t}</span>
+                  </div>
+                  <div className="flex shrink-0 gap-1" onClick={(e) => e.stopPropagation()}>
+                    <Button size="icon" variant="ghost" aria-label={`Mensagem para ${c.nome}`} asChild>
+                      <a href={`https://wa.me/${telefoneCanonico(c.whatsapp)}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /></a>
+                    </Button>
+                    <Button size="icon" variant="ghost" aria-label={`Editar ${c.nome}`} onClick={() => { setEditando(c); setAberto(true); }}><Pencil className="h-4 w-4" /></Button>
+                  </div>
+                </li>
+              );
+            })}
+            {lista.length === 0 && <li className="rounded-2xl border border-dashed border-border py-10 text-center text-sm text-muted-foreground">Nenhum cliente encontrado.</li>}
+          </ul>
+
+          <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card shadow-[var(--shadow-soft)] md:block">
+            <table className="w-full text-sm">
               <thead className="bg-muted/60 text-left text-muted-foreground">
                 <tr>
                   <th className="px-5 py-3 font-medium">Cliente</th>
                   <th className="px-5 py-3 font-medium">Última visita</th>
                   <th className="px-5 py-3 font-medium">Status</th>
-                  <th className="hidden px-5 py-3 font-medium md:table-cell">Visitas</th>
+                  <th className="px-5 py-3 font-medium">Visitas</th>
                   <th className="px-5 py-3 text-right font-medium">Total gasto</th>
                   <th />
                 </tr>
@@ -193,17 +251,22 @@ function Clientes() {
                   const st = ROTULO[m?.status_recencia ?? "sem_visitas"]!;
                   return (
                     <tr key={c.id} className="cursor-pointer hover:bg-muted/30" onClick={() => setFicha(c)}>
-                      <td className="px-5 py-4">
-                        <p className="font-medium">{c.nome}</p>
-                        <p className="text-xs text-muted-foreground">{formatarTelefone(c.whatsapp)}{c.optout ? " · não recebe mensagens" : ""}</p>
+                      <td className="px-5 py-3">
+                        <div className="flex items-center gap-3">
+                          <Avatar nome={c.nome} />
+                          <div>
+                            <p className="flex items-center gap-1 font-medium">{c.nome}{anivSemana(c.aniversario) && <Cake className="h-3.5 w-3.5 text-brand" aria-label="Aniversário esta semana" />}</p>
+                            <p className="text-xs text-muted-foreground">{formatarTelefone(c.whatsapp)}{c.optout ? " · não recebe mensagens" : ""}</p>
+                          </div>
+                        </div>
                       </td>
-                      <td className="px-5 py-4">
+                      <td className="px-5 py-3">
                         {m?.ultima_visita ? (<><p>{fmtData(m.ultima_visita)}</p><p className="text-xs text-muted-foreground">há {m.dias_sem_vir} dias</p></>) : <span className="text-muted-foreground">Sem visitas</span>}
                       </td>
-                      <td className="px-5 py-4"><span className={`rounded-full px-2.5 py-1 text-xs ${st.c}`}>{st.t}</span></td>
-                      <td className="hidden px-5 py-4 md:table-cell">{m?.visitas ?? 0}</td>
-                      <td className="px-5 py-4 text-right">{brl(m?.gasto ?? 0)}</td>
-                      <td className="px-3 py-4" onClick={(e) => e.stopPropagation()}>
+                      <td className="px-5 py-3"><span className={`rounded-full px-2.5 py-1 text-xs ${st.c}`}>{st.t}</span></td>
+                      <td className="px-5 py-3">{m?.visitas ?? 0}</td>
+                      <td className="px-5 py-3 text-right">{brl(m?.gasto ?? 0)}</td>
+                      <td className="px-3 py-3" onClick={(e) => e.stopPropagation()}>
                         <div className="flex justify-end gap-1">
                           <Button size="icon" variant="ghost" aria-label={`Mensagem para ${c.nome}`} asChild>
                             <a href={`https://wa.me/${telefoneCanonico(c.whatsapp)}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-4 w-4" /></a>
@@ -221,20 +284,6 @@ function Clientes() {
               </tbody>
             </table>
           </div>
-
-          <div className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4 text-sm">
-            <p className="w-full text-muted-foreground">Limites de recência (dias desde a última visita concluída)</p>
-            <Campo label="Ativo até"><Input type="number" min={1} value={limites.a} onChange={(e) => setLimites((l) => ({ ...l, a: Number(e.target.value) || 1 }))} /></Campo>
-            <Campo label="Em risco até"><Input type="number" min={2} value={limites.r} onChange={(e) => setLimites((l) => ({ ...l, r: Number(e.target.value) || 2 }))} /></Campo>
-            <Button variant="outline" className="rounded-full" onClick={async () => {
-              if (limites.r <= limites.a) { toast.error("“Em risco até” precisa ser maior que “Ativo até”."); return; }
-              try {
-                await salvarBarbearia({ recencia_ativo_dias: limites.a, recencia_risco_dias: limites.r } as never);
-                await refetch();
-                toast.success("Limites salvos");
-              } catch { toast.error("Não foi possível salvar."); }
-            }}>Salvar limites</Button>
-          </div>
         </TabsContent>
         <TabsContent value="automacoes">
           <Automacoes barbeariaId={barbearia.id} fuso={fuso} />
@@ -242,12 +291,65 @@ function Clientes() {
         <TabsContent value="fidelidade"><Fidelidade /></TabsContent>
       </Tabs>
 
+      <Sheet open={filtrosAbertos} onOpenChange={setFiltrosAbertos}>
+        <SheetContent side="bottom" className="rounded-t-2xl">
+          <SheetHeader><SheetTitle>Filtros</SheetTitle></SheetHeader>
+          <div className="mt-4 space-y-3">
+            <select aria-label={cap(tt.profissional)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
+              <option value="todos">Todos os profissionais</option>
+              {barbeiros.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
+            </select>
+            <select aria-label="Ordenar" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}>
+              <option value="ultima">Ordenar: última visita</option>
+              <option value="gasto">Ordenar: total gasto</option>
+              <option value="nome">Ordenar: nome</option>
+            </select>
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={fPeriodo} onChange={(e) => setFPeriodo(e.target.checked)} /> Só quem veio no período
+            </label>
+            <Button variant="outline" className="w-full rounded-full" onClick={exportarCSV}><Download className="mr-1.5 h-4 w-4" /> Exportar CSV</Button>
+            <Button className="w-full rounded-full" onClick={() => setFiltrosAbertos(false)}>Ver {lista.length} clientes</Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      <Sheet open={configAberta} onOpenChange={setConfigAberta}>
+        <SheetContent className="w-full sm:max-w-sm">
+          <SheetHeader><SheetTitle>Limites de recência</SheetTitle></SheetHeader>
+          <div className="mt-4 space-y-3 text-sm">
+            <p className="text-muted-foreground">Dias desde a última visita concluída para definir o status do cliente.</p>
+            <Campo label="Ativo até (dias)"><Input type="number" min={1} value={limites.a} onChange={(e) => setLimites((l) => ({ ...l, a: Number(e.target.value) || 1 }))} /></Campo>
+            <Campo label="Em risco até (dias)"><Input type="number" min={2} value={limites.r} onChange={(e) => setLimites((l) => ({ ...l, r: Number(e.target.value) || 2 }))} /></Campo>
+            <p className="text-xs text-muted-foreground">Acima disso, o cliente é considerado inativo.</p>
+            <Button className="w-full rounded-full" onClick={async () => {
+              if (limites.r <= limites.a) { toast.error("“Em risco até” precisa ser maior que “Ativo até”."); return; }
+              try {
+                await salvarBarbearia({ recencia_ativo_dias: limites.a, recencia_risco_dias: limites.r } as never);
+                await refetch();
+                toast.success("Limites salvos"); setConfigAberta(false);
+              } catch { toast.error("Não foi possível salvar."); }
+            }}>Salvar limites</Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
       <Sheet open={!!ficha} onOpenChange={(v) => !v && setFicha(null)}>
         <SheetContent className="w-full overflow-y-auto sm:max-w-md">
           <SheetHeader><SheetTitle>{ficha?.nome}</SheetTitle></SheetHeader>
           {ficha && (
             <div className="mt-4 space-y-4 text-sm">
-              <p className="text-muted-foreground">{formatarTelefone(ficha.whatsapp)}</p>
+              <div className="flex items-center gap-3">
+                <Avatar nome={ficha.nome} grande />
+                <div className="min-w-0">
+                  <p className="text-muted-foreground">{formatarTelefone(ficha.whatsapp)}</p>
+                  <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs ${ROTULO[m?.status_recencia ?? "sem_visitas"]!.c}`}>{ROTULO[m?.status_recencia ?? "sem_visitas"]!.t}</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                <Button variant="outline" size="sm" className="rounded-full" asChild><a href={`https://wa.me/${telefoneCanonico(ficha.whatsapp)}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-1 h-4 w-4" /> WhatsApp</a></Button>
+                <Button variant="outline" size="sm" className="rounded-full" asChild><Link to="/painel/agenda">Agendar</Link></Button>
+                <Button variant="outline" size="sm" className="rounded-full" onClick={() => { setEditando(ficha); setAberto(true); }}><Pencil className="mr-1 h-4 w-4" /> Editar</Button>
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 {[
                   ["Visitas", String(m?.visitas ?? 0)],
@@ -268,6 +370,19 @@ function Clientes() {
                     <p className="mt-0.5 font-medium">{v}</p>
                   </div>
                 ))}
+              </div>
+              <div>
+                <p className="mb-2 font-medium">Últimas visitas</p>
+                <ul className="space-y-2 border-l border-border pl-4">
+                  {(historico ?? []).map((h) => (
+                    <li key={h.id} className="relative">
+                      <span className="absolute -left-[21px] top-1.5 h-2.5 w-2.5 rounded-full bg-brand" />
+                      <p className="font-medium">{h.servico ?? "Atendimento"} · {brl(Number(h.total))}</p>
+                      <p className="text-xs text-muted-foreground">{fmtData(h.inicio)}{h.barbeiro ? ` · ${h.barbeiro}` : ""} · {h.status}</p>
+                    </li>
+                  ))}
+                  {historico && !historico.length && <li className="text-xs text-muted-foreground">Nenhum atendimento ainda.</li>}
+                </ul>
               </div>
               <p className="text-xs text-muted-foreground">O total gasto soma serviços e produtos dos atendimentos concluídos.</p>
             </div>
@@ -324,4 +439,10 @@ function Clientes() {
       />
     </>
   );
+}
+
+const CORES = ["bg-brand/15 text-brand", "bg-success/15 text-foreground", "bg-warning/20 text-foreground", "bg-muted text-foreground", "bg-destructive/10 text-destructive"];
+function Avatar({ nome, grande }: { nome: string; grande?: boolean }) {
+  const i = [...nome].reduce((s, ch) => s + ch.charCodeAt(0), 0) % CORES.length;
+  return <span className={`flex shrink-0 items-center justify-center rounded-full font-semibold ${CORES[i]} ${grande ? "h-12 w-12 text-lg" : "h-9 w-9 text-sm"}`}>{nome.trim().charAt(0).toUpperCase() || "?"}</span>;
 }
