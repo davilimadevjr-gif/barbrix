@@ -33,7 +33,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Sistema de agendamento multi-tenant para estabelecimentos: agenda online, vitrine dos profissionais e loja de produtos no mesmo fluxo. A partir de R$40/mês no plano anual.",
+          "Sistema de agendamento multi-tenant para estabelecimentos: agenda online, vitrine dos profissionais e loja de produtos no mesmo fluxo. R$60 por mês, com todas as funções.",
       },
       { property: "og:title", content: "Operah — Agenda + loja para estabelecimentos" },
       {
@@ -148,7 +148,7 @@ function Landing() {
           </h1>
           <p className="mt-5 max-w-lg text-base text-muted-foreground md:text-lg">
             Página exclusiva com a sua marca, vitrine dos profissionais e venda de produtos
-            dentro do agendamento. Tudo por R$50 por mês.
+            dentro do agendamento. Tudo por R$60 por mês.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button asChild size="lg" className="rounded-full">

@@ -161,13 +161,13 @@ export const iniciarCheckout = createServerFn({ method: "POST" })
 
 async function configuracaoPortal(stripe: ReturnType<typeof createStripeClient>) {
   const lista = await stripe.billingPortal.configurations.list({ active: true, limit: 100 });
-  const existente = lista.data.find((c) => c.metadata?.["barbrix"] === "3");
+  const existente = lista.data.find((c) => c.metadata?.["barbrix"] === "4");
   if (existente) return existente.id;
   const precos = await Promise.all(LISTA_PERIODOS.map((p) => precoDoPeriodo(stripe, p.id)));
   const prices = { data: precos };
   const prod = (p: (typeof prices.data)[number]) => (typeof p.product === "string" ? p.product : p.product.id);
   const conf = await stripe.billingPortal.configurations.create({
-    metadata: { barbrix: "3" },
+    metadata: { barbrix: "4" },
     features: {
       invoice_history: { enabled: true },
       payment_method_update: { enabled: true },

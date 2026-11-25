@@ -171,14 +171,14 @@ function Assinatura() {
     faixa = {
       tom: "border-brand bg-brand-soft",
       titulo: "Falta só o pagamento",
-      texto: "Escolha como pagar abaixo para liberar seu painel e sua página de agendamento. No anual você paga R$ 40 por mês.",
+      texto: "Escolha como pagar abaixo para liberar seu painel e sua página de agendamento. Mensal R$ 60 ou anual R$ 720, com as mesmas funções.",
     };
   }
 
   const faq: [string, string][] = [
     ["Como cancelo?", "Aqui mesmo, em “Cancelar assinatura”. Você mantém o acesso até o fim do período já pago."],
     ["O que acontece com meus dados?", "Nada é apagado. Sem assinatura, o painel fica em modo leitura e a página pública fica indisponível até você voltar."],
-    ["Muda alguma função entre mensal, bimestral e anual?", "Não. Todos os períodos têm todas as funções; só muda o valor e a frequência da cobrança."],
+    ["Muda alguma função entre mensal e anual?", "Não. Os dois têm todas as funções; só muda a frequência da cobrança."],
     ["Posso trocar o período?", "Sim, a qualquer momento. A troca vale na hora e a diferença é ajustada na próxima fatura."],
     ["Quais formas de pagamento?", "Cartão de crédito, com pagamento seguro processado pelo Stripe."],
   ];

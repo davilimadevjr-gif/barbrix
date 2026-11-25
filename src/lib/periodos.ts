@@ -14,14 +14,24 @@ export interface InfoPeriodo {
 }
 
 export const PERIODOS: Record<Periodo, InfoPeriodo> = {
-  mensal: { id: "mensal", nome: "Mensal", lookup: "operah_mensal_brl", total: 50, meses: 1, intervalo: "month", intervaloQtd: 1, descontoPct: 0 },
+  mensal: { id: "mensal", nome: "Mensal", lookup: "operah_mensal_brl_v2", total: 60, meses: 1, intervalo: "month", intervaloQtd: 1, descontoPct: 0 },
+  // Legado: não é mais vendido; só exibe assinantes antigos.
   bimestral: { id: "bimestral", nome: "Bimestral", lookup: "operah_bimestral_brl", total: 90, meses: 2, intervalo: "month", intervaloQtd: 2, descontoPct: 10 },
-  anual: { id: "anual", nome: "Anual", lookup: "operah_anual_brl", total: 480, meses: 12, intervalo: "year", intervaloQtd: 1, descontoPct: 20 },
+  anual: { id: "anual", nome: "Anual", lookup: "operah_anual_brl_v2", total: 720, meses: 12, intervalo: "year", intervaloQtd: 1, descontoPct: 0 },
 };
 
-export const LISTA_PERIODOS: InfoPeriodo[] = [PERIODOS.mensal, PERIODOS.bimestral, PERIODOS.anual];
+/** Períodos à venda. */
+export const LISTA_PERIODOS: InfoPeriodo[] = [PERIODOS.mensal, PERIODOS.anual];
 
-export const isPeriodo = (v: unknown): v is Periodo => v === "mensal" || v === "bimestral" || v === "anual";
+/** Períodos aceitos em novo checkout. */
+export const isPeriodo = (v: unknown): v is Periodo => v === "mensal" || v === "anual";
+
+/** Preços antigos que continuam valendo para quem já assina. */
+const LOOKUPS_ANTIGOS: Record<string, Periodo> = {
+  operah_mensal_brl: "mensal",
+  operah_bimestral_brl: "bimestral",
+  operah_anual_brl: "anual",
+};
 
 export const porMes = (p: InfoPeriodo) => p.total / p.meses;
 export const economia = (p: InfoPeriodo) => PERIODOS.mensal.total * p.meses - p.total;
@@ -29,18 +39,16 @@ export const economia = (p: InfoPeriodo) => PERIODOS.mensal.total * p.meses - p.
 /** Período de um preço do Stripe; preços antigos (Mensal/Pro) contam como mensal. */
 export function periodoDoLookup(lookup: string | null | undefined): Periodo {
   const p = LISTA_PERIODOS.find((x) => x.lookup === lookup);
-  return p?.id ?? "mensal";
+  return p?.id ?? (lookup ? LOOKUPS_ANTIGOS[lookup] : undefined) ?? "mensal";
 }
 
-export const FUNCOES_PLANO = [
-  "Agenda ilimitada e página de agendamento",
-  "Profissionais ilimitados",
-  "Loja, pedidos e estoque",
-  "Financeiro, relatórios e estatísticas",
-  "Comissões automáticas",
-  "Clientes, fidelidade e aniversariantes",
-  "Cartões, pacotes e assinaturas",
-  "Atendente IA no WhatsApp",
-  "Várias unidades",
-  "Suporte por WhatsApp",
+export const GRUPOS_FUNCOES: { titulo: string; itens: string[] }[] = [
+  { titulo: "Agenda e atendimento", itens: ["Agenda ilimitada", "Página de agendamento com sua marca", "Lembretes automáticos", "Profissionais ilimitados"] },
+  { titulo: "Vendas", itens: ["Loja, pedidos e estoque", "Cartões, pacotes e assinaturas para clientes"] },
+  { titulo: "Clientes", itens: ["Cadastro e histórico", "Fidelidade com pontos e resgates", "Aniversariantes"] },
+  { titulo: "Gestão", itens: ["Financeiro e relatórios", "Comissões automáticas", "Várias unidades"] },
+  { titulo: "WhatsApp e IA", itens: ["Atendente IA no WhatsApp", "Mensagens automáticas"] },
+  { titulo: "Suporte", itens: ["Atendimento por WhatsApp"] },
 ];
+
+export const FUNCOES_PLANO = GRUPOS_FUNCOES.flatMap((g) => g.itens);
