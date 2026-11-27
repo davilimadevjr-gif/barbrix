@@ -14,6 +14,7 @@ export function UploadFoto({
   pasta,
   label = "Foto",
   formato = "quadrada",
+  compacto = false,
   onChange,
 }: {
   name?: string;
@@ -21,6 +22,7 @@ export function UploadFoto({
   pasta: string;
   label?: string;
   formato?: "quadrada" | "larga";
+  compacto?: boolean;
   onChange?: (url: string) => void;
 }) {
   const [url, setUrl] = useState(valor ?? "");
@@ -43,11 +45,11 @@ export function UploadFoto({
   };
 
   return (
-    <div className="space-y-1.5">
+    <div className="min-w-0 space-y-1.5">
       <label className="flex items-center gap-1.5 text-sm font-medium">
-        <ImagePlus className="h-4 w-4" /> {label}
+        <ImagePlus className="h-4 w-4 shrink-0" /> {label}
       </label>
-      <div className="flex items-center gap-3">
+      <div className={compacto ? "grid min-w-0 justify-items-start gap-2" : "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3"}>
         <div
           className={`shrink-0 overflow-hidden rounded-xl border border-border bg-muted ${
             formato === "larga" ? "h-16 w-28" : "h-16 w-16"
@@ -64,7 +66,8 @@ export function UploadFoto({
         <Button
           type="button"
           variant="outline"
-          className="min-h-11 rounded-full"
+          className={`h-auto min-h-11 min-w-0 max-w-full whitespace-normal rounded-full px-3 py-2 ${compacto ? "w-full" : "w-fit"}`}
+          aria-label={`${url ? "Trocar foto" : "Escolher foto"}: ${label}`}
           disabled={enviando}
           onClick={() => input.current?.click()}
         >

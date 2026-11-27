@@ -28,6 +28,8 @@ export const Route = createFileRoute("/painel/produtos")({
       },
       { property: "og:title", content: "Produtos — Operah" },
       { property: "og:description", content: "Preço, estoque e comissão por produto." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Produtos,
@@ -180,9 +182,9 @@ function Produtos() {
           valor={editando?.foto ?? ""}
         />
         <Campo label="Fotos extras (até 5)">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3">
             {[0, 1, 2, 3, 4].map((i) => (
-              <UploadFoto key={`${editando?.id ?? "novo"}-${i}`} name={`foto_extra_${i}`} pasta="produtos" label={`Foto ${i + 2}`} valor={editando?.fotos?.[i] ?? ""} />
+              <UploadFoto key={`${editando?.id ?? "novo"}-${i}`} name={`foto_extra_${i}`} pasta="produtos" label={`Foto ${i + 2}`} compacto valor={editando?.fotos?.[i] ?? ""} />
             ))}
           </div>
         </Campo>
