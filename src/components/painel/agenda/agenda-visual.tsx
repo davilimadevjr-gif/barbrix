@@ -789,6 +789,11 @@ export function DetalheAgendamento({
   const [aba, setAba] = useState<"agendamento" | "info">("agendamento");
   const [forma, setForma] = useState<string>("");
   const [mensagem, setMensagem] = useState("");
+  const { clientes } = useTenant();
+  const caminhoFoto = ag?.cliente_whatsapp
+    ? clientes.find((c) => c.whatsapp === ag.cliente_whatsapp)?.foto ?? null
+    : null;
+  const fotoUrl = useFotosClientes([caminhoFoto]).get(caminhoFoto ?? "");
   useEffect(() => {
     setAba("agendamento");
     setMensagem("");
@@ -803,9 +808,6 @@ export function DetalheAgendamento({
   const dur = duracaoAg(ag, servicos, passo);
   const extra = extras[ag.id] ?? {};
   const pago = ag.status === "concluido" && !!forma;
-  const { clientes } = useTenant();
-  const caminhoFoto = clientes.find((c) => c.whatsapp && c.whatsapp === ag.cliente_whatsapp)?.foto ?? null;
-  const fotoUrl = useFotosClientes([caminhoFoto]).get(caminhoFoto ?? "");
   const ativo = ag.status === "pendente" || ag.status === "confirmado";
 
   const salvarForma = async (f: string) => {
