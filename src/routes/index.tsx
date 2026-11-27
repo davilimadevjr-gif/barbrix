@@ -13,7 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { useState } from "react";
-import { Mail, MessageCircle } from "lucide-react";
+import { Mail, MessageCircle , Download } from "lucide-react";
 import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
 import { AbasDiferenciais, AgendaDemo, Carrossel, ChatIA, HeroInclinado, Numeros, PalavraRotativa, Revelar, SeletorSegmento, WhatsappFlutuante } from "@/components/home/interativos";
 import { PlanosPeriodos } from "@/components/planos-periodos";
@@ -128,6 +128,9 @@ function Landing() {
             </Link>
           </nav>
           <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm" className="rounded-full">
+              <Link to="/instalar" aria-label="Baixar o app"><Download className="h-4 w-4" /><span className="hidden sm:inline">Baixar o app</span></Link>
+            </Button>
             <Button asChild variant="ghost" size="sm">
               <Link to="/auth" search={{ modo: undefined }}>Entrar</Link>
             </Button>
@@ -321,6 +324,7 @@ function Landing() {
             <span className="font-display font-bold">Operah</span>
           </div>
           <p><a href={`mailto:${EMAIL}`} className="hover:text-foreground">{EMAIL}</a> · <a href={waLink("Olá!")} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">(85) 99968-3515</a></p>
+          <Link to="/instalar" className="hover:text-foreground">Baixar o app</Link>
           <Link to="/admin" className="hover:text-foreground">Área interna</Link>
         </div>
       </footer>

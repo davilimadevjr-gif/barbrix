@@ -1,39 +1,19 @@
 import { useEffect, useState } from "react";
 import { Download, Share, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-interface EventoInstalacao extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: string }>;
-}
+import { useInstalarApp } from "@/lib/instalar-app";
 
 /** Convite para instalar o app na tela inicial (Android e iOS). */
 export function InstalarApp() {
-  const [evento, setEvento] = useState<EventoInstalacao | null>(null);
-  const [iosVisivel, setIosVisivel] = useState(false);
+  const { evento: ev, ios, instalado, instalar } = useInstalarApp();
   const [fechado, setFechado] = useState(false);
-
+  const [noEditor, setNoEditor] = useState(true);
   useEffect(() => {
-    if (localStorage.getItem("barbrix-instalar-oculto") === "1") {
-      setFechado(true);
-      return;
-    }
-    const instalado =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as unknown as { standalone?: boolean }).standalone === true;
-    if (instalado || window.top !== window.self) return;
-
-    const aoDisparar = (e: Event) => {
-      e.preventDefault();
-      setEvento(e as EventoInstalacao);
-    };
-    window.addEventListener("beforeinstallprompt", aoDisparar);
-
-    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    if (ios) setIosVisivel(true);
-
-    return () => window.removeEventListener("beforeinstallprompt", aoDisparar);
+    setFechado(localStorage.getItem("barbrix-instalar-oculto") === "1");
+    setNoEditor(window.top !== window.self);
   }, []);
+  const evento = instalado || noEditor ? null : ev;
+  const iosVisivel = ios && !instalado && !noEditor;
 
   if (fechado || (!evento && !iosVisivel)) return null;
 
@@ -51,6 +31,7 @@ export function InstalarApp() {
           {evento
             ? "Abre em tela cheia, como um aplicativo."
             : "Toque em Compartilhar e depois em “Adicionar à Tela de Início”."}
+          {" "}Depois, também dá para baixar pelo menu.
         </p>
       </div>
       {evento ? (
@@ -58,8 +39,7 @@ export function InstalarApp() {
           size="sm"
           className="min-h-10 rounded-full"
           onClick={async () => {
-            await evento.prompt();
-            await evento.userChoice;
+            await instalar();
             esconder();
           }}
         >

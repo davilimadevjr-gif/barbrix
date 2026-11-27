@@ -22,6 +22,7 @@ import {
   BadgePercent,
   Menu,
   Grid2x2,
+  Download,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMinhaBarbearia, useSessao } from "@/lib/auth";
@@ -152,6 +153,9 @@ function PainelLayout() {
             >
               <ExternalLink className="h-4 w-4" /> Ver página pública
             </Link>
+            <Link to="/instalar" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">
+              <Download className="h-4 w-4" /> Baixar o app
+            </Link>
             <button
               type="button"
               onClick={sair}
@@ -199,6 +203,9 @@ function PainelLayout() {
             <div className="mt-4 space-y-1 border-t border-border/60 pt-3">
               <Link to="/b/$slug" params={{ slug: barbearia.slug }} className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted">
                 <ExternalLink className="h-4 w-4" /> Ver página pública
+              </Link>
+              <Link to="/instalar" className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted">
+                <Download className="h-4 w-4" /> Baixar o app
               </Link>
               <button type="button" onClick={sair} className="flex w-full items-center gap-2 rounded-xl px-3 py-3 text-left text-sm text-muted-foreground hover:bg-muted">
                 <LogOut className="h-4 w-4" /> Sair
