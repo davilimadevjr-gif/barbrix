@@ -197,3 +197,7 @@ div[style*="Edit with Lovable"],
 @media (prefers-reduced-motion: reduce) {
   .animate-flutuar, .animate-entrar, .animate-palavra, .animate-barra { animation: none; }
 }
+
+.passo-destaque {
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--brand) 35%, transparent);
+}

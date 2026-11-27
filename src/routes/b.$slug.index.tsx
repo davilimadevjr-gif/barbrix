@@ -56,6 +56,22 @@ function Agendar() {
   const [servico, setServico] = useState<string | null>(null);
   const [produto, setProduto] = useState<string | null>(null);
   const [hora, setHora] = useState<string | null>(null);
+  const refServico = useRef<HTMLElement>(null);
+  const refCombo = useRef<HTMLElement>(null);
+  const refDia = useRef<HTMLElement>(null);
+  const refHorarios = useRef<HTMLParagraphElement>(null);
+  const refResumo = useRef<HTMLElement>(null);
+  const irPara = (ref: { current: HTMLElement | null }, depois?: () => void) => {
+    window.setTimeout(() => {
+      const el = ref.current;
+      if (!el) return;
+      const reduzir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: reduzir ? "auto" : "smooth", block: "start" });
+      el.classList.add("passo-destaque");
+      window.setTimeout(() => el.classList.remove("passo-destaque"), 900);
+      depois?.();
+    }, 300);
+  };
   const [nome, setNome] = useState("");
   const [zap, setZap] = useState("");
   const [anivPos, setAnivPos] = useState<{ dia: number; mes: number } | null>(null);
@@ -177,6 +193,7 @@ function Agendar() {
             onClick={() => {
               setBarbeiro("qualquer");
               setHora(null);
+              irPara(refServico);
             }}
             className={`rounded-2xl border p-4 text-left transition-colors ${
               barbeiro === "qualquer" ? "border-brand bg-brand-soft" : "border-border bg-card"
@@ -194,6 +211,7 @@ function Agendar() {
               onClick={() => {
                 setBarbeiro(b.id);
                 setHora(null);
+                irPara(refServico);
               }}
               className={`rounded-2xl border p-4 text-left transition-colors ${
                 barbeiro === b.id ? "border-brand bg-brand-soft" : "border-border bg-card"
@@ -223,7 +241,7 @@ function Agendar() {
         </div>
       </section>
 
-      <section>
+      <section ref={refServico} className="scroll-mt-20 rounded-2xl transition-shadow">
         <Titulo n={2} texto="Escolha o serviço" />
         {barbearia.fidelidade_ativa && <div className="mb-3"><SeloFidelidade /></div>}
         {servicos.length === 0 && (
@@ -238,6 +256,7 @@ function Agendar() {
               onClick={() => {
                 setServico(s.id);
                 setHora(null);
+                irPara(sugeridos.length > 0 ? refCombo : refDia);
               }}
               className={`flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-colors ${
                 servico === s.id ? "border-brand bg-brand-soft" : "border-border bg-card"
@@ -267,13 +286,13 @@ function Agendar() {
       </section>
 
       {sugeridos.length > 0 && (
-        <section>
+        <section ref={refCombo} className="scroll-mt-20 rounded-2xl transition-shadow">
           <Titulo n={3} texto="Leve também (combo com desconto)" />
           <div className="grid gap-3 sm:grid-cols-2">
             {sugeridos.map((p) => (
               <button
                 key={p.id}
-                onClick={() => setProduto(produto === p.id ? null : p.id)}
+                onClick={() => { setProduto(produto === p.id ? null : p.id); irPara(refDia); }}
                 className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${
                   produto === p.id ? "border-brand bg-brand-soft" : "border-border bg-card"
                 }`}
@@ -305,7 +324,7 @@ function Agendar() {
         </section>
       )}
 
-      <section>
+      <section ref={refDia} className="scroll-mt-20 rounded-2xl transition-shadow">
         <Titulo n={sugeridos.length > 0 ? 4 : 3} texto="Escolha o dia e o horário" />
         <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
           {dias.map((d) => (
@@ -314,6 +333,7 @@ function Agendar() {
               onClick={() => {
                 setDia(d);
                 setHora(null);
+                if (servico) irPara(refHorarios);
               }}
               className={`min-w-16 shrink-0 rounded-2xl border px-3 py-2.5 text-center transition-colors ${
                 dia === d ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card"
@@ -326,7 +346,7 @@ function Agendar() {
             </button>
           ))}
         </div>
-        <p className="mb-3 mt-2 text-sm text-muted-foreground">
+        <p ref={refHorarios} className="mb-3 mt-2 scroll-mt-24 text-sm text-muted-foreground">
           {dataBR(dia)}
           {servico && !srvSemBarbeiro ? ` · ${livres} horários livres` : ""}
         </p>
@@ -351,7 +371,7 @@ function Agendar() {
             {livresDoDia.map((h) => (
               <button
                 key={h}
-                onClick={() => setHora(h)}
+                onClick={() => { setHora(h); irPara(refResumo, () => { if (!nome.trim()) document.getElementById("ag-nome")?.focus({ preventScroll: true }); }); }}
                 className={`min-h-11 rounded-xl border px-2 py-2.5 text-sm transition-colors ${
                   hora === h ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card"
                 }`}
@@ -363,7 +383,7 @@ function Agendar() {
         )}
       </section>
 
-      <section className="rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)]">
+      <section ref={refResumo} className="scroll-mt-20 rounded-3xl border border-border bg-card p-6 transition-shadow shadow-[var(--shadow-soft)]">
         <h2 className="font-display text-lg font-semibold">Resumo</h2>
         <div className="mt-4 space-y-2 text-sm">
           <Linha k="Serviço" v={srv ? `${srv.nome} · ${brl(srv.preco)}` : "Selecione"} />
