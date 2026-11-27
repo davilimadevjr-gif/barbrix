@@ -195,14 +195,14 @@ function Agendar() {
               setHora(null);
               irPara(refServico);
             }}
-            className={`rounded-2xl border p-4 text-left transition-colors ${
+            className={`flex flex-col items-center rounded-2xl border p-4 text-center transition-colors ${
               barbeiro === "qualquer" ? "border-brand bg-brand-soft" : "border-border bg-card"
             }`}
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
-              <Sparkles className="h-5 w-5" />
+            <span className={`flex h-20 w-20 items-center justify-center rounded-full bg-muted ring-2 ring-offset-2 ring-offset-card sm:h-24 sm:w-24 ${barbeiro === "qualquer" ? "ring-brand" : "ring-border"}`}>
+              <Sparkles className="h-7 w-7" />
             </span>
-            <p className="mt-2 text-sm font-medium">Qualquer disponível</p>
+            <p className="mt-3 text-sm font-medium">Qualquer disponível</p>
             <p className="text-xs text-muted-foreground">Mais horários</p>
           </button>
           {barbeiros.map((b) => (
@@ -213,7 +213,7 @@ function Agendar() {
                 setHora(null);
                 irPara(refServico);
               }}
-              className={`rounded-2xl border p-4 text-left transition-colors ${
+              className={`flex min-w-0 flex-col items-center rounded-2xl border p-4 text-center transition-colors ${
                 barbeiro === b.id ? "border-brand bg-brand-soft" : "border-border bg-card"
               }`}
             >
@@ -222,20 +222,22 @@ function Agendar() {
                   src={b.foto}
                   alt={b.nome}
                   loading="lazy"
-                  width={48}
-                  height={48}
-                  className="h-12 w-12 rounded-full object-cover"
+                  width={96}
+                  height={96}
+                  className={`h-20 w-20 rounded-full object-cover ring-2 ring-offset-2 ring-offset-card sm:h-24 sm:w-24 ${barbeiro === b.id ? "ring-brand" : "ring-border"}`}
                 />
               ) : (
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted text-sm font-semibold">
+                <span className={`flex h-20 w-20 items-center justify-center rounded-full bg-muted font-display text-2xl font-semibold ring-2 ring-offset-2 ring-offset-card sm:h-24 sm:w-24 ${barbeiro === b.id ? "ring-brand" : "ring-border"}`}>
                   {b.nome.slice(0, 1)}
                 </span>
               )}
-              <p className="mt-2 truncate text-sm font-medium">{b.nome}</p>
+              <p className="mt-3 w-full truncate text-sm font-medium">{b.nome}</p>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
                 <Star className="h-3 w-3 fill-brand text-brand" /> {b.avaliacao}
-                {b.especialidades[0] ? ` · ${b.especialidades[0]}` : ""}
               </p>
+              {b.especialidades[0] && (
+                <p className="w-full truncate text-[11px] text-muted-foreground">{b.especialidades[0]}</p>
+              )}
             </button>
           ))}
         </div>
