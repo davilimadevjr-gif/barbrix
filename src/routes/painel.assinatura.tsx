@@ -220,6 +220,11 @@ function Assinatura() {
             </div>
           ) : (
             <>
+              {s?.acesso_livre && (
+                <p className="mb-4 rounded-lg border border-brand/30 bg-brand/10 px-4 py-3 text-sm">
+                  Acesso liberado gratuitamente por tempo limitado. Você pode usar todas as funções sem assinar.
+                </p>
+              )}
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Seu plano</p>

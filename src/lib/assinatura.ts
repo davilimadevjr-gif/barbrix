@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 export interface Situacao {
   acesso: "liberado" | "carencia" | "leitura";
+  acesso_livre?: boolean;
   plano_vigente: "trial" | "mensal" | "pro";
   barbeiros_ativos: number;
   limites: {

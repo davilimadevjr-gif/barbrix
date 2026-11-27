@@ -960,6 +960,24 @@ export type Database = {
           },
         ]
       }
+      configuracao_sistema: {
+        Row: {
+          acesso_livre: boolean
+          id: boolean
+          updated_at: string
+        }
+        Insert: {
+          acesso_livre?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Update: {
+          acesso_livre?: boolean
+          id?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       conversas: {
         Row: {
           barbearia_id: string
@@ -2099,6 +2117,7 @@ export type Database = {
         Returns: string
       }
       acesso_barbearia: { Args: { _id: string }; Returns: string }
+      acesso_livre: { Args: never; Returns: boolean }
       agenda_validar_slot: {
         Args: {
           _barbearia_id: string

@@ -232,6 +232,13 @@
       "when": 1795618413870,
       "tag": "0032_foto_cliente",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1795779540319,
+      "tag": "0033_acesso_livre_temporario",
+      "breakpoints": true
     }
   ]
 }

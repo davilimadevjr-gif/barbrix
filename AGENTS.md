@@ -40,3 +40,4 @@
 
 - Subscription prices/periods live only in `src/lib/periodos.ts` (Stripe prices created on demand by lookup_key); every price maps to the full plan. Test `scripts/teste-periodos.ts`. Why: one plan, prices defined in one place.
 - Customer photos: private `clientes-fotos`, upload only via signed token (`foto_cliente_por_token`); test `scripts/teste-foto-cliente.ts`. Why: no public photos.
+- Free-access switch `configuracao_sistema.acesso_livre` forces liberado + full limits. Why: one switch, billing untouched.
