@@ -14,7 +14,7 @@
     "test": "vitest run scripts"
   },
   "dependencies": {
-    "@lovable.dev/ai-gateway": "^0.1.13",
+    "@lovable.dev/ai-gateway": "0.3.7",
     "@lovable.dev/cloud-auth-js": "^1.1.2",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",

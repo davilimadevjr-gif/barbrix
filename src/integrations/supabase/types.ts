@@ -976,6 +976,58 @@ export type Database = {
           },
         ]
       }
+      comissao_pagamentos: {
+        Row: {
+          barbearia_id: string
+          barbeiro_id: string | null
+          created_at: string
+          fim: string
+          id: string
+          inicio: string
+          pago_por: string | null
+          quantidade: number
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          barbearia_id: string
+          barbeiro_id?: string | null
+          created_at?: string
+          fim: string
+          id?: string
+          inicio: string
+          pago_por?: string | null
+          quantidade: number
+          valor: number
+        }
+        Update: {
+          barbearia_id?: string
+          barbeiro_id?: string | null
+          created_at?: string
+          fim?: string
+          id?: string
+          inicio?: string
+          pago_por?: string | null
+          quantidade?: number
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comissao_pagamentos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissao_pagamentos_barbeiro_id_fkey"
+            columns: ["barbeiro_id"]
+            isOneToOne: false
+            referencedRelation: "barbeiros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracao_sistema: {
         Row: {
           acesso_livre: boolean
@@ -1428,6 +1480,73 @@ export type Database = {
             columns: ["barbearia_id"]
             isOneToOne: false
             referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      lembretes_programados: {
+        Row: {
+          ativo: boolean
+          barbearia_id: string
+          cliente_id: string
+          created_at: string
+          criado_por: string | null
+          dia_mes: number | null
+          dia_semana: number | null
+          frequencia: string
+          hora: string
+          id: string
+          proximo_envio: string
+          texto: string
+          ultimo_envio: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          barbearia_id: string
+          cliente_id: string
+          created_at?: string
+          criado_por?: string | null
+          dia_mes?: number | null
+          dia_semana?: number | null
+          frequencia: string
+          hora?: string
+          id?: string
+          proximo_envio?: string
+          texto: string
+          ultimo_envio?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          barbearia_id?: string
+          cliente_id?: string
+          created_at?: string
+          criado_por?: string | null
+          dia_mes?: number | null
+          dia_semana?: number | null
+          frequencia?: string
+          hora?: string
+          id?: string
+          proximo_envio?: string
+          texto?: string
+          ultimo_envio?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lembretes_programados_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lembretes_programados_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
             referencedColumns: ["id"]
           },
         ]
@@ -2150,6 +2269,17 @@ export type Database = {
         Args: { _aniv: string; _hoje: string }
         Returns: number
       }
+      _proximo_lembrete: {
+        Args: {
+          _apos: string
+          _dia_mes: number
+          _dia_semana: number
+          _freq: string
+          _fuso: string
+          _hora: string
+        }
+        Returns: string
+      }
       _remarcar_agendamento: {
         Args: { _data_hora: string; _encaixe: boolean; _id: string }
         Returns: Json
@@ -2459,6 +2589,20 @@ export type Database = {
           _tom: string
         }
         Returns: Json
+      }
+      lembretes_programados_candidatos: {
+        Args: { _limite?: number }
+        Returns: {
+          barbearia: string
+          barbearia_id: string
+          barbeiro: string
+          cliente_id: string
+          id: string
+          nome: string
+          telefone: string
+          texto: string
+          vencimento: string
+        }[]
       }
       lgpd_telefone: {
         Args: { _acao: string; _barbearia_id: string; _telefone: string }

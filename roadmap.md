@@ -19,3 +19,5 @@
 - [ ] Assinaturas de clientes: aviso automático no WhatsApp 3 dias antes e no vencimento (depende de WhatsApp conectado + modelo aprovado)
 - [ ] Assinaturas de clientes: aviso ao dono no sino quando vencer
 - [ ] Assinaturas de clientes: pagamento online recorrente (decisão do dono)
+- [x] Lembretes programados por cliente (semanal, quinzenal, mensal) — banco, envio e tela em Clientes; aceite `scripts/teste-lembretes-programados.ts` passou; telas ainda não conferidas com login
+- [x] Comissões — atalhos de período, gráfico, histórico de pagamentos e painel individual; "Meus ganhos" do profissional depende do login de barbeiro (item acima)

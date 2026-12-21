@@ -89,3 +89,32 @@ export async function processarFidelidade(limite = 100) {
   }
   return enviados;
 }
+
+/** Lembretes programados por cliente (semanal, quinzenal ou mensal). O banco escolhe os vencidos e já avança a próxima data. */
+export async function processarLembretesProgramados(canal: Canal = canalWhatsApp, limite = 100) {
+  const { supabaseAdmin: db } = await import("@/integrations/supabase/client.server");
+  const { TIPO_ENVIO } = await import("./lembretes-programados");
+  const { data: cands, error } = await db.rpc("lembretes_programados_candidatos", { _limite: limite });
+  if (error) throw new Error(error.message);
+  const prontos = new Map<string, boolean>();
+  let enviados = 0;
+  for (const c of cands ?? []) {
+    if (!prontos.has(c.barbearia_id)) prontos.set(c.barbearia_id, await canal.pronto(c.barbearia_id).catch(() => false));
+    if (!prontos.get(c.barbearia_id)) {
+      // canal fora do ar: devolve o vencimento para tentar de novo (o banco desiste depois de 12 h)
+      await db.from("lembretes_programados").update({ proximo_envio: c.vencimento }).eq("id", c.id);
+      continue;
+    }
+    const texto = montarTexto(c.texto, { nome: c.nome, barbeiro: c.barbeiro });
+    if (!texto) continue;
+    const { data: res, error: e1 } = await db.from("automacao_envios").insert({
+      barbearia_id: c.barbearia_id, cliente_id: c.cliente_id, tipo: TIPO_ENVIO, canal: canal.nome, telefone: c.telefone, texto, status: "enviando",
+    } as never).select("id").single();
+    if (e1 || !res) continue;
+    const r = await canal.enviar(c.barbearia_id, c.telefone, { nome: c.nome, barbearia: c.barbearia, texto })
+      .catch((e) => ({ ok: false as const, erro: String(e).slice(0, 200) }));
+    await db.from("automacao_envios").update(r.ok ? { status: "aceita", mensagem_id: r.id ?? null } : { status: "falhou", erro: r.erro ?? "Falha no envio" }).eq("id", res.id);
+    if (r.ok) { enviados++; await db.from("lembretes_programados").update({ ultimo_envio: new Date().toISOString() }).eq("id", c.id); }
+  }
+  return enviados;
+}

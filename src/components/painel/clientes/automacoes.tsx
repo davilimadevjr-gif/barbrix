@@ -166,13 +166,14 @@ export function Automacoes({ barbeariaId, fuso }: { barbeariaId: string; fuso: s
           <select aria-label="Tipo de mensagem" className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={fTipo} onChange={(e) => setFTipo(e.target.value)}>
             <option value="todos">Todos os tipos</option>
             {AUTOMACOES.map((a) => <option key={a.tipo} value={a.tipo}>{a.nome}</option>)}
+            <option value="lembrete_programado">Lembrete programado</option>
           </select>
         </div>
         <ul className="divide-y divide-border text-sm">
           {historico.map((e) => (
             <li key={e.id} className="flex items-start justify-between gap-3 px-4 py-3 sm:px-5">
               <div className="min-w-0">
-                <p className="font-medium">{AUTOMACOES.find((a) => a.tipo === e.tipo)?.nome ?? ROTULO_FIDELIDADE[e.tipo as keyof typeof ROTULO_FIDELIDADE] ?? e.tipo} · {formatarTelefone(e.telefone)}</p>
+                <p className="font-medium">{AUTOMACOES.find((a) => a.tipo === e.tipo)?.nome ?? ROTULO_FIDELIDADE[e.tipo as keyof typeof ROTULO_FIDELIDADE] ?? (e.tipo === "lembrete_programado" ? "Lembrete programado" : e.tipo)} · {formatarTelefone(e.telefone)}</p>
                 <p className="line-clamp-2 text-xs text-muted-foreground">{e.texto}</p>
                 {e.erro && <p className="text-xs text-destructive">{e.erro}</p>}
               </div>
