@@ -14,9 +14,9 @@ export const Route = createFileRoute("/b/$slug")({
     return { catalogo: barbearia };
   },
   head: ({ loaderData }) => ({ meta: [
-    { title: `${loaderData?.catalogo.barbearia.nome ?? "Estabelecimento"} — Agendamento Operah` },
+    { title: `${loaderData?.catalogo.barbearia.nome ?? "Estabelecimento"} — Agendamento Marrqá` },
     { name: "description", content: "Agende seu atendimento e encontre a localização do estabelecimento." },
-    { property: "og:title", content: `${loaderData?.catalogo.barbearia.nome ?? "Estabelecimento"} — Operah` },
+    { property: "og:title", content: `${loaderData?.catalogo.barbearia.nome ?? "Estabelecimento"} — Marrqá` },
     { property: "og:description", content: "Serviços, equipe e localização do estabelecimento." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -133,7 +133,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
         {mostrarMapa && <LocalizacaoBarbearia barbearia={barbearia} />}
       </main>
       <footer className="border-t border-border/60 pt-8 pb-24 sm:pb-8 text-center text-xs text-muted-foreground">
-        Agendamento por <span className="font-display font-semibold">Operah</span> ·{" "}
+        Agendamento por <span className="font-display font-semibold">Marrqá</span> ·{" "}
         <Link to="/termos" className="underline">Termos</Link> ·{" "}
         <Link to="/privacidade" className="underline">Privacidade</Link>
       </footer>

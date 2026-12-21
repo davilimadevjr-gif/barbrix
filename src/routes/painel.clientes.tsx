@@ -32,9 +32,9 @@ export const Route = createFileRoute("/painel/clientes")({
     ABAS.includes(s["aba"] as Aba) ? { aba: s["aba"] as Aba } : {},
   head: () => ({
     meta: [
-      { title: "Clientes — Operah" },
+      { title: "Clientes — Marrqá" },
       { name: "description", content: "Clientes por recência, métricas de retorno e mensagens automáticas." },
-      { property: "og:title", content: "Clientes — Operah" },
+      { property: "og:title", content: "Clientes — Marrqá" },
       { property: "og:description", content: "Recência, métricas e automações dos clientes do estabelecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

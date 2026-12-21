@@ -18,9 +18,9 @@ import { cap } from "@/lib/segmentos";
 export const Route = createFileRoute("/painel/comissoes")({
   head: () => ({
     meta: [
-      { title: "Comissões dos profissionais — Operah" },
+      { title: "Comissões dos profissionais — Marrqá" },
       { name: "description", content: "Defina o percentual de cada profissional e acompanhe comissões a pagar e pagas." },
-      { property: "og:title", content: "Comissões dos profissionais — Operah" },
+      { property: "og:title", content: "Comissões dos profissionais — Marrqá" },
       { property: "og:description", content: "Percentual individual, cálculo automático e histórico de comissões." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -60,7 +60,7 @@ function Comissoes() {
     return (<><PageHeader titulo="Comissões" sub="Comissões dos profissionais" />
       <div className="rounded-2xl border border-border bg-card p-8 text-center">
         <BadgePercent className="mx-auto h-9 w-9 text-brand" />
-        <p className="mt-3 font-display text-lg font-semibold">Comissão automática faz parte da assinatura Operah</p>
+        <p className="mt-3 font-display text-lg font-semibold">Comissão automática faz parte da assinatura Marrqá</p>
         <p className="mt-1 text-sm text-muted-foreground">Faça upgrade em Assinatura para definir o percentual de cada {tt.profissional}.</p>
       </div></>);
   }

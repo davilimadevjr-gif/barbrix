@@ -5,9 +5,9 @@ import { Fidelidade } from "@/components/painel/clientes/fidelidade";
 export const Route = createFileRoute("/painel/clube/fidelidade")({
   head: () => ({
     meta: [
-      { title: "Programa de fidelidade — Operah" },
+      { title: "Programa de fidelidade — Marrqá" },
       { name: "description", content: "Ative o programa de fidelidade e acompanhe os pontos de cada cliente." },
-      { property: "og:title", content: "Programa de fidelidade — Operah" },
+      { property: "og:title", content: "Programa de fidelidade — Marrqá" },
       { property: "og:description", content: "Ative o programa de fidelidade e acompanhe os pontos de cada cliente." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

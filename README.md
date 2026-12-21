@@ -1,4 +1,4 @@
-# Operah (ex-Barbrix)
+# Marrqá (ex-Barbrix)
 
 SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócios de serviço (salões, estética, clínicas etc.). Cada estabelecimento tem página pública própria (`/b/:slug`) com agenda, loja e planos, e um painel com agenda, clientes, financeiro, fidelidade, comissões, atendente de IA e WhatsApp.
 
@@ -39,7 +39,7 @@ SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócio
 
 ## 2. Visão geral do produto
 
-**Problema:** pequenos negócios de serviço agendam pelo WhatsApp e caderno, perdem horários, não acompanham clientes nem faturamento. O Operah junta agenda online, vitrine/loja, CRM, fidelidade, financeiro e atendimento automático no WhatsApp.
+**Problema:** pequenos negócios de serviço agendam pelo WhatsApp e caderno, perdem horários, não acompanham clientes nem faturamento. O Marrqá junta agenda online, vitrine/loja, CRM, fidelidade, financeiro e atendimento automático no WhatsApp.
 
 **Perfis**
 | Perfil | Como existe no código | O que faz |
@@ -64,7 +64,7 @@ SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócio
 | passo da grade | Intervalo em minutos entre horários ofertados (`passo_grade`) |
 | clube | Cartões presente, pacotes e assinaturas vendidos ao cliente final |
 | fidelidade | Pontos por atendimento concluído; resgate gera `fidelidade_resgates` |
-| assinatura (SaaS) | Plano do estabelecimento no Operah (`assinaturas`, Stripe) |
+| assinatura (SaaS) | Plano do estabelecimento no Marrqá (`assinaturas`, Stripe) |
 | handoff | IA passa a conversa para humano |
 | modo leitura | Assinatura inativa: painel só lê |
 | token | Link HMAC de cancelar/remarcar/aniversário/foto |
@@ -286,7 +286,7 @@ erDiagram
 | `/painel/financeiro`, `/comissoes` | | Dono | Relatórios, despesas, estatísticas |
 | `/painel/clube/*` | | Dono | Presente, pacotes, assinaturas, fidelidade |
 | `/painel/atendente`, `/conversas` | | Dono | IA, conexão WhatsApp, inbox |
-| `/painel/personalizacao`, `/assinatura` | | Dono | Marca/página; plano Operah |
+| `/painel/personalizacao`, `/assinatura` | | Dono | Marca/página; plano Marrqá |
 | `/admin` | `admin.tsx` | role admin | Todos os estabelecimentos |
 | `/api/public/payments/webhook` | | Stripe (assinatura) | Atualiza `assinaturas` |
 | `/api/public/whatsapp/webhook` | | Meta (HMAC) | Mensagens/status |
@@ -421,4 +421,4 @@ Regras detalhadas em `AGENTS.md`. Resumo:
 - **Onde obter a service role key?** Não é acessível no Lovable Cloud; use o sandbox do Lovable para testes de aceite.
 
 ## 24. Licença
-Código **proprietário — todos os direitos reservados** ao Operah (Davi Lima). Não há arquivo `LICENSE`: sem autorização escrita, não é permitido redistribuir, sublicenciar nem usar o código ou a marca em produto comercial. Contribuições continuam sendo do autor, com licença de uso ao projeto. Se um dia for abrir o código, escolher a licença e criar o `LICENSE` é decisão à parte.
+Código **proprietário — todos os direitos reservados** ao Marrqá (Davi Lima). Não há arquivo `LICENSE`: sem autorização escrita, não é permitido redistribuir, sublicenciar nem usar o código ou a marca em produto comercial. Contribuições continuam sendo do autor, com licença de uso ao projeto. Se um dia for abrir o código, escolher a licença e criar o `LICENSE` é decisão à parte.

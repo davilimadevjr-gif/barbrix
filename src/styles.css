@@ -73,30 +73,31 @@
 
 :root {
   --radius: 1rem;
-  --background: oklch(0.985 0.006 90);
-  --foreground: oklch(0.19 0.014 60);
+  /* Marca Marrqá: fundo branco, detalhes pretos */
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.15 0 0);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.19 0.014 60);
+  --card-foreground: oklch(0.15 0 0);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.19 0.014 60);
-  --primary: oklch(0.22 0.018 60);
-  --primary-foreground: oklch(0.985 0.006 90);
-  --secondary: oklch(0.955 0.012 85);
-  --secondary-foreground: oklch(0.24 0.018 60);
-  --muted: oklch(0.955 0.012 85);
-  --muted-foreground: oklch(0.52 0.02 70);
-  --accent: var(--brand);
-  --accent-foreground: oklch(0.2 0.02 60);
+  --popover-foreground: oklch(0.15 0 0);
+  --primary: oklch(0.15 0 0);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.96 0 0);
+  --secondary-foreground: oklch(0.2 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.48 0 0);
+  --accent: oklch(0.94 0 0);
+  --accent-foreground: oklch(0.15 0 0);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.984 0.003 247.858);
-  --border: oklch(0.91 0.012 85);
-  --input: oklch(0.91 0.012 85);
-  --ring: var(--brand);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.9 0 0);
+  --ring: oklch(0.15 0 0);
 
-  /* Cor de destaque do tenant (configurável por barbearia) */
-  --brand: oklch(0.74 0.17 55);
-  --brand-foreground: oklch(0.2 0.02 60);
-  --brand-soft: color-mix(in oklab, var(--brand) 16%, white);
+  /* Cor de destaque: preto na plataforma; cada estabelecimento troca pela sua */
+  --brand: oklch(0.15 0 0);
+  --brand-foreground: oklch(1 0 0);
+  --brand-soft: color-mix(in oklab, var(--brand) 10%, white);
   --success: oklch(0.68 0.14 155);
   --warning: oklch(0.78 0.15 75);
   --agenda-1: oklch(0.86 0.13 85);
@@ -105,27 +106,34 @@
   --agenda-4: oklch(0.8 0.08 300);
   --agenda-5: oklch(0.82 0.1 220);
   --agenda-6: oklch(0.8 0.12 0);
-  --agenda-texto: oklch(0.22 0.02 60);
+  --agenda-texto: oklch(0.2 0 0);
   --gradient-brand: linear-gradient(
     135deg,
     var(--brand),
-    color-mix(in oklab, var(--brand) 55%, oklch(0.6 0.2 20))
+    color-mix(in oklab, var(--brand) 70%, white)
   );
-  --shadow-soft: 0 2px 6px -2px oklch(0.2 0.02 60 / 0.08), 0 12px 30px -18px oklch(0.2 0.02 60 / 0.35);
-  --shadow-lift: 0 8px 24px -8px oklch(0.2 0.02 60 / 0.18);
-  --chart-1: oklch(0.646 0.222 41.116);
+  --shadow-soft: 0 2px 6px -2px oklch(0 0 0 / 0.08), 0 12px 30px -18px oklch(0 0 0 / 0.3);
+  --shadow-lift: 0 8px 24px -8px oklch(0 0 0 / 0.18);
+  --chart-1: oklch(0.2 0 0);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.984 0.003 247.858);
-  --sidebar-foreground: oklch(0.129 0.042 264.695);
-  --sidebar-primary: oklch(0.208 0.042 265.755);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-accent: oklch(0.968 0.007 247.896);
-  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
-  --sidebar-border: oklch(0.929 0.013 255.508);
-  --sidebar-ring: oklch(0.704 0.04 256.788);
+  --sidebar: oklch(0.98 0 0);
+  --sidebar-foreground: oklch(0.15 0 0);
+  --sidebar-primary: oklch(0.15 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.95 0 0);
+  --sidebar-accent-foreground: oklch(0.15 0 0);
+  --sidebar-border: oklch(0.9 0 0);
+  --sidebar-ring: oklch(0.15 0 0);
+}
+
+/* Áreas com a cor do estabelecimento (definida no próprio elemento) mantêm texto escuro sobre a cor */
+[style*="--brand"] {
+  --brand-foreground: oklch(0.2 0.02 60);
+  --brand-soft: color-mix(in oklab, var(--brand) 16%, white);
+  --ring: var(--brand);
 }
 
 .dark {

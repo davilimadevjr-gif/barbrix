@@ -79,13 +79,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Operah — Agenda e loja para estabelecimentos" },
+      { title: "Marrqá — Agenda e loja para estabelecimentos" },
       {
         name: "description",
         content:
           "Plataforma de agendamento com loja de produtos integrada para barbearias.",
       },
-      { property: "og:title", content: "Operah — Agenda e loja para estabelecimentos" },
+      { property: "og:title", content: "Marrqá — Agenda e loja para estabelecimentos" },
       {
         property: "og:description",
         content:
@@ -93,10 +93,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "theme-color", content: "#181512" },
+      { name: "theme-color", content: "#000000" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Operah" },
+      { name: "apple-mobile-web-app-title", content: "Marrqá" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

@@ -1,4 +1,4 @@
-// Plano único Operah: mesmas funções, três formas de pagamento. Fonte única de preços exibidos e cobrados.
+// Plano único Marrqá: mesmas funções, três formas de pagamento. Fonte única de preços exibidos e cobrados.
 export type Periodo = "mensal" | "bimestral" | "anual";
 
 export interface InfoPeriodo {

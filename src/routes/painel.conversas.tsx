@@ -17,9 +17,9 @@ import { AvisoPagamentoWA } from "@/components/painel/aviso-pagamento-wa";
 export const Route = createFileRoute("/painel/conversas")({
   head: () => ({
     meta: [
-      { title: "Conversas — Operah" },
+      { title: "Conversas — Marrqá" },
       { name: "description", content: "Caixa de conversas do WhatsApp do estabelecimento, com respostas da equipe e da IA." },
-      { property: "og:title", content: "Conversas — Operah" },
+      { property: "og:title", content: "Conversas — Marrqá" },
       { property: "og:description", content: "Converse com clientes pelo WhatsApp direto do painel." },
     ],
   }),

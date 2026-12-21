@@ -1,4 +1,4 @@
-# Auditoria de Front-end — Operah (ex-Barbrix)
+# Auditoria de Front-end — Marrqá (ex-Barbrix)
 
 Data: 24/11/2026 · Escopo: Fases 1 e 2, somente leitura. Nenhum código foi alterado.
 Método: leitura do código-fonte (rg/wc). Sem Lighthouse, axe ou bundle analyzer em produção (ver §7).

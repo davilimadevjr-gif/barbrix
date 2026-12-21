@@ -13,12 +13,12 @@ import { CartaoAniversariantes } from "@/components/painel/aniversariantes";
 export const Route = createFileRoute("/painel/")({
   head: () => ({
     meta: [
-      { title: "Dashboard do estabelecimento — Operah" },
+      { title: "Dashboard do estabelecimento — Marrqá" },
       {
         name: "description",
         content: "Resumo do dia: agendamentos, faturamento estimado e produtos vendidos.",
       },
-      { property: "og:title", content: "Dashboard do estabelecimento — Operah" },
+      { property: "og:title", content: "Dashboard do estabelecimento — Marrqá" },
       { property: "og:description", content: "Resumo do dia do seu negócio." },
     ],
   }),

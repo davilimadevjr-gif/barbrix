@@ -3,7 +3,6 @@ import {
   ArrowRight,
   CalendarCheck,
   Check,
-  Clock,
   Gauge,
   ShoppingBag,
   Sparkles,
@@ -17,7 +16,7 @@ import { Mail, MessageCircle , Download } from "lucide-react";
 import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
 import { AbasDiferenciais, AgendaDemo, Carrossel, ChatIA, HeroInclinado, Numeros, PalavraRotativa, Revelar, SeletorSegmento, WhatsappFlutuante } from "@/components/home/interativos";
 import { PlanosPeriodos } from "@/components/planos-periodos";
-import heroImg from "@/assets/hero-operah.jpg";
+import heroAsset from "@/assets/agenda-marrqa.jpg.asset.json";
 import { Button } from "@/components/ui/button";
 import {
   Accordion,
@@ -25,17 +24,18 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { LogoMarca } from "@/components/marca";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Operah — Agenda + loja de produtos para estabelecimentos" },
+      { title: "Marrqá — Agenda + loja de produtos para estabelecimentos" },
       {
         name: "description",
         content:
           "Sistema de agendamento multi-tenant para estabelecimentos: agenda online, vitrine dos profissionais e loja de produtos no mesmo fluxo. R$60 por mês, com todas as funções.",
       },
-      { property: "og:title", content: "Operah — Agenda + loja para estabelecimentos" },
+      { property: "og:title", content: "Marrqá — Agenda + loja para estabelecimentos" },
       {
         property: "og:description",
         content:
@@ -114,9 +114,9 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4">
           <Link to="/" className="flex items-center gap-2">
             <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
-              <Clock className="h-4 w-4" />
+              <LogoMarca />
             </span>
-            <span className="font-display text-lg font-bold tracking-tight">Operah</span>
+            <span className="font-display text-lg font-bold tracking-tight">Marrqá</span>
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
             <a href="#diferenciais" className="hover:text-foreground">Diferenciais</a>
@@ -174,8 +174,8 @@ function Landing() {
         </div>
         <HeroInclinado>
           <img
-            src={heroImg}
-            alt="Agenda do Operah aberta em um notebook e em um celular"
+            src={heroAsset.url}
+            alt="Agenda do Marrqá aberta em um notebook e em um celular"
             width={1400}
             height={1000}
             className="w-full rounded-3xl object-cover shadow-[var(--shadow-soft)]"
@@ -209,7 +209,7 @@ function Landing() {
             Não é só marcar horário.
           </h2>
           <p className="mt-3 max-w-xl text-muted-foreground">
-            Os sistemas de hoje parecem planilha. O Operah parece a sua marca — e vende
+            Os sistemas de hoje parecem planilha. O Marrqá parece a sua marca — e vende
             por você.
           </p>
           <div className="mt-10"><AbasDiferenciais previa={{ ia: <ChatIA />, agenda: <AgendaDemo segmento={segmento} /> }} /></div>
@@ -252,7 +252,7 @@ function Landing() {
                 <p className="text-sm text-muted-foreground">Redes, franquias, domínio próprio e onboarding assistido.</p>
               </div>
               <Button asChild variant="outline" className="rounded-full">
-                <a href={waLink("Olá! Quero um plano sob medida do Operah.")} target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
+                <a href={waLink("Olá! Quero um plano sob medida do Marrqá.")} target="_blank" rel="noopener noreferrer">Falar no WhatsApp</a>
               </Button>
             </div>
           </div>
@@ -307,7 +307,7 @@ function Landing() {
             <p className="mt-3 text-muted-foreground">Tire dúvidas, peça uma demonstração ou um plano sob medida.</p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
               <Button asChild size="lg" className="rounded-full">
-                <a href={waLink("Olá! Quero conhecer o Operah.")} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-1 h-4 w-4" /> (85) 99968-3515</a>
+                <a href={waLink("Olá! Quero conhecer o Marrqá.")} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-1 h-4 w-4" /> (85) 99968-3515</a>
               </Button>
               <Button asChild size="lg" variant="outline" className="rounded-full">
                 <a href={`mailto:${EMAIL}`}><Mail className="mr-1 h-4 w-4" /> {EMAIL}</a>
@@ -320,15 +320,15 @@ function Landing() {
       <footer className="border-t border-border/60 bg-card/60">
         <div className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-10 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-2 text-foreground">
-            <Clock className="h-4 w-4" />
-            <span className="font-display font-bold">Operah</span>
+            <LogoMarca />
+            <span className="font-display font-bold">Marrqá</span>
           </div>
           <p><a href={`mailto:${EMAIL}`} className="hover:text-foreground">{EMAIL}</a> · <a href={waLink("Olá!")} target="_blank" rel="noopener noreferrer" className="hover:text-foreground">(85) 99968-3515</a></p>
           <Link to="/instalar" className="hover:text-foreground">Baixar o app</Link>
           <Link to="/admin" className="hover:text-foreground">Área interna</Link>
         </div>
       </footer>
-      <WhatsappFlutuante href={waLink("Olá! Quero conhecer o Operah.")} />
+      <WhatsappFlutuante href={waLink("Olá! Quero conhecer o Marrqá.")} />
     </div>
   );
 }

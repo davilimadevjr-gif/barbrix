@@ -43,7 +43,7 @@ export function ConfirmacaoAgendamento(p: {
     const parte = new Intl.DateTimeFormat("en-US", { timeZone: p.fuso, timeZoneName: "longOffset" }).formatToParts(new Date(`${p.dia}T12:00:00Z`)).find((x) => x.type === "timeZoneName")?.value ?? "GMT-03:00";
     const off = (parte.replace("GMT", "") || "+00:00").replace(":", "");
     const esc = (s: string) => s.replace(/[,;\\]/g, (c) => `\\${c}`).replace(/\n/g, "\\n");
-    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Operah//PT-BR", "BEGIN:VTIMEZONE", `TZID:${p.fuso}`, "BEGIN:STANDARD", "DTSTART:19700101T000000", `TZOFFSETFROM:${off}`, `TZOFFSETTO:${off}`, "END:STANDARD", "END:VTIMEZONE", "BEGIN:VEVENT", `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
+    const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Marrqa//PT-BR", "BEGIN:VTIMEZONE", `TZID:${p.fuso}`, "BEGIN:STANDARD", "DTSTART:19700101T000000", `TZOFFSETFROM:${off}`, `TZOFFSETTO:${off}`, "END:STANDARD", "END:VTIMEZONE", "BEGIN:VEVENT", `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").slice(0, 15)}Z`,
       `UID:${ini}-${p.slug}@operah`, `DTSTART;TZID=${p.fuso}:${ini}`, `DTEND;TZID=${p.fuso}:${fim}`,
       `SUMMARY:${esc(titulo)}`, `DESCRIPTION:${esc(detalhes)}`, ...(p.endereco ? [`LOCATION:${esc(p.endereco)}`] : []),
       "BEGIN:VALARM", "TRIGGER:-PT1H", "ACTION:DISPLAY", "DESCRIPTION:Lembrete", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");

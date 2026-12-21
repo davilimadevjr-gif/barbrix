@@ -4,9 +4,9 @@ import { PaginaLegal } from "@/components/pagina-legal";
 export const Route = createFileRoute("/privacidade")({
   head: () => ({
     meta: [
-      { title: "Política de Privacidade (LGPD) — Operah" },
-      { name: "description", content: "Como o Operah coleta, usa e protege dados pessoais, conforme a LGPD." },
-      { property: "og:title", content: "Política de Privacidade — Operah" },
+      { title: "Política de Privacidade (LGPD) — Marrqá" },
+      { name: "description", content: "Como o Marrqá coleta, usa e protege dados pessoais, conforme a LGPD." },
+      { property: "og:title", content: "Política de Privacidade — Marrqá" },
       { property: "og:description", content: "Dados coletados, finalidades, operadores e seus direitos na LGPD." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -15,14 +15,14 @@ export const Route = createFileRoute("/privacidade")({
   component: () => (
     <PaginaLegal titulo="Política de Privacidade (LGPD)">
       <p>
-        Esta Política explica como o Operah trata dados pessoais, conforme a Lei Geral de Proteção
+        Esta Política explica como o Marrqá trata dados pessoais, conforme a Lei Geral de Proteção
         de Dados (Lei 13.709/2018).
       </p>
       <h2>1. Papéis</h2>
       <p>O endereço público informado pelo estabelecimento pode ser enviado ao Google Maps para localizar o estabelecimento. O mapa carrega apenas quando solicitado. Ao abri-lo ou seguir uma rota no Google Maps, Waze ou Apple Maps, o serviço escolhido recebe dados de acesso conforme sua própria política. Não coletamos nem armazenamos a localização do cliente para essas rotas. Consulte a <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Política de Privacidade do Google</a>.</p>
       <ul>
         <li>Cada <b>estabelecimento</b> é a controladora dos dados dos seus clientes.</li>
-        <li>O <b>Operah</b> é operador desses dados e controlador dos dados das contas dos estabelecimentos.</li>
+        <li>O <b>Marrqá</b> é operador desses dados e controlador dos dados das contas dos estabelecimentos.</li>
       </ul>
       <h2>2. Dados coletados</h2>
       <ul>

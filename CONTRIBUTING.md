@@ -1,4 +1,4 @@
-# Contribuindo com o Operah
+# Contribuindo com o Marrqá
 
 Leia primeiro o `README.md` e o `AGENTS.md` (regras técnicas permanentes).
 

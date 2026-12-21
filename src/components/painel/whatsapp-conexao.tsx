@@ -87,7 +87,7 @@ export function ConexaoWhatsApp() {
           <code className="min-w-0 flex-1 truncate rounded bg-background px-2 py-1 text-xs">{webhook}</code>
           <Button size="sm" variant="outline" onClick={() => copiar(webhook)}><Copy className="h-3.5 w-3.5" /></Button>
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">Endereço do webhook (já configurado no app do Operah na Meta).</p>
+        <p className="mt-1 text-xs text-muted-foreground">Endereço do webhook (já configurado no app do Marrqá na Meta).</p>
       </details>
       <div className="grid gap-3 sm:grid-cols-2">
         <div><Label>ID do número (Phone Number ID)</Label><Input value={f.pnid} inputMode="numeric" onChange={(e) => setF({ ...f, pnid: e.target.value })} /></div>
