@@ -1,72 +1,105 @@
 import type { ReactNode } from "react";
-import { Check, CalendarCheck } from "lucide-react";
+import { Check, Gift } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { GRUPOS_FUNCOES, LISTA_PERIODOS, porMes, type InfoPeriodo, type Periodo } from "@/lib/periodos";
+import {
+  BONUS_ANUAL,
+  DESTAQUES_PLANO,
+  LISTA_PERIODOS,
+  PERIODOS,
+  economia,
+  porMes,
+  type InfoPeriodo,
+  type Periodo,
+} from "@/lib/periodos";
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: v % 1 ? 2 : 0 });
+const brl = (v: number) =>
+  v.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+    minimumFractionDigits: v % 1 ? 2 : 0,
+  });
 
-const cobranca = (p: InfoPeriodo) =>
-  p.id === "anual" ? `${brl(p.total)} por ano (12 x ${brl(porMes(p))})` : "Cobrado todo mês";
+function beneficios(p: InfoPeriodo) {
+  if (p.id !== "anual") return ["Todas as funções do sistema", ...DESTAQUES_PLANO.slice(0, 3)];
+  return [
+    "Tudo do plano mensal",
+    ...DESTAQUES_PLANO,
+    "Preço travado por 12 meses",
+    "Uma única cobrança no ano",
+  ];
+}
 
 /** Cartões do plano único: mesmas funções, duas formas de pagamento. */
 export function PlanosPeriodos({
   atual,
   acao,
-  compacto = false,
 }: {
   atual?: Periodo | null;
   acao: (p: InfoPeriodo, ehAtual: boolean, destaque: boolean) => ReactNode;
-  compacto?: boolean;
 }) {
   return (
-    <div>
-      <div className="grid gap-4 md:grid-cols-2">
-        {LISTA_PERIODOS.map((p) => {
-          const destaque = p.id === "anual";
-          const ehAtual = atual === p.id;
-          return (
-            <div
-              key={p.id}
-              className={`relative flex flex-col rounded-2xl border bg-card p-5 transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)] sm:p-6 ${
-                ehAtual ? "border-brand ring-2 ring-brand/30" : destaque ? "border-brand shadow-[var(--shadow-lift)]" : "border-border"
-              }`}
-            >
-              <div className="absolute -top-3 left-5 flex gap-2">
-                {ehAtual ? (
-                  <Badge className="bg-brand text-brand-foreground">Seu plano</Badge>
-                ) : destaque ? (
-                  <Badge className="bg-brand text-brand-foreground"><CalendarCheck className="mr-1 h-3 w-3" /> Pague uma vez por ano</Badge>
-                ) : null}
-              </div>
-              <p className="mt-1 font-display text-lg font-semibold">{p.nome}</p>
-              <p className="mt-1 font-display text-4xl font-bold">
-                {brl(porMes(p))}<span className="text-base font-medium text-muted-foreground">/mês</span>
+    <div className="grid items-start gap-5 md:grid-cols-2">
+      {LISTA_PERIODOS.map((p) => {
+        const destaque = p.id === "anual";
+        const ehAtual = atual === p.id;
+        return (
+          <div
+            key={p.id}
+            className={`relative flex flex-col rounded-3xl border bg-card p-6 text-left ${
+              destaque
+                ? "order-first border-2 border-primary shadow-[var(--shadow-lift)] md:order-none md:-mt-3 md:p-8"
+                : "border-border md:mt-3"
+            } ${ehAtual ? "ring-2 ring-brand/40" : ""}`}
+          >
+            {(ehAtual || destaque) && (
+              <Badge className="absolute -top-3 left-6 bg-primary text-primary-foreground">
+                {ehAtual ? "Seu plano" : `${p.descontoPct}% de desconto`}
+              </Badge>
+            )}
+            <p className="font-display text-lg font-semibold">{p.nome}</p>
+            {destaque && (
+              <p className="mt-3 text-muted-foreground">
+                <s aria-label={`De ${brl(PERIODOS.mensal.total)} por mês`}>
+                  {brl(PERIODOS.mensal.total)}/mês
+                </s>
               </p>
-              <p className="mt-1 text-sm text-muted-foreground">{cobranca(p)}</p>
-              <p className="mt-2 text-sm font-medium text-muted-foreground">
-                {p.id === "anual" ? "Preço travado por 12 meses, sem se preocupar com cobrança todo mês" : "Sem fidelidade, cancele quando quiser"}
+            )}
+            <p className={`font-display text-5xl font-bold ${destaque ? "" : "mt-3"}`}>
+              {brl(porMes(p))}
+              <span className="text-base font-medium text-muted-foreground">/mês</span>
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {destaque ? (
+                <>
+                  <s>{brl(PERIODOS.mensal.total * p.meses)}</s> {brl(p.total)} por ano, cobrado de
+                  uma vez
+                </>
+              ) : (
+                "Cobrado todo mês, cancele quando quiser"
+              )}
+            </p>
+            {destaque && (
+              <p className="mt-3 w-fit rounded-full bg-success/15 px-3 py-1 text-sm font-semibold">
+                Você economiza {brl(economia(p))} por ano
               </p>
-              <div className="mt-auto pt-5">{acao(p, ehAtual, destaque)}</div>
-            </div>
-          );
-        })}
-      </div>
-      <div className={`mt-4 rounded-2xl border border-border bg-card/60 p-5 ${compacto ? "" : "sm:p-6"}`}>
-        <p className="text-sm font-semibold">O que está incluído</p>
-        <p className="mt-1 text-sm text-muted-foreground">Mensal e anual têm exatamente as mesmas funções; muda só a forma de pagar.</p>
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {GRUPOS_FUNCOES.map((g) => (
-            <div key={g.titulo}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.titulo}</p>
-              <ul className="mt-2 space-y-1.5 text-sm">
-                {g.itens.map((f) => (
-                  <li key={f} className="flex gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {f}</li>
+            )}
+            <ul className="mt-5 space-y-2 text-sm">
+              {beneficios(p).map((f) => (
+                <li key={f} className="flex gap-2">
+                  <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" /> {f}
+                </li>
+              ))}
+              {destaque &&
+                BONUS_ANUAL.map((b) => (
+                  <li key={b} className="flex gap-2 font-semibold">
+                    <Gift className="mt-0.5 h-4 w-4 shrink-0" /> Bônus: {b}
+                  </li>
                 ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
+            </ul>
+            <div className="mt-6">{acao(p, ehAtual, destaque)}</div>
+          </div>
+        );
+      })}
     </div>
   );
 }

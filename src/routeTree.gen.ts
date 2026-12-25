@@ -12,11 +12,15 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as BarbeariasRouteImport } from './routes/barbearias'
+import { Route as ClinicasDeEsteticaRouteImport } from './routes/clinicas-de-estetica'
 import { Route as InstalarRouteImport } from './routes/instalar'
+import { Route as ManicuresRouteImport } from './routes/manicures'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PainelRouteImport } from './routes/painel'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as SaloesDeBelezaRouteImport } from './routes/saloes-de-beleza'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AgendamentoTokenRouteImport } from './routes/agendamento.$token'
 import { Route as BSlugRouteImport } from './routes/b.$slug'
@@ -64,9 +68,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BarbeariasRoute = BarbeariasRouteImport.update({
+  id: '/barbearias',
+  path: '/barbearias',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ClinicasDeEsteticaRoute = ClinicasDeEsteticaRouteImport.update({
+  id: '/clinicas-de-estetica',
+  path: '/clinicas-de-estetica',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InstalarRoute = InstalarRouteImport.update({
   id: '/instalar',
   path: '/instalar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManicuresRoute = ManicuresRouteImport.update({
+  id: '/manicures',
+  path: '/manicures',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingRoute = OnboardingRouteImport.update({
@@ -87,6 +106,11 @@ const PrivacidadeRoute = PrivacidadeRouteImport.update({
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SaloesDeBelezaRoute = SaloesDeBelezaRouteImport.update({
+  id: '/saloes-de-beleza',
+  path: '/saloes-de-beleza',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermosRoute = TermosRouteImport.update({
@@ -251,11 +275,15 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/barbearias': typeof BarbeariasRoute
+  '/clinicas-de-estetica': typeof ClinicasDeEsteticaRoute
   '/instalar': typeof InstalarRoute
+  '/manicures': typeof ManicuresRoute
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/saloes-de-beleza': typeof SaloesDeBelezaRoute
   '/termos': typeof TermosRoute
   '/agendamento/$token': typeof AgendamentoTokenRoute
   '/b/$slug': typeof BSlugRouteWithChildren
@@ -292,10 +320,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/barbearias': typeof BarbeariasRoute
+  '/clinicas-de-estetica': typeof ClinicasDeEsteticaRoute
   '/instalar': typeof InstalarRoute
+  '/manicures': typeof ManicuresRoute
   '/onboarding': typeof OnboardingRoute
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/saloes-de-beleza': typeof SaloesDeBelezaRoute
   '/termos': typeof TermosRoute
   '/agendamento/$token': typeof AgendamentoTokenRoute
   '/painel/agenda': typeof PainelAgendaRoute
@@ -331,11 +363,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/auth': typeof AuthRoute
+  '/barbearias': typeof BarbeariasRoute
+  '/clinicas-de-estetica': typeof ClinicasDeEsteticaRoute
   '/instalar': typeof InstalarRoute
+  '/manicures': typeof ManicuresRoute
   '/onboarding': typeof OnboardingRoute
   '/painel': typeof PainelRouteWithChildren
   '/privacidade': typeof PrivacidadeRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/saloes-de-beleza': typeof SaloesDeBelezaRoute
   '/termos': typeof TermosRoute
   '/agendamento/$token': typeof AgendamentoTokenRoute
   '/b/$slug': typeof BSlugRouteWithChildren
@@ -374,11 +410,15 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/barbearias'
+    | '/clinicas-de-estetica'
     | '/instalar'
+    | '/manicures'
     | '/onboarding'
     | '/painel'
     | '/privacidade'
     | '/reset-password'
+    | '/saloes-de-beleza'
     | '/termos'
     | '/agendamento/$token'
     | '/b/$slug'
@@ -415,10 +455,14 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/barbearias'
+    | '/clinicas-de-estetica'
     | '/instalar'
+    | '/manicures'
     | '/onboarding'
     | '/privacidade'
     | '/reset-password'
+    | '/saloes-de-beleza'
     | '/termos'
     | '/agendamento/$token'
     | '/painel/agenda'
@@ -453,11 +497,15 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/auth'
+    | '/barbearias'
+    | '/clinicas-de-estetica'
     | '/instalar'
+    | '/manicures'
     | '/onboarding'
     | '/painel'
     | '/privacidade'
     | '/reset-password'
+    | '/saloes-de-beleza'
     | '/termos'
     | '/agendamento/$token'
     | '/b/$slug'
@@ -495,11 +543,15 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   AuthRoute: typeof AuthRoute
+  BarbeariasRoute: typeof BarbeariasRoute
+  ClinicasDeEsteticaRoute: typeof ClinicasDeEsteticaRoute
   InstalarRoute: typeof InstalarRoute
+  ManicuresRoute: typeof ManicuresRoute
   OnboardingRoute: typeof OnboardingRoute
   PainelRoute: typeof PainelRouteWithChildren
   PrivacidadeRoute: typeof PrivacidadeRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SaloesDeBelezaRoute: typeof SaloesDeBelezaRoute
   TermosRoute: typeof TermosRoute
   AgendamentoTokenRoute: typeof AgendamentoTokenRoute
   BSlugRoute: typeof BSlugRouteWithChildren
@@ -532,11 +584,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/barbearias': {
+      id: '/barbearias'
+      path: '/barbearias'
+      fullPath: '/barbearias'
+      preLoaderRoute: typeof BarbeariasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/clinicas-de-estetica': {
+      id: '/clinicas-de-estetica'
+      path: '/clinicas-de-estetica'
+      fullPath: '/clinicas-de-estetica'
+      preLoaderRoute: typeof ClinicasDeEsteticaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/instalar': {
       id: '/instalar'
       path: '/instalar'
       fullPath: '/instalar'
       preLoaderRoute: typeof InstalarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manicures': {
+      id: '/manicures'
+      path: '/manicures'
+      fullPath: '/manicures'
+      preLoaderRoute: typeof ManicuresRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding': {
@@ -565,6 +638,13 @@ declare module '@tanstack/react-router' {
       path: '/reset-password'
       fullPath: '/reset-password'
       preLoaderRoute: typeof ResetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/saloes-de-beleza': {
+      id: '/saloes-de-beleza'
+      path: '/saloes-de-beleza'
+      fullPath: '/saloes-de-beleza'
+      preLoaderRoute: typeof SaloesDeBelezaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/termos': {
@@ -866,11 +946,15 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   AuthRoute: AuthRoute,
+  BarbeariasRoute: BarbeariasRoute,
+  ClinicasDeEsteticaRoute: ClinicasDeEsteticaRoute,
   InstalarRoute: InstalarRoute,
+  ManicuresRoute: ManicuresRoute,
   OnboardingRoute: OnboardingRoute,
   PainelRoute: PainelRouteWithChildren,
   PrivacidadeRoute: PrivacidadeRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SaloesDeBelezaRoute: SaloesDeBelezaRoute,
   TermosRoute: TermosRoute,
   AgendamentoTokenRoute: AgendamentoTokenRoute,
   BSlugRoute: BSlugRouteWithChildren,

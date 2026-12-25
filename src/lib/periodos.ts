@@ -17,7 +17,7 @@ export const PERIODOS: Record<Periodo, InfoPeriodo> = {
   mensal: { id: "mensal", nome: "Mensal", lookup: "operah_mensal_brl_v2", total: 60, meses: 1, intervalo: "month", intervaloQtd: 1, descontoPct: 0 },
   // Legado: não é mais vendido; só exibe assinantes antigos.
   bimestral: { id: "bimestral", nome: "Bimestral", lookup: "operah_bimestral_brl", total: 90, meses: 2, intervalo: "month", intervaloQtd: 2, descontoPct: 10 },
-  anual: { id: "anual", nome: "Anual", lookup: "operah_anual_brl_v2", total: 720, meses: 12, intervalo: "year", intervaloQtd: 1, descontoPct: 0 },
+  anual: { id: "anual", nome: "Anual", lookup: "operah_anual_brl_v3", total: 576, meses: 12, intervalo: "year", intervaloQtd: 1, descontoPct: 20 },
 };
 
 /** Períodos à venda. */
@@ -31,6 +31,7 @@ const LOOKUPS_ANTIGOS: Record<string, Periodo> = {
   operah_mensal_brl: "mensal",
   operah_bimestral_brl: "bimestral",
   operah_anual_brl: "anual",
+  operah_anual_brl_v2: "anual",
 };
 
 export const porMes = (p: InfoPeriodo) => p.total / p.meses;
@@ -52,3 +53,17 @@ export const GRUPOS_FUNCOES: { titulo: string; itens: string[] }[] = [
 ];
 
 export const FUNCOES_PLANO = GRUPOS_FUNCOES.flatMap((g) => g.itens);
+
+/** Destaques mostrados dentro dos cartões. As funções são as mesmas nos dois planos. */
+export const DESTAQUES_PLANO = [
+  "Agenda online 24h com o seu link",
+  "Loja vitrine e pedidos",
+  "Clientes, fidelidade e financeiro",
+  "Profissionais ilimitados",
+];
+
+/**
+ * Bônus exclusivos do anual. Preencha só com o que você vai realmente entregar
+ * (ex.: "Configuração inicial feita com você"); aparecem no cartão anual.
+ */
+export const BONUS_ANUAL: string[] = [];

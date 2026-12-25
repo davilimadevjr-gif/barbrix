@@ -171,7 +171,7 @@ function Assinatura() {
     faixa = {
       tom: "border-brand bg-brand-soft",
       titulo: "Falta só o pagamento",
-      texto: "Escolha como pagar abaixo para liberar seu painel e sua página de agendamento. Mensal R$ 60 ou anual R$ 720, com as mesmas funções.",
+      texto: "Escolha como pagar abaixo para liberar seu painel e sua página de agendamento. Mensal R$ 60 ou anual R$ 576 (20% de desconto), com as mesmas funções.",
     };
   }
 
@@ -308,7 +308,6 @@ function Assinatura() {
         </p>
         <div className="mt-6">
           <PlanosPeriodos
-            compacto
             atual={periodoAtual}
             acao={(p, ehAtual, destaque) => (
               <Button className="w-full rounded-full" variant={ehAtual ? "outline" : destaque ? "default" : "secondary"} disabled={ehAtual || ocupado || q.isPending} onClick={() => escolherPlano(p.id)}>
