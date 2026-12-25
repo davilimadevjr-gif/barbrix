@@ -125,8 +125,8 @@ function Video({
     >
       <video
         key={`${pasta}/${nome}`}
-        src={`/demo/${pasta}/${nome}.mp4`}
-        poster={`/demo/${pasta}/${nome}.jpg`}
+        src={`/demo/${pasta}/${nome}.mp4?v=2`}
+        poster={`/demo/${pasta}/${nome}.jpg?v=2`}
         aria-label={alt}
         className="block h-auto w-full"
         width={celular ? 390 : 1280}
@@ -226,12 +226,12 @@ export function PaginaVendas({ c }: { c: PaginaNicho }) {
           </h1>
           <div className="relative mx-auto mt-10 max-w-3xl">
             <Tela
-              src={`${m}/agenda.jpg`}
+              src={`${m}/agenda.jpg?v=2`}
               alt="Agenda do dia no painel do Marrqá"
               className="hidden w-[86%] md:block"
             />
             <Celular
-              src={`${m}/agendamento.jpg`}
+              src={`${m}/agendamento.jpg?v=2`}
               alt="Página de agendamento aberta no celular"
               className="mx-auto w-[220px] md:absolute md:-bottom-6 md:right-0 md:w-[200px]"
             />
@@ -250,7 +250,7 @@ export function PaginaVendas({ c }: { c: PaginaNicho }) {
               texto={c.entregas.agenda}
               visual={
                 <Celular
-                  src={`${m}/agendamento.jpg`}
+                  src={`${m}/agendamento.jpg?v=2`}
                   alt="Escolha de profissional e serviço"
                   className="mx-auto max-w-[240px]"
                 />
@@ -279,7 +279,7 @@ export function PaginaVendas({ c }: { c: PaginaNicho }) {
               texto={c.entregas.loja}
               visual={
                 <Celular
-                  src={`${m}/loja.jpg`}
+                  src={`${m}/loja.jpg?v=2`}
                   alt="Vitrine de produtos na página do estabelecimento"
                   className="mx-auto max-w-[240px]"
                 />
@@ -289,7 +289,7 @@ export function PaginaVendas({ c }: { c: PaginaNicho }) {
               inverter
               titulo="Agenda da equipe"
               texto={c.entregas.painel}
-              visual={<Tela src={`${m}/agenda.jpg`} alt="Painel com a agenda do dia" />}
+              visual={<Tela src={`${m}/agenda.jpg?v=2`} alt="Painel com a agenda do dia" />}
             />
             <Entrega
               titulo="Lembretes no WhatsApp"
@@ -321,10 +321,10 @@ export function PaginaVendas({ c }: { c: PaginaNicho }) {
               visual={
                 <div className="space-y-3">
                   <Tela
-                    src="/demo/geral/financeiro.jpg"
+                    src="/demo/geral/financeiro.jpg?v=2"
                     alt="Painel financeiro com faturamento e despesas"
                   />
-                  <Tela src="/demo/geral/clientes.jpg" alt="Lista de clientes com histórico" />
+                  <Tela src="/demo/geral/clientes.jpg?v=2" alt="Lista de clientes com histórico" />
                 </div>
               }
             />
