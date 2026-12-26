@@ -50,12 +50,12 @@ export const PAGINAS: Record<Nicho, PaginaNicho> = {
     nicho: "geral",
     rota: "/",
     rotulo: "Todos os negócios",
-    titulo: "Marrqá — sua agenda online no ar ainda hoje",
+    titulo: "Marrqá — seus clientes marcam sozinhos",
     descricao:
       "Seu cliente marca sozinho, 24 horas por dia, por um link seu. Agenda, loja e gestão no mesmo lugar.",
-    headline: "Seus clientes marcando horário sozinhos, 24h por dia. No ar ainda hoje.",
+    headline: "Seus clientes marcam sozinhos. Você só atende.",
     subheadline:
-      "Sem app para o cliente baixar e sem complicação para você: cadastre seus serviços, compartilhe o seu link e os horários caem direto na agenda.",
+      "Envie um link e receba agendamentos 24 horas por dia, sem parar o trabalho para responder WhatsApp.",
     cta: "Criar minha agenda",
     midia: "geral",
     exemplo: {
@@ -99,10 +99,9 @@ export const PAGINAS: Record<Nicho, PaginaNicho> = {
     titulo: "Agenda online para barbearia — Marrqá",
     descricao:
       "Sua barbearia recebendo agendamentos sozinha enquanto você corta. No ar ainda hoje.",
-    headline:
-      "Pare de largar a máquina para responder horário. Sua barbearia agendando sozinha ainda hoje.",
+    headline: "Corte o cabelo. Deixe a agenda marcar sozinha.",
     subheadline:
-      "O cliente escolhe o barbeiro e o horário pelo seu link, sem baixar nada. Você cadastra os serviços uma vez e acompanha agenda, comissão e caixa pelo celular.",
+      "Seu cliente escolhe barbeiro e horário pelo link, a qualquer hora. Você para de responder mensagem no meio do corte.",
     cta: "Criar agenda da minha barbearia",
     midia: "geral",
     exemplo: {
@@ -148,9 +147,9 @@ export const PAGINAS: Record<Nicho, PaginaNicho> = {
     rotulo: "Salões de beleza",
     titulo: "Agenda online para salão de beleza — Marrqá",
     descricao: "Suas clientes marcando corte, cor e escova sozinhas. Sua agenda no ar ainda hoje.",
-    headline: "Sua agenda cheia e organizada, sem passar o dia no WhatsApp. Comece ainda hoje.",
+    headline: "Menos tempo no WhatsApp. Mais tempo com a sua cliente.",
     subheadline:
-      "A cliente escolhe o serviço, a profissional e o horário pelo seu link, sem baixar app. Cada serviço ocupa o tempo certo, da escova à coloração.",
+      "Ela escolhe serviço, profissional e horário pelo seu link, e cada serviço ocupa o tempo certo, da escova à coloração.",
     cta: "Criar agenda do meu salão",
     midia: "salao",
     exemplo: {
@@ -191,9 +190,9 @@ export const PAGINAS: Record<Nicho, PaginaNicho> = {
     titulo: "Agendamento online para clínica de estética — Marrqá",
     descricao:
       "Agendamento online com a sua marca, histórico de clientes e financeiro. No ar ainda hoje.",
-    headline: "Menos horário vago e uma agenda com a cara da sua clínica, publicada ainda hoje.",
+    headline: "Receba agendamentos mesmo com a clínica fechada.",
     subheadline:
-      "Seus clientes agendam pelo seu link, sem instalar nada. Você acompanha histórico, retornos e faturamento, e os dados de um negócio não se misturam com os de outro.",
+      "Seu cliente escolhe o procedimento e o horário pelo seu link. Você acompanha retornos e faturamento num lugar só.",
     cta: "Criar agenda da minha clínica",
     midia: "estetica",
     exemplo: {
@@ -239,9 +238,9 @@ export const PAGINAS: Record<Nicho, PaginaNicho> = {
     rotulo: "Manicures",
     titulo: "Agenda online para manicure — Marrqá",
     descricao: "Suas clientes marcando sozinhas enquanto você atende. No ar ainda hoje.",
-    headline: "Não pare o esmalte para responder mensagem. Sua agenda marcando sozinha ainda hoje.",
+    headline: "Não pare o esmalte. Sua cliente marca sozinha.",
     subheadline:
-      "Sua cliente abre o link, escolhe o serviço e o horário e pronto, sem baixar nada. Funciona para quem atende sozinha, direto pelo celular.",
+      "Ela abre o link, escolhe o serviço e o horário, e pronto. Você cuida das unhas e confere a agenda pelo celular.",
     cta: "Criar minha agenda",
     midia: "manicure",
     exemplo: {

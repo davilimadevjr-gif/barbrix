@@ -19,11 +19,12 @@ const brl = (v: number) =>
     minimumFractionDigits: v % 1 ? 2 : 0,
   });
 
+// Cada cartão mostra só o que ajuda a escolher: as funções são as mesmas nos dois.
 function beneficios(p: InfoPeriodo) {
   if (p.id !== "anual") return ["Todas as funções do sistema", ...DESTAQUES_PLANO.slice(0, 3)];
   return [
     "Tudo do plano mensal",
-    ...DESTAQUES_PLANO,
+    `${brl(economia(p))} a menos por ano`,
     "Preço travado por 12 meses",
     "Uma única cobrança no ano",
   ];
@@ -91,8 +92,8 @@ export function PlanosPeriodos({
               ))}
               {destaque &&
                 BONUS_ANUAL.map((b) => (
-                  <li key={b} className="flex gap-2 font-semibold">
-                    <Gift className="mt-0.5 h-4 w-4 shrink-0" /> Bônus: {b}
+                  <li key={b.nome} className="flex gap-2 font-semibold">
+                    <Gift className="mt-0.5 h-4 w-4 shrink-0" /> Bônus: {b.nome}
                   </li>
                 ))}
             </ul>

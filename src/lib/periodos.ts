@@ -63,7 +63,8 @@ export const DESTAQUES_PLANO = [
 ];
 
 /**
- * Bônus exclusivos do anual. Preencha só com o que você vai realmente entregar
- * (ex.: "Configuração inicial feita com você"); aparecem no cartão anual.
+ * Bônus exclusivos do anual. Preencha só com o que você vai realmente entregar; aparecem na
+ * seção antes dos preços e no cartão anual.
+ * Ex.: { nome: "Configuração inicial", beneficio: "Montamos a sua agenda junto com você." }
  */
-export const BONUS_ANUAL: string[] = [];
+export const BONUS_ANUAL: { nome: string; beneficio: string }[] = [];

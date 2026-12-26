@@ -1,6 +1,18 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarCheck,
+  CalendarDays,
+  Check,
+  Gift,
+  Lock,
+  PiggyBank,
+  ReceiptText,
+  ShoppingBag,
+  Users,
+  Wallet,
+} from "lucide-react";
 import { LogoMarca } from "@/components/marca";
 import { PlanosPeriodos } from "@/components/planos-periodos";
 import {
@@ -11,9 +23,12 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
+import { BONUS_ANUAL, PERIODOS, economia, porMes } from "@/lib/periodos";
 import { PAGINAS, provasDe, type PaginaNicho } from "@/lib/vendas";
 
 const EMAIL = "davilimadevjr@gmail.com";
+/** Troque ao regravar as demonstrações, para o navegador não usar o arquivo antigo. */
+const VER = "?v=3";
 
 /** Metadados de cada página (título, descrição e compartilhamento). */
 export const headVendas = (c: PaginaNicho) => () => ({
@@ -41,74 +56,25 @@ function Cta({ children, className = "" }: { children: ReactNode; className?: st
   );
 }
 
-function Celular({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
+function Tablet({ midia }: { midia: string }) {
   return (
-    <div
-      className={`overflow-hidden rounded-[2rem] border-[6px] border-primary bg-card shadow-[var(--shadow-lift)] ${className}`}
-    >
-      <img src={src} alt={alt} width={780} height={1560} className="block h-auto w-full" />
+    <div className="mx-auto w-full max-w-[320px] rounded-[1.75rem] bg-primary p-2.5 shadow-[var(--shadow-lift)] md:max-w-4xl md:rounded-[2.25rem] md:p-3.5">
+      <picture>
+        <source media="(max-width: 767px)" srcSet={`/demo/${midia}/tablet-retrato.jpg${VER}`} />
+        <img
+          src={`/demo/${midia}/tablet.jpg${VER}`}
+          alt="Agenda do dia no Marrqá, em um tablet"
+          width={1770}
+          height={1230}
+          className="block h-auto w-full rounded-[1.2rem] md:rounded-[1.4rem]"
+        />
+      </picture>
     </div>
   );
 }
 
-function Tela({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
-  return (
-    <div
-      className={`overflow-hidden rounded-xl border-[6px] border-primary bg-card shadow-[var(--shadow-lift)] ${className}`}
-    >
-      <img
-        src={src}
-        alt={alt}
-        width={1600}
-        height={1000}
-        loading="lazy"
-        className="block h-auto w-full"
-      />
-    </div>
-  );
-}
-
-function Titulo({ children }: { children: ReactNode }) {
-  return (
-    <h2 className="text-balance text-center font-display text-3xl font-bold tracking-tight md:text-4xl">
-      {children}
-    </h2>
-  );
-}
-
-function Entrega({
-  titulo,
-  texto,
-  visual,
-  inverter,
-}: {
-  titulo: string;
-  texto: string;
-  visual: ReactNode;
-  inverter?: boolean;
-}) {
-  return (
-    <div className="grid items-center gap-6 md:grid-cols-2 md:gap-14">
-      <div className={`text-center md:text-left ${inverter ? "md:order-2" : ""}`}>
-        <h3 className="font-display text-2xl font-bold tracking-tight">{titulo}</h3>
-        <p className="mt-2 text-muted-foreground">{texto}</p>
-      </div>
-      <div className="min-w-0">{visual}</div>
-    </div>
-  );
-}
-
-function Balao({ children, meu }: { children: ReactNode; meu?: boolean }) {
-  return (
-    <p
-      className={`w-fit max-w-[85%] rounded-2xl px-4 py-2.5 text-sm shadow-[var(--shadow-soft)] ${meu ? "ml-auto bg-success/15" : "bg-card"}`}
-    >
-      {children}
-    </p>
-  );
-}
-
-function Video({
+/** Vídeo em moldura de celular ou tablet; só toca quando está na tela. */
+function Demo({
   pasta,
   nome,
   alt,
@@ -119,86 +85,202 @@ function Video({
   alt: string;
   celular?: boolean;
 }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      v.controls = true;
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([e]) =>
+        e?.isIntersecting
+          ? void v.play().catch((erro: DOMException) => {
+              // Pausar durante o carregamento não é bloqueio; só mostra controles se o navegador proibir.
+              if (erro.name === "NotAllowedError") v.controls = true;
+            })
+          : v.pause(),
+      { threshold: 0.35 },
+    );
+    obs.observe(v);
+    return () => obs.disconnect();
+  }, [pasta, nome]);
   return (
     <div
-      className={`mx-auto overflow-hidden border-[6px] border-primary bg-card shadow-[var(--shadow-lift)] ${celular ? "max-w-[280px] rounded-[2rem]" : "rounded-xl"}`}
+      className={`mx-auto bg-primary shadow-[var(--shadow-lift)] ring-1 ring-primary-foreground/15 ${celular ? "max-w-[270px] rounded-[2.4rem] p-2" : "w-full rounded-[1.4rem] p-2 md:p-2.5"}`}
     >
       <video
-        key={`${pasta}/${nome}`}
-        src={`/demo/${pasta}/${nome}.mp4?v=2`}
-        poster={`/demo/${pasta}/${nome}.jpg?v=2`}
+        ref={ref}
+        src={`/demo/${pasta}/${nome}.mp4${VER}`}
+        poster={`/demo/${pasta}/${nome}.jpg${VER}`}
         aria-label={alt}
-        className="block h-auto w-full"
-        width={celular ? 390 : 1280}
-        height={celular ? 780 : 800}
-        autoPlay
+        width={celular ? 586 : 1280}
+        height={celular ? 1170 : 890}
+        className={`block h-auto w-full ${celular ? "rounded-[1.9rem]" : "rounded-[0.9rem]"}`}
         muted
         loop
         playsInline
-        controls
-        preload="metadata"
+        preload="none"
       />
     </div>
   );
 }
 
-function Demonstracao({ c }: { c: PaginaNicho }) {
-  // Financeiro e clientes só foram gravados na demonstração geral.
-  const videos = [
-    { nome: "agendamento", rotulo: "Cliente agendando", celular: true },
-    { nome: "agenda", rotulo: "Sua agenda", celular: false },
-    { nome: "loja", rotulo: "Loja", celular: true },
-    ...(c.midia === "geral"
-      ? [
-          { nome: "clientes", rotulo: "Clientes", celular: false },
-          { nome: "financeiro", rotulo: "Financeiro", celular: false },
-        ]
-      : []),
-  ];
-  const [atual, setAtual] = useState(videos[0]!);
+function Titulo({ children, apoio }: { children: ReactNode; apoio?: string }) {
   return (
-    <section id="demonstracao" className="px-5 py-16 md:py-24">
-      <div className="mx-auto max-w-4xl">
-        <Titulo>Veja funcionando</Titulo>
-        <div
-          className="mt-8 flex flex-wrap justify-center gap-2"
-          role="group"
-          aria-label="Escolha o vídeo"
-        >
-          {videos.map((v) => (
-            <Button
-              key={v.nome}
-              size="sm"
-              className="rounded-full"
-              variant={atual.nome === v.nome ? "default" : "outline"}
-              aria-pressed={atual.nome === v.nome}
-              onClick={() => setAtual(v)}
+    <div className="mx-auto max-w-2xl text-center">
+      <h2 className="text-balance font-display text-3xl font-bold tracking-tight md:text-4xl">
+        {children}
+      </h2>
+      {apoio && <p className="mt-3 text-balance text-muted-foreground">{apoio}</p>}
+    </div>
+  );
+}
+
+const modulos = (c: PaginaNicho) => [
+  {
+    video: "agendamento",
+    celular: true,
+    icone: CalendarCheck,
+    nome: "Agendamento online",
+    texto: c.entregas.agenda,
+    beneficio: "Você recebe marcações sem responder uma mensagem.",
+  },
+  {
+    video: "agenda",
+    celular: false,
+    icone: CalendarDays,
+    nome: "Agenda da equipe",
+    texto: c.entregas.painel,
+    beneficio: "Fim do horário marcado em dobro.",
+  },
+  {
+    video: "loja",
+    celular: true,
+    icone: ShoppingBag,
+    nome: "Loja vitrine",
+    texto: c.entregas.loja,
+    beneficio: "Seus produtos à vista na hora de agendar.",
+  },
+  {
+    video: "clientes",
+    celular: false,
+    icone: Users,
+    nome: "Clientes e fidelidade",
+    texto: "Histórico de cada cliente, pontos e quem está há tempo sem voltar.",
+    beneficio: "Você sabe quem chamar de volta.",
+  },
+  {
+    video: "financeiro",
+    celular: false,
+    icone: Wallet,
+    nome: "Financeiro",
+    texto: "Faturamento, despesas e comissões calculados a partir da agenda e da loja.",
+    beneficio: "Saiba quanto sobrou no mês.",
+  },
+];
+
+const PASSOS = [
+  ["Cadastre", "Seus serviços, equipe e horários."],
+  ["Compartilhe", "O seu link no Instagram e no WhatsApp."],
+  ["Atenda", "Os horários entram sozinhos na agenda."],
+];
+
+function Modulos({ c }: { c: PaginaNicho }) {
+  return (
+    <div id="funcionalidades">
+      {modulos(c).map((m, i) => {
+        const escuro = m.video === "financeiro";
+        const fundo = escuro
+          ? "bg-primary text-primary-foreground"
+          : i % 2
+            ? "bg-background"
+            : "bg-muted/50";
+        const apagado = escuro ? "text-primary-foreground/70" : "text-muted-foreground";
+        return (
+          <section key={m.video} className={`px-5 py-16 md:py-24 ${fundo}`}>
+            <div
+              className={`mx-auto grid max-w-6xl items-center gap-9 md:gap-14 ${m.celular ? "md:grid-cols-2" : i % 2 ? "md:grid-cols-[3fr_2fr]" : "md:grid-cols-[2fr_3fr]"}`}
             >
-              {v.rotulo}
-            </Button>
-          ))}
-        </div>
-        <div className="mt-8">
-          <Video
-            pasta={c.midia}
-            nome={atual.nome}
-            alt={`Gravação do sistema: ${atual.rotulo}`}
-            celular={atual.celular}
-          />
-        </div>
-        <p className="mt-3 text-center text-xs text-muted-foreground">
-          Gravação do sistema com dados de exemplo.
-        </p>
-      </div>
+              <div className={`text-center md:text-left ${i % 2 ? "md:order-2" : ""}`}>
+                <p
+                  className={`flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] md:justify-start ${apagado}`}
+                >
+                  <m.icone className="h-4 w-4" /> Módulo {String(i + 1).padStart(2, "0")}
+                </p>
+                <h3 className="mt-3 font-display text-3xl font-bold tracking-tight">{m.nome}</h3>
+                <p className={`mt-3 text-balance ${apagado}`}>{m.texto}</p>
+                <p className="mt-5 inline-flex items-start gap-2 text-left font-semibold">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-success" /> {m.beneficio}
+                </p>
+              </div>
+              <div className="min-w-0">
+                <Demo
+                  pasta={c.midia}
+                  nome={m.video}
+                  alt={`Demonstração: ${m.nome}`}
+                  celular={m.celular}
+                />
+              </div>
+            </div>
+          </section>
+        );
+      })}
+      <p className="px-5 py-4 text-center text-xs text-muted-foreground">
+        Telas reais do sistema, com dados de exemplo.
+      </p>
+    </div>
+  );
+}
+
+function Anual() {
+  const anual = PERIODOS.anual;
+  const reais = (v: number) => `R$ ${v.toLocaleString("pt-BR")}`;
+  const vantagens = [
+    {
+      icone: PiggyBank,
+      nome: `${reais(economia(anual))} no seu bolso`,
+      beneficio: "É o que você deixa de pagar em um ano, mais que duas mensalidades.",
+    },
+    {
+      icone: Lock,
+      nome: "Preço travado",
+      beneficio: "O valor fica fechado pelos 12 meses contratados.",
+    },
+    {
+      icone: ReceiptText,
+      nome: "Uma cobrança só",
+      beneficio: "Resolve uma vez e não pensa mais nisso o ano inteiro.",
+    },
+    ...BONUS_ANUAL.map((b) => ({ icone: Gift, nome: `Bônus: ${b.nome}`, beneficio: b.beneficio })),
+  ];
+  return (
+    <section id="anual" className="px-5 py-16 md:py-24">
+      <Titulo
+        apoio={`${reais(porMes(anual))} por mês em vez de ${reais(PERIODOS.mensal.total)}, com todas as funções.`}
+      >
+        Por que o plano anual compensa
+      </Titulo>
+      <ul className="mx-auto mt-10 flex max-w-4xl flex-wrap justify-center gap-4">
+        {vantagens.map((v) => (
+          <li
+            key={v.nome}
+            className="w-full rounded-3xl border border-border bg-card p-6 text-center shadow-[var(--shadow-soft)] md:w-[17rem]"
+          >
+            <v.icone className="mx-auto h-6 w-6" />
+            <p className="mt-3 font-display text-lg font-semibold">{v.nome}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{v.beneficio}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
 
 export function PaginaVendas({ c }: { c: PaginaNicho }) {
-  const m = `/demo/${c.midia}`;
   const provas = provasDe(c.nicho);
   const zap = `https://wa.me/${WHATSAPP_COMERCIAL}?text=${encodeURIComponent("Olá! Quero conhecer o Marrqá.")}`;
-  const link = `barbrix.lovable.app/b/${c.exemplo.slug}`;
 
   return (
     <div className="min-h-screen overflow-x-clip bg-background font-sans text-foreground">
@@ -219,126 +301,45 @@ export function PaginaVendas({ c }: { c: PaginaNicho }) {
       </header>
 
       <main>
-        {/* Hero: headline, mockup, subheadline, botão */}
-        <section className="px-5 pb-16 pt-4 text-center md:pt-10">
-          <h1 className="mx-auto max-w-3xl text-balance font-display text-[2rem] font-bold leading-[1.1] tracking-tight md:text-5xl">
+        {/* Hero: headline, tablet, subheadline, botão */}
+        <section className="px-5 pb-16 pt-4 text-center md:pb-24 md:pt-10">
+          <h1 className="mx-auto max-w-3xl text-balance font-display text-[2.25rem] font-bold leading-[1.05] tracking-tight md:text-6xl">
             {c.headline}
           </h1>
-          <div className="relative mx-auto mt-10 max-w-3xl">
-            <Tela
-              src={`${m}/agenda.jpg?v=2`}
-              alt="Agenda do dia no painel do Marrqá"
-              className="hidden w-[86%] md:block"
-            />
-            <Celular
-              src={`${m}/agendamento.jpg?v=2`}
-              alt="Página de agendamento aberta no celular"
-              className="mx-auto w-[220px] md:absolute md:-bottom-6 md:right-0 md:w-[200px]"
-            />
+          <div className="mt-9 md:mt-12">
+            <Tablet midia={c.midia} />
           </div>
-          <p className="mx-auto mt-12 max-w-xl text-balance text-base text-muted-foreground md:text-lg">
+          <p className="mx-auto mt-9 max-w-xl text-balance text-base text-muted-foreground md:text-lg">
             {c.subheadline}
           </p>
           <Cta className="mt-7">{c.cta}</Cta>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Seu cliente não baixa nada. Você cancela quando quiser.
+          </p>
         </section>
 
-        <section className="border-t border-border bg-muted/40 px-5 py-16 md:py-24">
-          <div className="mx-auto max-w-5xl space-y-20">
-            <Titulo>O que você recebe</Titulo>
-            <Entrega
-              titulo="Agendamento online 24 horas"
-              texto={c.entregas.agenda}
-              visual={
-                <Celular
-                  src={`${m}/agendamento.jpg?v=2`}
-                  alt="Escolha de profissional e serviço"
-                  className="mx-auto max-w-[240px]"
-                />
-              }
-            />
-            <Entrega
-              inverter
-              titulo="Um link só seu"
-              texto={c.entregas.link}
-              visual={
-                <div
-                  className="mx-auto max-w-sm space-y-2 rounded-3xl border border-border bg-muted p-4"
-                  aria-label="Exemplo de conversa em que o link é enviado"
-                >
-                  <Balao>Oi! Tem horário hoje?</Balao>
-                  <Balao meu>
-                    Tem sim, {c.exemplo.cliente}! Escolhe aqui:{" "}
-                    <span className="break-all font-medium underline">{link}</span>
-                  </Balao>
-                  <Balao>Pronto, marquei! 🙌</Balao>
-                </div>
-              }
-            />
-            <Entrega
-              titulo="Loja vitrine"
-              texto={c.entregas.loja}
-              visual={
-                <Celular
-                  src={`${m}/loja.jpg?v=2`}
-                  alt="Vitrine de produtos na página do estabelecimento"
-                  className="mx-auto max-w-[240px]"
-                />
-              }
-            />
-            <Entrega
-              inverter
-              titulo="Agenda da equipe"
-              texto={c.entregas.painel}
-              visual={<Tela src={`${m}/agenda.jpg?v=2`} alt="Painel com a agenda do dia" />}
-            />
-            <Entrega
-              titulo="Lembretes no WhatsApp"
-              texto="O cliente recebe o aviso e pode confirmar ou cancelar ali mesmo."
-              visual={
-                <div
-                  className="mx-auto max-w-sm rounded-3xl border border-border bg-muted p-4"
-                  aria-label="Exemplo de lembrete"
-                >
-                  <Balao>
-                    Olá {c.exemplo.cliente}! Lembrete do seu horário na {c.exemplo.nome}:{" "}
-                    {c.exemplo.servico} amanhã às 14:30.
-                  </Balao>
-                  <div className="mt-2 grid max-w-[85%] grid-cols-2 gap-2 text-center text-sm font-medium">
-                    <span className="rounded-xl bg-card py-2 shadow-[var(--shadow-soft)]">
-                      Confirmar
-                    </span>
-                    <span className="rounded-xl bg-card py-2 shadow-[var(--shadow-soft)]">
-                      Cancelar
-                    </span>
-                  </div>
-                </div>
-              }
-            />
-            <Entrega
-              inverter
-              titulo="Clientes e dinheiro sob controle"
-              texto="Histórico, fidelidade, comissões e quanto entrou no mês."
-              visual={
-                <div className="space-y-3">
-                  <Tela
-                    src="/demo/geral/financeiro.jpg?v=2"
-                    alt="Painel financeiro com faturamento e despesas"
-                  />
-                  <Tela src="/demo/geral/clientes.jpg?v=2" alt="Lista de clientes com histórico" />
-                </div>
-              }
-            />
-          </div>
+        <section aria-label="Como funciona" className="border-y border-border px-5 py-10">
+          <ol className="mx-auto grid max-w-4xl gap-6 text-center md:grid-cols-3">
+            {PASSOS.map(([nome, texto], n) => (
+              <li key={nome}>
+                <p className="font-display text-lg font-semibold">
+                  <span className="mr-2 text-muted-foreground">{n + 1}</span>
+                  {nome}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">{texto}</p>
+              </li>
+            ))}
+          </ol>
         </section>
 
-        <Demonstracao c={c} />
+        <Modulos c={c} />
 
         {provas.length > 0 && (
           <section className="border-t border-border px-5 py-16 md:py-24">
-            <Titulo>O que os clientes mandam para a gente</Titulo>
-            <div className="mx-auto mt-10 flex max-w-5xl flex-wrap items-start justify-center gap-5">
+            <Titulo>Quem usa, conta</Titulo>
+            <div className="mx-auto mt-10 max-w-5xl columns-1 gap-5 sm:columns-2 lg:columns-3">
               {provas.map((p) => (
-                <figure key={p.src} className="w-full max-w-[300px]">
+                <figure key={p.src} className="mx-auto mb-5 max-w-[320px] break-inside-avoid">
                   <img
                     src={p.src}
                     alt={`Mensagem de cliente: ${p.legenda}`}
@@ -353,6 +354,8 @@ export function PaginaVendas({ c }: { c: PaginaNicho }) {
             </div>
           </section>
         )}
+
+        <Anual />
 
         <section id="planos" className="border-t border-border bg-muted/40 px-5 py-16 md:py-24">
           <div className="mx-auto max-w-3xl">
