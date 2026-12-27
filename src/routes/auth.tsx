@@ -1,4 +1,3 @@
-import { Logo } from "@/components/logo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -6,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { LogoMarca } from "@/components/marca";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -116,7 +116,7 @@ function Auth() {
     <div className="flex min-h-screen items-center justify-center bg-background px-5 py-12 font-sans">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2 font-display font-bold">
-          <Logo className="h-7 w-7" /> Marrqá
+          <LogoMarca /> Marrqá
         </Link>
 
         <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-soft)]">

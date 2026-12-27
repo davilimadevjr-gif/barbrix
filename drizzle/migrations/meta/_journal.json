@@ -243,12 +243,19 @@
     {
       "idx": 34,
       "version": "7",
+      "when": 1797857995793,
+      "tag": "0034_lembretes_programados_e_pagamentos_comissao",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
       "when": 1798309793503,
       "tag": "0034_whatsapp_qrcode",
       "breakpoints": true
     },
     {
-      "idx": 35,
+      "idx": 36,
       "version": "7",
       "when": 1798309956887,
       "tag": "0035_painel_admin",

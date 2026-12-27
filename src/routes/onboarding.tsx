@@ -1,4 +1,3 @@
-import { Logo } from "@/components/logo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, PartyPopper, Plus, Trash2 } from "lucide-react";
@@ -11,6 +10,7 @@ import { useSessao } from "@/lib/auth";
 import { termos, type Segmento } from "@/lib/segmentos";
 import { SeletorSegmento } from "@/components/seletor-segmento";
 import { UploadFoto } from "@/components/painel/upload-foto";
+import { LogoMarca } from "@/components/marca";
 
 const HOST = ((import.meta.env["VITE_APP_URL"] as string | undefined) ?? "").replace(/^https?:\/\//, "");
 
@@ -168,7 +168,7 @@ function Onboarding() {
       <header className="border-b border-border/60">
         <div className="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
           <Link to="/" className="flex items-center gap-2 font-display font-bold">
-            <Logo className="h-7 w-7" /> Marrqá
+            <LogoMarca /> Marrqá
           </Link>
           <span className="text-sm text-muted-foreground">
             Passo {Math.min(passo + 1, passos.length)} de {passos.length}

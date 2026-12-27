@@ -1,11 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Cake, Download, Gift, MessageCircle, Pencil, Plus, Send, Settings2, SlidersHorizontal, Trash2, Users } from "lucide-react";
+import { BellRing, Cake, Download, Gift, MessageCircle, Pencil, Plus, Send, Settings2, SlidersHorizontal, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
 import { Campo, ConfirmDialog, FormDialog } from "@/components/painel/form-dialog";
 import { Automacoes } from "@/components/painel/clientes/automacoes";
+import { DialogLembrete, LembretesProgramados } from "@/components/painel/clientes/lembretes-programados";
 import { AbaAniversariantes } from "@/components/painel/aba-aniversariantes";
 import { useAniversariantes } from "@/components/painel/aniversariantes";
 import { Fidelidade } from "@/components/painel/clientes/fidelidade";
@@ -77,6 +78,7 @@ function Clientes() {
   const [aberto, setAberto] = useState(false);
   const [excluir, setExcluir] = useState<Cliente | null>(null);
   const [ficha, setFicha] = useState<Cliente | null>(null);
+  const [lembretePara, setLembretePara] = useState<Cliente | null>(null);
   const abaUrl = Route.useSearch().aba;
   const { data: anivHoje } = useAniversariantes("hoje");
   const [filtrosAbertos, setFiltrosAbertos] = useState(false);
@@ -316,7 +318,10 @@ function Clientes() {
           </div>
         </TabsContent>
         <TabsContent value="automacoes">
-          <Automacoes barbeariaId={barbearia.id} fuso={fuso} />
+          <div className="space-y-6">
+            <LembretesProgramados barbeariaId={barbearia.id} fuso={fuso} clientes={clientes} />
+            <Automacoes barbeariaId={barbearia.id} fuso={fuso} />
+          </div>
         </TabsContent>
         <TabsContent value="aniversariantes"><AbaAniversariantes onAbrir={setFicha} /></TabsContent>
         <TabsContent value="fidelidade"><Fidelidade /></TabsContent>
@@ -382,6 +387,7 @@ function Clientes() {
                 <Button variant="outline" size="sm" className="rounded-full" asChild><Link to="/painel/agenda">Agendar</Link></Button>
                 <Button variant="outline" size="sm" className="rounded-full" onClick={() => { setEditando(ficha); setAberto(true); }}><Pencil className="mr-1 h-4 w-4" /> Editar</Button>
               </div>
+              <Button variant="outline" size="sm" className="w-full rounded-full" onClick={() => setLembretePara(ficha)}><BellRing className="mr-1 h-4 w-4" /> Programar lembrete no WhatsApp</Button>
               <div className="grid grid-cols-2 gap-3">
                 {[
                   ["Visitas", String(m?.visitas ?? 0)],
@@ -459,7 +465,9 @@ function Clientes() {
         </label>
       </FormDialog>
 
-      <ConfirmDialog
+<DialogLembrete aberto={!!lembretePara} aoFechar={() => setLembretePara(null)} barbeariaId={barbearia.id} fuso={fuso} clientes={clientes} cliente={lembretePara} />
+
+            <ConfirmDialog
         open={!!excluir}
         onOpenChange={(v) => !v && setExcluir(null)}
         titulo="Excluir cliente?"

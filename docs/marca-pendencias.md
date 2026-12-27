@@ -1,4 +1,5 @@
-# Pontos a trocar quando a nova marca for definida
+# Marca Marrqá — o que ainda falta trocar fora do código
+Nome, logo (MQ), ícones do app e cores (fundo branco, detalhes pretos) já foram aplicados no código.
 - Nome "Marrqá": página inicial (src/routes/index.tsx), títulos em __root.tsx e head() das rotas, cabeçalho/rodapé, manifest/PWA (public/manifest*), e-mails de autenticação.
 - Logotipo e ícones (public/, favicon, ícones do PWA).
 - Domínio barbrix.lovable.app e link "barbrix.com/b/" no cadastro inicial.

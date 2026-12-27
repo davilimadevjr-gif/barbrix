@@ -40,6 +40,7 @@ export type Database = {
           status: string
           total: number
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           barbeiro_id?: string | null
@@ -138,6 +139,7 @@ export type Database = {
           trial_ends_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           cancel_at_period_end?: boolean
@@ -195,6 +197,7 @@ export type Database = {
           texto: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           agendamento_id?: string | null
           barbearia_id: string
@@ -259,6 +262,7 @@ export type Database = {
           tipo: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           barbearia_id: string
@@ -323,12 +327,13 @@ export type Database = {
           prazo_cancelamento_min: number
           recencia_ativo_dias: number
           recencia_risco_dias: number
-          redes_sociais: Json
+          redes_sociais: NonNullable<Json>
           segmento: string
           segmento_outro: string | null
           slug: string
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           aniversario_publico?: boolean
           antecedencia_max_dias?: number
@@ -360,7 +365,7 @@ export type Database = {
           prazo_cancelamento_min?: number
           recencia_ativo_dias?: number
           recencia_risco_dias?: number
-          redes_sociais?: Json
+          redes_sociais?: NonNullable<Json>
           segmento?: string
           segmento_outro?: string | null
           slug: string
@@ -397,7 +402,7 @@ export type Database = {
           prazo_cancelamento_min?: number
           recencia_ativo_dias?: number
           recencia_risco_dias?: number
-          redes_sociais?: Json
+          redes_sociais?: NonNullable<Json>
           segmento?: string
           segmento_outro?: string | null
           slug?: string
@@ -415,6 +420,7 @@ export type Database = {
           id: string
           inicio: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           barbeiro_id: string
@@ -458,6 +464,7 @@ export type Database = {
           preco: number | null
           servico_id: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           barbeiro_id: string
@@ -511,6 +518,7 @@ export type Database = {
           portfolio: string[]
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           avaliacao?: number
@@ -558,6 +566,7 @@ export type Database = {
           id: string
           motivo: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           created_at?: string
@@ -593,6 +602,7 @@ export type Database = {
           id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           cartao_id: string
@@ -641,6 +651,7 @@ export type Database = {
           validade: string | null
           valor: number
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           codigo?: string
@@ -697,6 +708,7 @@ export type Database = {
           visitas: number
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           aniversario?: string | null
           aniversario_origem?: string | null
@@ -748,6 +760,7 @@ export type Database = {
           quantidade: number | null
           servico_id: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           plano_id: string
@@ -796,6 +809,7 @@ export type Database = {
           preco: number
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           barbearia_id: string
@@ -836,6 +850,7 @@ export type Database = {
           servico_id: string | null
           venda_id: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           created_at?: string
@@ -883,7 +898,7 @@ export type Database = {
           forma_pagamento: string | null
           id: string
           inicio: string
-          itens: Json
+          itens: NonNullable<Json>
           numero: number
           plano_id: string | null
           plano_nome: string
@@ -893,6 +908,7 @@ export type Database = {
           tipo: string
           validade: string | null
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           cliente_id?: string | null
@@ -901,7 +917,7 @@ export type Database = {
           forma_pagamento?: string | null
           id?: string
           inicio?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           numero?: number
           plano_id?: string | null
           plano_nome?: string
@@ -919,7 +935,7 @@ export type Database = {
           forma_pagamento?: string | null
           id?: string
           inicio?: string
-          itens?: Json
+          itens?: NonNullable<Json>
           numero?: number
           plano_id?: string | null
           plano_nome?: string
@@ -960,12 +976,65 @@ export type Database = {
           },
         ]
       }
+      comissao_pagamentos: {
+        Row: {
+          barbearia_id: string
+          barbeiro_id: string | null
+          created_at: string
+          fim: string
+          id: string
+          inicio: string
+          pago_por: string | null
+          quantidade: number
+          valor: number
+        }
+        ComputedFields: never
+        Insert: {
+          barbearia_id: string
+          barbeiro_id?: string | null
+          created_at?: string
+          fim: string
+          id?: string
+          inicio: string
+          pago_por?: string | null
+          quantidade: number
+          valor: number
+        }
+        Update: {
+          barbearia_id?: string
+          barbeiro_id?: string | null
+          created_at?: string
+          fim?: string
+          id?: string
+          inicio?: string
+          pago_por?: string | null
+          quantidade?: number
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "comissao_pagamentos_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "comissao_pagamentos_barbeiro_id_fkey"
+            columns: ["barbeiro_id"]
+            isOneToOne: false
+            referencedRelation: "barbeiros"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       configuracao_sistema: {
         Row: {
           acesso_livre: boolean
           id: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acesso_livre?: boolean
           id?: boolean
@@ -993,6 +1062,7 @@ export type Database = {
           ultima_msg_em: string
           wa_id: string | null
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           canal: string
@@ -1041,6 +1111,7 @@ export type Database = {
           id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           categoria?: string
@@ -1083,6 +1154,7 @@ export type Database = {
           servico_nome: string | null
           whatsapp: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           cliente_id?: string | null
@@ -1143,6 +1215,7 @@ export type Database = {
           inicio: string
           motivo: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           barbeiro_id?: string | null
@@ -1190,6 +1263,7 @@ export type Database = {
           intervalo: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           barbearia_id: string
@@ -1236,6 +1310,7 @@ export type Database = {
           tokens_entrada: number
           tokens_saida: number
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           conversa_id?: string | null
@@ -1290,6 +1365,7 @@ export type Database = {
           tom: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           ativo?: boolean
           barbearia_id: string
@@ -1328,6 +1404,7 @@ export type Database = {
           mes: string
           tokens: number
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           conversas?: number
@@ -1365,6 +1442,7 @@ export type Database = {
           tipo: string
           wa_message_id: string | null
         }
+        ComputedFields: never
         Insert: {
           agendamento_id: string
           barbearia_id: string
@@ -1406,6 +1484,73 @@ export type Database = {
           },
         ]
       }
+      lembretes_programados: {
+        Row: {
+          ativo: boolean
+          barbearia_id: string
+          cliente_id: string
+          created_at: string
+          criado_por: string | null
+          dia_mes: number | null
+          dia_semana: number | null
+          frequencia: string
+          hora: string
+          id: string
+          proximo_envio: string
+          texto: string
+          ultimo_envio: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          ativo?: boolean
+          barbearia_id: string
+          cliente_id: string
+          created_at?: string
+          criado_por?: string | null
+          dia_mes?: number | null
+          dia_semana?: number | null
+          frequencia: string
+          hora?: string
+          id?: string
+          proximo_envio?: string
+          texto: string
+          ultimo_envio?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          barbearia_id?: string
+          cliente_id?: string
+          created_at?: string
+          criado_por?: string | null
+          dia_mes?: number | null
+          dia_semana?: number | null
+          frequencia?: string
+          hora?: string
+          id?: string
+          proximo_envio?: string
+          texto?: string
+          ultimo_envio?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lembretes_programados_barbearia_id_fkey"
+            columns: ["barbearia_id"]
+            isOneToOne: false
+            referencedRelation: "barbearias"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lembretes_programados_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       mensagens: {
         Row: {
           barbearia_id: string
@@ -1419,6 +1564,7 @@ export type Database = {
           wa_message_id: string | null
           wa_saida_id: string | null
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           conteudo: string
@@ -1466,21 +1612,22 @@ export type Database = {
           chave: string
           updated_at: string
           user_id: string
-          valor: Json
+          valor: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           chave: string
           updated_at?: string
           user_id: string
-          valor?: Json
+          valor?: NonNullable<Json>
         }
         Update: {
           barbearia_id?: string
           chave?: string
           updated_at?: string
           user_id?: string
-          valor?: Json
+          valor?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -1503,6 +1650,7 @@ export type Database = {
           produto_id: string | null
           quantidade: number
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           barbeiro_id?: string | null
@@ -1571,6 +1719,7 @@ export type Database = {
           status: string
           total: number
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           barbeiro_id?: string | null
@@ -1633,6 +1782,7 @@ export type Database = {
           relatorios: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           atendente_ia?: boolean
           comissao_automatica?: boolean
@@ -1679,7 +1829,9 @@ export type Database = {
           promocao_fim: string | null
           promocao_inicio: string | null
           servicos_relacionados: string[]
+          preco_efetivo_produto: number | null
         }
+        ComputedFields: "preco_efetivo_produto"
         Insert: {
           barbearia_id: string
           barbeiro_responsavel_id?: string | null
@@ -1744,6 +1896,7 @@ export type Database = {
           id: string
           nome: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -1767,6 +1920,7 @@ export type Database = {
           id: string
           p256dh: string
         }
+        ComputedFields: never
         Insert: {
           auth?: string
           barbearia_id: string
@@ -1804,6 +1958,7 @@ export type Database = {
           nome: string
           preco: number
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           categoria?: string
@@ -1841,6 +1996,7 @@ export type Database = {
           processado_em: string
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           ambiente: string
           id: string
@@ -1862,6 +2018,7 @@ export type Database = {
           created_at: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id: string
           chave: string
@@ -1890,6 +2047,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -1923,6 +2081,7 @@ export type Database = {
           verificado_em: string | null
           waba_id: string
         }
+        ComputedFields: never
         Insert: {
           alerta_pagamento?: string | null
           alerta_pagamento_em?: string | null
@@ -1979,19 +2138,20 @@ export type Database = {
           chave: string
           erro: string | null
           id: string
-          payload: Json
+          payload: NonNullable<Json>
           phone_number_id: string | null
           processado_em: string | null
           recebido_em: string
           tentativas: number
           tipo: string
         }
+        ComputedFields: never
         Insert: {
           barbearia_id?: string | null
           chave: string
           erro?: string | null
           id?: string
-          payload: Json
+          payload: NonNullable<Json>
           phone_number_id?: string | null
           processado_em?: string | null
           recebido_em?: string
@@ -2003,7 +2163,7 @@ export type Database = {
           chave?: string
           erro?: string | null
           id?: string
-          payload?: Json
+          payload?: NonNullable<Json>
           phone_number_id?: string | null
           processado_em?: string | null
           recebido_em?: string
@@ -2030,6 +2190,7 @@ export type Database = {
           status: string
           versao: number
         }
+        ComputedFields: never
         Insert: {
           atualizado_em?: string
           barbearia_id: string
@@ -2108,6 +2269,17 @@ export type Database = {
         Args: { _aniv: string; _hoje: string }
         Returns: number
       }
+      _proximo_lembrete: {
+        Args: {
+          _apos: string
+          _dia_mes: number
+          _dia_semana: number
+          _freq: string
+          _fuso: string
+          _hora: string
+        }
+        Returns: string
+      }
       _remarcar_agendamento: {
         Args: { _data_hora: string; _encaixe: boolean; _id: string }
         Returns: Json
@@ -2117,7 +2289,7 @@ export type Database = {
         Returns: string
       }
       acesso_barbearia: { Args: { _id: string }; Returns: string }
-      acesso_livre: { Args: never; Returns: boolean }
+      acesso_livre: { Args: Record<PropertyKey, never>; Returns: boolean }
       agenda_validar_slot: {
         Args: {
           _barbearia_id: string
@@ -2295,7 +2467,7 @@ export type Database = {
       }
       fidelidade_publica: { Args: { _slug: string }; Returns: Json }
       fidelidade_saldos: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cliente_id: string
           ganhos: number
@@ -2418,6 +2590,20 @@ export type Database = {
         }
         Returns: Json
       }
+      lembretes_programados_candidatos: {
+        Args: { _limite?: number }
+        Returns: {
+          barbearia: string
+          barbearia_id: string
+          barbeiro: string
+          cliente_id: string
+          id: string
+          nome: string
+          telefone: string
+          texto: string
+          vencimento: string
+        }[]
+      }
       lgpd_telefone: {
         Args: { _acao: string; _barbearia_id: string; _telefone: string }
         Returns: Json
@@ -2473,7 +2659,7 @@ export type Database = {
         Returns: Json
       }
       painel_fidelidade: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           cliente_id: string
           nome: string
@@ -2512,7 +2698,12 @@ export type Database = {
       }
       plano_vigente: { Args: { _id: string }; Returns: string }
       preco_efetivo_produto: {
-        Args: { p: Database["public"]["Tables"]["produtos"]["Row"] }
+        Args: {
+          p: Omit<
+            Database["public"]["Tables"]["produtos"]["Row"],
+            Database["public"]["Tables"]["produtos"]["ComputedFields"]
+          >
+        }
         Returns: number
       }
       produtos_mais_vendidos: {
@@ -2570,7 +2761,7 @@ export type Database = {
         }
         Returns: string
       }
-      wa_limpar_retencao: { Args: never; Returns: number }
+      wa_limpar_retencao: { Args: Record<PropertyKey, never>; Returns: number }
       wa_resposta_lembrete: {
         Args: {
           _acao: string

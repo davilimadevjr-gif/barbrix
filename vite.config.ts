@@ -45,7 +45,7 @@ export default defineConfig(({ mode }) => {
           display: "standalone",
           orientation: "portrait",
           background_color: "#000000",
-          theme_color: "#181512",
+          theme_color: "#000000",
           lang: "pt-BR",
           icons: [
             { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },

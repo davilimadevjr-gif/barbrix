@@ -1,13 +1,13 @@
-import { Logo } from "@/components/logo";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
+import { LogoMarca } from "@/components/marca";
 
 export function PaginaLegal({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <div className="min-h-screen bg-background px-5 py-10 font-sans text-foreground">
       <article className="mx-auto max-w-3xl">
         <Link to="/" className="mb-8 flex items-center gap-2 font-display font-bold">
-          <Logo className="h-7 w-7" /> Marrqá
+          <LogoMarca /> Marrqá
         </Link>
         <p className="mb-6 rounded-xl border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm font-medium">
           Texto-base — revisar com advogado antes da publicação definitiva.

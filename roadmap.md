@@ -9,7 +9,6 @@
 - [x] Bloco 2 — Clientes (recência, métricas, cards, filtros/CSV, automações, opt-out)
 - [x] Bloco 3 — Financeiro (abas, período, comparação, despesas, pedidos, painel personalizável)
 - [x] Financeiro — dashboard, indicadores e gráficos com dados existentes; filtros e telas validados em computador/celular (conta sem receita no período)
-- [ ] Login de barbeiro (convite + painel restrito) — aguarda decisão do dono sobre o que o barbeiro pode ver
 - [ ] Conectar Google Maps no novo workspace
 - [x] Produtos — custo, lucro unitário/potencial, barbeiro responsável, barbeiro da venda, relatórios de produtos
 - [x] Cartões presente, pacotes e assinaturas (venda no balcão, usos e saldo)
@@ -19,3 +18,5 @@
 - [ ] Assinaturas de clientes: aviso automático no WhatsApp 3 dias antes e no vencimento (depende de WhatsApp conectado + modelo aprovado)
 - [ ] Assinaturas de clientes: aviso ao dono no sino quando vencer
 - [ ] Assinaturas de clientes: pagamento online recorrente (decisão do dono)
+- [x] Lembretes programados por cliente (semanal, quinzenal, mensal) — banco, envio e tela em Clientes; aceite `scripts/teste-lembretes-programados.ts` passou; telas ainda não conferidas com login
+- [x] Comissões — atalhos de período, gráfico, histórico de pagamentos e painel individual pelo filtro do dono; sem login do profissional por enquanto
