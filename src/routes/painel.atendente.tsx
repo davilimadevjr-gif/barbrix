@@ -53,13 +53,13 @@ function Atendente() {
       setF({ ativo: cfg.ativo, nome: cfg.nome_atendente, tom: cfg.tom, saudacao: cfg.saudacao, regras: cfg.regras_extras, handoff: cfg.mensagem_handoff });
   }, [cfg]);
 
-  const salvar = async () => {
+  const salvar = async (n = f) => {
     const { data, error } = await supabase.rpc("ia_salvar_config", {
-      _barbearia_id: barbearia.id, _ativo: f.ativo, _nome: f.nome, _tom: f.tom, _saudacao: f.saudacao, _regras: f.regras, _handoff: f.handoff,
+      _barbearia_id: barbearia.id, _ativo: n.ativo, _nome: n.nome, _tom: n.tom, _saudacao: n.saudacao, _regras: n.regras, _handoff: n.handoff,
     });
     const r = data as { ok: boolean; erro?: string } | null;
-    if (error || !r?.ok) { toast.error(r?.erro ?? "Não foi possível salvar."); return; }
-    toast.success("Atendente salvo.");
+    if (error || !r?.ok) { setF((x) => ({ ...x, ativo: !!cfg?.ativo })); toast.error(r?.erro ?? "Não foi possível salvar."); return; }
+    toast.success(n.ativo === !!cfg?.ativo ? "Atendente salvo." : n.ativo ? "Atendente ligado." : "Atendente desligado.");
     qc.invalidateQueries({ queryKey: ["ia-config", barbearia.id] });
   };
 
@@ -76,8 +76,9 @@ function Atendente() {
                 Conversas este mês: {uso?.conversas ?? 0}
                 {limite != null ? ` de ${limite}` : ""}
               </p>
+              {cfg !== undefined && !cfg?.ativo && <p role="status" className="mt-1 text-xs text-destructive">Desligado: a IA não responde a ninguém no WhatsApp.</p>}
             </div>
-            <Switch checked={f.ativo} onCheckedChange={(v) => setF({ ...f, ativo: v })} />
+            <Switch aria-label="Atendente ligado" checked={f.ativo} onCheckedChange={(v) => { const n = { ...f, ativo: v }; setF(n); void salvar(n); }} />
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div><Label>Nome do atendente</Label><Input value={f.nome} maxLength={40} onChange={(e) => setF({ ...f, nome: e.target.value })} /></div>
@@ -89,7 +90,7 @@ function Atendente() {
             <Textarea rows={6} maxLength={4000} value={f.regras} placeholder="Formas de pagamento, estacionamento, políticas, perguntas frequentes…" onChange={(e) => setF({ ...f, regras: e.target.value })} />
           </div>
           <div><Label>Mensagem ao passar para a equipe</Label><Textarea rows={2} maxLength={500} value={f.handoff} onChange={(e) => setF({ ...f, handoff: e.target.value })} /></div>
-          <Button onClick={salvar}>Salvar</Button>
+          <Button onClick={() => void salvar()}>Salvar</Button>
         </section>
         <Simulador ativo={!!cfg?.ativo} />
       </div>
