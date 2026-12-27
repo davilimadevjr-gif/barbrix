@@ -14,10 +14,10 @@ export interface InfoPeriodo {
 }
 
 export const PERIODOS: Record<Periodo, InfoPeriodo> = {
-  mensal: { id: "mensal", nome: "Mensal", lookup: "operah_mensal_brl_v2", total: 60, meses: 1, intervalo: "month", intervaloQtd: 1, descontoPct: 0 },
+  mensal: { id: "mensal", nome: "Mensal", lookup: "operah_mensal_brl_v3", total: 99.90, meses: 1, intervalo: "month", intervaloQtd: 1, descontoPct: 0 },
   // Legado: não é mais vendido; só exibe assinantes antigos.
   bimestral: { id: "bimestral", nome: "Bimestral", lookup: "operah_bimestral_brl", total: 90, meses: 2, intervalo: "month", intervaloQtd: 2, descontoPct: 10 },
-  anual: { id: "anual", nome: "Anual", lookup: "operah_anual_brl_v3", total: 576, meses: 12, intervalo: "year", intervaloQtd: 1, descontoPct: 20 },
+  anual: { id: "anual", nome: "Anual", lookup: "operah_anual_brl_v4", total: 959, meses: 12, intervalo: "year", intervaloQtd: 1, descontoPct: 20 },
 };
 
 /** Períodos à venda. */
@@ -29,9 +29,11 @@ export const isPeriodo = (v: unknown): v is Periodo => v === "mensal" || v === "
 /** Preços antigos que continuam valendo para quem já assina. */
 const LOOKUPS_ANTIGOS: Record<string, Periodo> = {
   operah_mensal_brl: "mensal",
+  operah_mensal_brl_v2: "mensal",
   operah_bimestral_brl: "bimestral",
   operah_anual_brl: "anual",
   operah_anual_brl_v2: "anual",
+  operah_anual_brl_v3: "anual",
 };
 
 export const porMes = (p: InfoPeriodo) => p.total / p.meses;

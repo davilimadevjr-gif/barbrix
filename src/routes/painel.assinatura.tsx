@@ -171,7 +171,7 @@ function Assinatura() {
     faixa = {
       tom: "border-brand bg-brand-soft",
       titulo: "Falta só o pagamento",
-      texto: "Escolha como pagar abaixo para liberar seu painel e sua página de agendamento. Mensal R$ 60 ou anual R$ 576 (20% de desconto), com as mesmas funções.",
+      texto: `Escolha como pagar abaixo para liberar seu painel e sua página de agendamento. Mensal ${brl(PERIODOS.mensal.total)} ou anual ${brl(PERIODOS.anual.total)} (${PERIODOS.anual.descontoPct}% de desconto), com as mesmas funções.`,
     };
   }
 

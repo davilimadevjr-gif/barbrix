@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Check, Gift } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { brl } from "@/lib/tipos";
 import {
   BONUS_ANUAL,
   DESTAQUES_PLANO,
@@ -11,13 +12,6 @@ import {
   type InfoPeriodo,
   type Periodo,
 } from "@/lib/periodos";
-
-const brl = (v: number) =>
-  v.toLocaleString("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-    minimumFractionDigits: v % 1 ? 2 : 0,
-  });
 
 // Cada cartão mostra só o que ajuda a escolher: as funções são as mesmas nos dois.
 function beneficios(p: InfoPeriodo) {

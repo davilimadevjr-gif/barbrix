@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { WHATSAPP_COMERCIAL } from "@/lib/assinatura";
+import { brl } from "@/lib/tipos";
 import { BONUS_ANUAL, PERIODOS, economia, porMes } from "@/lib/periodos";
 import { PAGINAS, provasDe, type PaginaNicho } from "@/lib/vendas";
 
@@ -236,11 +237,10 @@ function Modulos({ c }: { c: PaginaNicho }) {
 
 function Anual() {
   const anual = PERIODOS.anual;
-  const reais = (v: number) => `R$ ${v.toLocaleString("pt-BR")}`;
   const vantagens = [
     {
       icone: PiggyBank,
-      nome: `${reais(economia(anual))} no seu bolso`,
+      nome: `${brl(economia(anual))} no seu bolso`,
       beneficio: "É o que você deixa de pagar em um ano, mais que duas mensalidades.",
     },
     {
@@ -258,7 +258,7 @@ function Anual() {
   return (
     <section id="anual" className="px-5 py-16 md:py-24">
       <Titulo
-        apoio={`${reais(porMes(anual))} por mês em vez de ${reais(PERIODOS.mensal.total)}, com todas as funções.`}
+        apoio={`${brl(porMes(anual))} por mês em vez de ${brl(PERIODOS.mensal.total)}, com todas as funções.`}
       >
         Por que o plano anual compensa
       </Titulo>
