@@ -11,7 +11,7 @@ import { localParaISO, somarDias, type Cliente } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
 import { hhmm, minutos } from "./agenda-visual";
 
-const sel = "h-12 w-full rounded-md border border-input bg-background px-3 text-sm";
+const sel = "h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm";
 
 function Rotulo({ t, children }: { t: string; children: React.ReactNode }) {
   return (
@@ -66,8 +66,8 @@ export function PainelBloqueio({ dia: diaIni, hora, barbeiro: barbIni, passo, on
   };
   return (
     <PainelLateral titulo="Novo bloqueio de horário" onFechar={onFechar} rodape={<>
-      <Button variant="outline" className="h-12 uppercase" onClick={onFechar}>Cancelar</Button>
-      <Button className="h-12 uppercase" disabled={salvando} onClick={salvar}>Salvar</Button>
+      <Button variant="outline" className="h-12" onClick={onFechar}>Cancelar</Button>
+      <Button className="h-12" disabled={salvando} onClick={salvar}>Salvar</Button>
     </>}>
       <Rotulo t="Data"><Input type="date" className="h-12" value={dia} onChange={(e) => setDia(e.target.value || diaIni)} /></Rotulo>
       <div className="grid grid-cols-2 gap-3">
@@ -117,8 +117,8 @@ export function PainelFolga({ dia: diaIni, barbeiro: barbIni, onFechar, onSalvo 
   };
   return (
     <PainelLateral titulo={`Adicionar folga${nome ? ` • ${nome}` : ""}`} onFechar={onFechar} rodape={<>
-      <Button variant="outline" className="h-12 uppercase" onClick={onFechar}>Cancelar</Button>
-      <Button className="h-12 uppercase" disabled={salvando} onClick={salvar}>Salvar</Button>
+      <Button variant="outline" className="h-12" onClick={onFechar}>Cancelar</Button>
+      <Button className="h-12" disabled={salvando} onClick={salvar}>Salvar</Button>
     </>}>
       <Rotulo t="Funcionário"><select className={sel} value={barb} onChange={(e) => setBarb(e.target.value)}>{barbeiros.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}</select></Rotulo>
       <div className="flex items-center gap-4">

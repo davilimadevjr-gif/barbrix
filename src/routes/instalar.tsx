@@ -24,7 +24,7 @@ function PaginaInstalar() {
   useEffect(() => setNoEditor(window.top !== window.self), []);
 
   return (
-    <div className="min-h-screen bg-background px-5 py-8 text-foreground">
+    <div className="min-h-screen bg-canvas px-5 py-8 text-foreground">
       <div className="mx-auto max-w-lg">
         <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Voltar

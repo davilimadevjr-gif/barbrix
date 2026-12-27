@@ -43,7 +43,6 @@ function Auth() {
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [enviando, setEnviando] = useState(false);
-  
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -93,7 +92,7 @@ function Auth() {
     } catch (err) {
       const mensagem = err instanceof Error ? err.message : "";
       if (mensagem.toLowerCase().includes("invalid login credentials")) {
-        toast.error("E-mail ou senha incorretos. Se sua conta é do Google, use o botão do Google.");
+        toast.error("E-mail ou senha incorretos.");
       } else if (mensagem.toLowerCase().includes("email not confirmed")) {
         toast.error("Confirme seu e-mail antes de entrar.");
       } else {
@@ -104,16 +103,8 @@ function Auth() {
     }
   };
 
-  const google = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${window.location.origin}/auth` },
-    });
-    if (error) toast.error("Não foi possível entrar com o Google");
-  };
-
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-5 py-12 font-sans">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-5 py-12 font-sans">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2 font-display font-bold">
           <LogoMarca /> Marrqá
@@ -148,24 +139,7 @@ function Auth() {
                     : "Informe seu e-mail e enviaremos um link para criar uma nova senha."}
               </p>
 
-              {modo !== "esqueci" && (
-                <>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    className="mt-6 w-full rounded-full"
-                    onClick={google}
-                    disabled={modo === "criar" && !aceite}
-                  >
-                    Continuar com Google
-                  </Button>
-                  <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-                    <span className="h-px flex-1 bg-border" /> ou <span className="h-px flex-1 bg-border" />
-                  </div>
-                </>
-              )}
-
-              <form onSubmit={enviar} className="space-y-4">
+              <form onSubmit={enviar} className="mt-6 space-y-4">
                 {modo === "criar" && (
                   <div className="space-y-1.5">
                     <Label htmlFor="nome">Seu nome</Label>

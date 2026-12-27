@@ -83,3 +83,48 @@ export const excluirCliente = createServerFn({ method: "POST" })
     await chamarWorker("DELETE", `/sessoes/${data.barbearia_id}`).catch((e) => console.error("desligar WhatsApp do cliente excluído", e));
     return { ok: true };
   });
+
+export type ProvedorIA = { final: string; atualizado_em: string } | null;
+
+/** Nunca devolve a chave: só os 4 últimos caracteres. */
+export const lerProvedorIA = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ provedor: ProvedorIA; doServidor: boolean; modelo: string }> => {
+    const { db } = await servidorAdm(context as Ctx);
+    const { MODELO_IA } = await import("./chave-ia.server");
+    const { data, error } = await db.from("provedor_ia" as never).select("final, atualizado_em").eq("provedor", "openai").maybeSingle();
+    if (error) throw new Error(error.message);
+    return { provedor: data as ProvedorIA, doServidor: !!process.env["OPENAI_API_KEY"], modelo: MODELO_IA };
+  });
+
+/** Testa a chave numa chamada mínima à OpenAI antes de guardar; null apaga. */
+export const salvarProvedorIA = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => z.object({ chave: z.string().trim().regex(/^sk-[\w-]{20,300}$/, "Chave inválida.").nullable() }).parse(i))
+  .handler(async ({ data, context }): Promise<{ ok: true; aviso?: string } | { ok: false; erro: string }> => {
+    const { db, registrar } = await servidorAdm(context as Ctx);
+    const { cifrar, esquecerChaveIA, MODELO_IA } = await import("./chave-ia.server");
+    if (data.chave === null) {
+      await registrar("remover_chave_ia", "openai");
+      const { error } = await db.from("provedor_ia" as never).delete().eq("provedor", "openai");
+      esquecerChaveIA();
+      return error ? { ok: false, erro: "Não foi possível remover." } : { ok: true };
+    }
+    const r = await fetch("https://api.openai.com/v1/responses", {
+      method: "POST",
+      headers: { authorization: `Bearer ${data.chave}`, "content-type": "application/json" },
+      body: JSON.stringify({ model: MODELO_IA, input: "oi", max_output_tokens: 16, store: false }),
+      signal: AbortSignal.timeout(25_000),
+    }).catch(() => null);
+    if (!r) return { ok: false, erro: "A OpenAI não respondeu. Tente de novo." };
+    if (r.status === 401) return { ok: false, erro: "A OpenAI recusou esta chave. Confira se copiou inteira." };
+    if (r.status === 403 || r.status === 404) return { ok: false, erro: `Esta chave não tem acesso ao modelo ${MODELO_IA}.` };
+    if (r.status === 400) return { ok: false, erro: `A OpenAI recusou o teste com o modelo ${MODELO_IA}.` };
+    await registrar("salvar_chave_ia", "openai");
+    const { error } = await db.from("provedor_ia" as never)
+      .upsert({ provedor: "openai", chave_cifrada: cifrar(data.chave), final: data.chave.slice(-4), atualizado_em: new Date().toISOString() } as never);
+    if (error) return { ok: false, erro: "Não foi possível guardar a chave." };
+    esquecerChaveIA();
+    if (r.ok) return { ok: true };
+    return { ok: true, aviso: r.status === 429 ? "Chave salva, mas a OpenAI recusou o teste por limite ou falta de crédito. Confira o saldo da conta." : "Chave salva, mas a OpenAI estava instável e o teste não terminou." };
+  });

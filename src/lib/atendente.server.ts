@@ -1,15 +1,13 @@
 import { nomeSegmento, termos } from "./segmentos";
 // Cérebro do Atendente IA. Só roda no servidor; barbearia e telefone vêm do servidor, nunca do modelo.
+import { chaveIA, MODELO_IA as MODELO } from "./chave-ia.server";
 import { agoraNoFuso } from "./tipos";
-
-const MODELO = process.env["OPENAI_MODEL"] ?? "gpt-6-astra";
 
 type RespostaModelo = { output?: unknown[]; usage?: { input_tokens?: number; output_tokens?: number } };
 
 // OpenAI Responses API, chamada direta (sem SDK).
 async function generateResponse(corpo: Record<string, unknown>, opts: { signal: AbortSignal }): Promise<RespostaModelo> {
-  const chave = process.env["OPENAI_API_KEY"];
-  if (!chave) throw new Error("OPENAI_API_KEY ausente");
+  const chave = await chaveIA();
   const r = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: { authorization: `Bearer ${chave}`, "content-type": "application/json" },
@@ -263,7 +261,8 @@ export async function processarTurno(t: Turno): Promise<RespostaTurno> {
           model: MODELO,
           instructions: instrucoes,
           input: mensagens as never,
-          include: ["reasoning.encrypted_content"],
+          // a linha gpt-4 não raciocina e recusa este campo (erro 400)
+          ...(MODELO.startsWith("gpt-4") ? {} : { include: ["reasoning.encrypted_content"] }),
           ...(usadas >= MAX_FERRAMENTAS ? {} : { tools: FERRAMENTAS as never }),
         },
         { signal: AbortSignal.timeout(TIMEOUT_MODELO_MS) },

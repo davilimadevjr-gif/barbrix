@@ -196,7 +196,7 @@ function Agendar() {
               irPara(refServico);
             }}
             className={`rounded-2xl border p-4 text-left transition-colors ${
-              barbeiro === "qualquer" ? "border-brand bg-brand-soft" : "border-border bg-card"
+              barbeiro === "qualquer" ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-border bg-card"
             }`}
           >
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-muted">
@@ -214,7 +214,7 @@ function Agendar() {
                 irPara(refServico);
               }}
               className={`rounded-2xl border p-4 text-left transition-colors ${
-                barbeiro === b.id ? "border-brand bg-brand-soft" : "border-border bg-card"
+                barbeiro === b.id ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-border bg-card"
               }`}
             >
               {b.foto ? (
@@ -233,7 +233,7 @@ function Agendar() {
               )}
               <p className="mt-2 truncate text-sm font-medium">{b.nome}</p>
               <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Star className="h-3 w-3 fill-brand text-brand" /> {b.avaliacao}
+                <Star className="h-3 w-3 shrink-0 fill-brand text-brand" /> {Number(b.avaliacao).toFixed(1).replace(".", ",")}
                 {b.especialidades[0] ? ` · ${b.especialidades[0]}` : ""}
               </p>
             </button>
@@ -259,7 +259,7 @@ function Agendar() {
                 irPara(sugeridos.length > 0 ? refCombo : refDia);
               }}
               className={`flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-colors ${
-                servico === s.id ? "border-brand bg-brand-soft" : "border-border bg-card"
+                servico === s.id ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-border bg-card"
               } ${servicoAtendido(s.id) ? "" : "opacity-60"}`}
             >
               <div className="min-w-0 flex-1">
@@ -277,7 +277,7 @@ function Agendar() {
           {(() => {
             const p = servico ? (catalogo.planos ?? []).find((pl) => pl.servicos.some((x) => x.servico_id === servico)) : null;
             return p ? (
-              <Link to="/b/$slug/planos" params={{ slug: barbearia.slug }} className="block rounded-2xl border border-dashed border-brand bg-brand-soft p-3 text-sm">
+              <Link to="/b/$slug/planos" params={{ slug: barbearia.slug }} className="block rounded-2xl border border-dashed border-brand bg-brand-soft ring-1 ring-brand p-3 text-sm">
                 Economize com o plano <span className="font-semibold">{p.nome}</span> — {brl(Number(p.preco))}. Ver planos →
               </Link>
             ) : null;
@@ -294,7 +294,7 @@ function Agendar() {
                 key={p.id}
                 onClick={() => { setProduto(produto === p.id ? null : p.id); irPara(refDia); }}
                 className={`flex items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${
-                  produto === p.id ? "border-brand bg-brand-soft" : "border-border bg-card"
+                  produto === p.id ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-border bg-card"
                 }`}
               >
                 {p.foto && (
@@ -372,7 +372,7 @@ function Agendar() {
               <button
                 key={h}
                 onClick={() => { setHora(h); irPara(refResumo, () => { if (!nome.trim()) document.getElementById("ag-nome")?.focus({ preventScroll: true }); }); }}
-                className={`min-h-11 rounded-xl border px-2 py-2.5 text-sm transition-colors ${
+                className={`min-h-12 rounded-xl border px-2 text-sm font-semibold tabular-nums transition ${
                   hora === h ? "border-brand bg-brand text-brand-foreground" : "border-border bg-card"
                 }`}
               >
@@ -428,7 +428,8 @@ function Agendar() {
           </div>
         </div>
         <Button
-          className="mt-5 min-h-12 w-full rounded-full"
+          className="mt-5 w-full"
+          variant="brand"
           size="lg"
           disabled={!srv || !hora || !nome.trim() || srvSemBarbeiro || enviando}
           onClick={confirmar}

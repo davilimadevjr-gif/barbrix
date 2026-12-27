@@ -277,7 +277,7 @@ export function LateralAgenda({
               </div>
             ))}
           </div>
-          <Button className="mt-4 h-11 w-full font-bold uppercase" disabled={rascunhoEq.length === 0} onClick={() => onSelecionados(rascunhoEq)}>
+          <Button className="mt-4 h-11 w-full" disabled={rascunhoEq.length === 0} onClick={() => onSelecionados(rascunhoEq)}>
             Aplicar
           </Button>
         </Secao>
@@ -297,10 +297,10 @@ export function LateralAgenda({
             <Opcao {...r("semEstrela")} icone={<Star className="h-5 w-5" />}>Sem estrela</Opcao>
           </Grupo>
           <div className="space-y-2">
-            <Button variant="outline" className="h-11 w-full font-bold uppercase" onClick={() => onDestaques(DESTAQUES_VAZIO)}>
+            <Button variant="outline" className="h-11 w-full" onClick={() => onDestaques(DESTAQUES_VAZIO)}>
               Limpar
             </Button>
-            <Button className="h-11 w-full font-bold uppercase" onClick={() => onDestaques(rascunho)}>
+            <Button className="h-11 w-full" onClick={() => onDestaques(rascunho)}>
               Aplicar
             </Button>
           </div>
@@ -576,7 +576,7 @@ export function GradeAgenda({
                         role="menuitem"
                         variant="ghost"
                         type="button"
-                        className="h-auto w-full whitespace-normal rounded-none border-b border-border px-4 py-5 text-center text-sm font-bold uppercase last:border-0"
+                        className="h-auto w-full whitespace-normal rounded-none border-b border-border px-4 py-5 text-center text-sm last:border-0"
                         onClick={() => {
                           setMenu(null);
                           onAcao?.(k, menu.dia, hhmm(menu.min), menu.barbeiro);
@@ -870,7 +870,7 @@ export function DetalheAgendamento({
               <div className="flex flex-wrap items-center gap-2">
                 <p className="mr-auto font-display text-2xl font-semibold">{rotuloDia(ag.data_hora.slice(0, 10))}</p>
                 {ativo && (
-                  <Button variant="outline" className="h-10 font-bold uppercase" onClick={() => onRemarcar(ag)}>
+                  <Button variant="outline" className="h-10" onClick={() => onRemarcar(ag)}>
                     Remarcar <CalendarClock className="ml-2 h-4 w-4" />
                   </Button>
                 )}
@@ -999,11 +999,11 @@ export function DetalheAgendamento({
             )}
           </div>
           <div className="flex gap-3">
-            <Button variant={ativo ? "outline" : "default"} className="h-12 flex-1 font-bold uppercase" onClick={() => onReservarNovamente(ag)}>
+            <Button variant={ativo ? "outline" : "default"} className="h-12 flex-1" onClick={() => onReservarNovamente(ag)}>
               <Plus className="mr-1 h-4 w-4" /> Reservar novamente
             </Button>
             {ativo && (
-              <Button className="h-12 flex-1 font-bold uppercase" onClick={() => onStatus(ag, "concluido", `${ag.cliente} finalizado`)}>
+              <Button className="h-12 flex-1" onClick={() => onStatus(ag, "concluido", `${ag.cliente} finalizado`)}>
                 Checkout
               </Button>
             )}

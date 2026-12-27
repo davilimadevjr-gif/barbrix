@@ -336,7 +336,7 @@ function Financeiro() {
       </div>
       {isError && <div role="alert" className="mb-4 flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm"><span>Não foi possível carregar os indicadores financeiros.</span><Button variant="outline" onClick={() => refetch()}>Tentar novamente</Button></div>}
       <Tabs defaultValue="geral">
-        <div className="mb-4 max-w-full overflow-x-auto"><TabsList className="w-max min-w-full justify-start sm:min-w-0">
+        <div className="mb-4 max-w-full overflow-x-auto [scrollbar-width:none]"><TabsList className="w-max min-w-full justify-start sm:min-w-0">
           <TabsTrigger value="geral">Dashboard</TabsTrigger>
           <TabsTrigger value="barbearia">Agendamentos</TabsTrigger>
           {rel?.dono && <TabsTrigger value="clientes">Clientes</TabsTrigger>}
@@ -385,7 +385,7 @@ function Financeiro() {
         <Campo label="Data"><Input name="data" type="date" defaultValue={hoje} required /></Campo>
         <Campo label="Descrição"><Input name="descricao" maxLength={120} placeholder="Aluguel, produtos, energia…" /></Campo>
         <Campo label="Categoria">
-          <select name="categoria" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+          <select name="categoria" className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm">
             {["Aluguel", "Produtos", "Contas", "Salários", "Marketing", "Outros"].map((c) => <option key={c}>{c}</option>)}
           </select>
         </Campo>
@@ -403,24 +403,24 @@ function Financeiro() {
       }}>
         <Campo label="Cliente (opcional)"><Input name="cliente" /></Campo>
         <Campo label="Profissional que vendeu">
-          <select name="vendedor" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+          <select name="vendedor" className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm">
             <option value="">Nenhum</option>{barbeiros.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
           </select>
         </Campo>
         <Campo label="Produto">
-          <select name="produto" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" required>
+          <select name="produto" className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm" required>
             {produtos.map((p) => <option key={p.id} value={p.id}>{p.nome} · {brl(p.preco)} · {p.estoque} un.</option>)}
           </select>
         </Campo>
         <div className="grid grid-cols-3 gap-3">
           <Campo label="Qtd."><Input name="quantidade" type="number" min={1} defaultValue={1} /></Campo>
           <Campo label="Status">
-            <select name="status" className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm" defaultValue="pago">
+            <select name="status" className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm" defaultValue="pago">
               <option value="pendente">Pendente</option><option value="pago">Pago</option><option value="entregue">Entregue</option>
             </select>
           </Campo>
           <Campo label="Pagamento">
-            <select name="forma" className="h-10 w-full rounded-md border border-input bg-background px-2 text-sm">
+            <select name="forma" className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm">
               <option value="">—</option>{Object.entries(FORMAS).filter(([v]) => v !== "nao_informado").map(([v, t]) => <option key={v} value={v}>{t}</option>)}
             </select>
           </Campo>

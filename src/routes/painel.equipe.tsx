@@ -107,7 +107,7 @@ function Equipe() {
               <div className="min-w-0">
                 <p className="truncate font-display font-semibold">{b.nome}</p>
                 <p className="flex items-center gap-1 text-sm text-muted-foreground">
-                  <Star className="h-3.5 w-3.5 fill-brand text-brand" /> {b.avaliacao}
+                  <Star className="h-3.5 w-3.5 fill-brand text-brand" /> {Number(b.avaliacao).toFixed(1).replace(".", ",")}
                 </p>
               </div>
             </div>

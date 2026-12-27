@@ -160,7 +160,7 @@ export function Automacoes({ barbeariaId, fuso }: { barbeariaId: string; fuso: s
               </button>
             ))}
           </div>
-          <select aria-label="Tipo de mensagem" className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={fTipo} onChange={(e) => setFTipo(e.target.value)}>
+          <select aria-label="Tipo de mensagem" className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm sm:w-auto" value={fTipo} onChange={(e) => setFTipo(e.target.value)}>
             <option value="todos">Todos os tipos</option>
             {AUTOMACOES.map((a) => <option key={a.tipo} value={a.tipo}>{a.nome}</option>)}
             <option value="lembrete_programado">Lembrete programado</option>

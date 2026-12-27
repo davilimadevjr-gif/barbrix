@@ -267,6 +267,13 @@
       "when": 1798310956887,
       "tag": "0036_admin_gestao",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798311956887,
+      "tag": "0037_provedor_ia",
+      "breakpoints": true
     }
   ]
 }

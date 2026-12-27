@@ -5,6 +5,7 @@ import { LogoBarbearia } from "@/components/logo-barbearia";
 import { getBarbeariaPublica } from "@/lib/publico.functions";
 import { TenantProvider, useTenant } from "@/lib/tenant";
 import { useCarrinhoLoja } from "@/lib/carrinho-loja";
+import { formatarTelefone } from "@/lib/telefone";
 import { LocalizacaoBarbearia } from "@/components/localizacao-barbearia";
 
 export const Route = createFileRoute("/b/$slug")({
@@ -74,7 +75,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
   ] as const;
 
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
+    <div className="min-h-screen bg-canvas font-sans text-foreground">
       <div className="relative h-36 w-full overflow-hidden sm:h-48 md:h-64">
         {barbearia.banner ? (
           <img
@@ -85,7 +86,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
         ) : (
           <div className="h-full w-full bg-[var(--brand,theme(colors.muted))]" />
         )}
-        <div className="absolute inset-0 bg-foreground/25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-foreground/40 to-transparent" />
       </div>
       <header className="relative z-10 mx-auto -mt-8 max-w-3xl px-4 sm:px-5">
         <div className="rounded-3xl border border-border bg-card p-5 shadow-[var(--shadow-lift)]">
@@ -93,13 +94,13 @@ function Conteudo({ slugRota }: { slugRota: string }) {
             <LogoBarbearia logo={barbearia.logo} nome={barbearia.nome} className="h-14 w-14 rounded-2xl text-lg" />
             <div className="min-w-0">
               <h1 className="font-display text-xl font-bold tracking-tight">{barbearia.nome}</h1>
-              <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
+              {barbearia.endereco && <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0">{barbearia.endereco}</span>
-              </p>
-              <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Phone className="h-3.5 w-3.5 shrink-0" /> {barbearia.whatsapp}
-              </p>
+              </p>}
+              {barbearia.whatsapp && <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted-foreground">
+                <Phone className="h-3.5 w-3.5 shrink-0" /> {formatarTelefone(barbearia.whatsapp)}
+              </p>}
               <IconesRedes redes={barbearia.redes_sociais} className="mt-3" />
             </div>
           </div>
@@ -112,8 +113,8 @@ function Conteudo({ slugRota }: { slugRota: string }) {
                 to={a.to}
                 params={{ slug: slugRota }}
                 activeOptions={{ exact: a.exact }}
-                activeProps={{ className: "bg-card shadow-[var(--shadow-soft)] text-foreground", "aria-current": "page" }}
-                className={`flex min-w-0 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm transition-colors ${forcado ? "bg-card text-foreground shadow-[var(--shadow-soft)]" : "text-muted-foreground"}`}
+                activeProps={{ className: "!bg-brand !text-brand-foreground", "aria-current": "page" }}
+                className={`flex min-w-0 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-sm transition-colors ${forcado ? "!bg-brand !text-brand-foreground" : "text-muted-foreground"}`}
               >
                 <span className="relative">
                   <a.icone className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
@@ -146,8 +147,8 @@ function Conteudo({ slugRota }: { slugRota: string }) {
                 to={a.to}
                 params={{ slug: slugRota }}
                 activeOptions={{ exact: a.exact }}
-                activeProps={{ className: "bg-card shadow-[var(--shadow-soft)] text-foreground", "aria-current": "page" }}
-                className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-center text-[11px] font-medium leading-tight transition-colors ${forcado ? "bg-card text-foreground shadow-[var(--shadow-soft)]" : "text-muted-foreground"}`}
+                activeProps={{ className: "!bg-brand !text-brand-foreground", "aria-current": "page" }}
+                className={`flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-center text-[11px] font-medium leading-tight transition-colors ${forcado ? "!bg-brand !text-brand-foreground" : "text-muted-foreground"}`}
               >
                 <span className="relative">
                   <a.icone className="h-5 w-5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />

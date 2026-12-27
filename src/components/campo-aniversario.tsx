@@ -4,7 +4,7 @@ import { MESES } from "@/lib/aniversario";
 export function CampoAniversario({ valor, onChange, id = "aniv" }: { valor: { dia: number; mes: number } | null; onChange: (v: { dia: number; mes: number } | null) => void; id?: string }) {
   const dia = valor?.dia ?? 0, mes = valor?.mes ?? 0;
   const set = (d: number, m: number) => onChange(d && m ? { dia: d, mes: m } : d || m ? { dia: d, mes: m } : null);
-  const cls = "min-h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
+  const cls = "min-h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm";
   return (
     <div className="grid grid-cols-[1fr_2fr] gap-2">
       <select id={`${id}-dia`} aria-label="Dia do aniversário" className={cls} value={dia} onChange={(e) => set(Number(e.target.value), mes)}>

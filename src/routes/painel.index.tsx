@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CalendarDays, Package, TrendingUp, Users } from "lucide-react";
+import { CalendarDays, ExternalLink, Package, TrendingUp, Users } from "lucide-react";
 import { PageHeader } from "@/components/painel/page-header";
 import { StatusBadge } from "@/components/painel/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import { brl, dataBR, hojeISO } from "@/lib/tipos";
+import { agoraNoFuso, brl, DIAS_SEMANA, diaDaSemana } from "@/lib/tipos";
 import { useGradeDia } from "@/lib/agenda-painel";
 import { useTenant } from "@/lib/tenant";
 import { CartaoAniversariantes } from "@/components/painel/aniversariantes";
@@ -27,7 +27,8 @@ export const Route = createFileRoute("/painel/")({
 
 function Dashboard() {
   const { agendamentos, servicos, barbeiros, produtos, barbearia } = useTenant();
-  const hoje = hojeISO(barbearia.fuso);
+  const { dataISO: hoje, minutos } = agoraNoFuso(barbearia.fuso);
+  const agora = `${hoje}T${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
   const doDia = agendamentos.filter((a) => a.data_hora.slice(0, 10) === hoje);
   const ativos = doDia.filter((a) => a.status !== "cancelado");
   const faturamento = ativos.reduce((s, a) => s + a.total, 0);
@@ -36,12 +37,15 @@ function Dashboard() {
   const ocupacao = grade.length
     ? Math.round((grade.filter((c) => !c.livre).length / grade.length) * 100)
     : 0;
-  const proximos = [...doDia].sort((a, b) => a.data_hora.localeCompare(b.data_hora)).slice(0, 5);
+  const proximos = doDia
+    .filter((a) => (a.status === "confirmado" || a.status === "pendente") && a.data_hora >= agora)
+    .sort((a, b) => a.data_hora.localeCompare(b.data_hora))
+    .slice(0, 5);
   const estoqueBaixo = [...produtos].sort((a, b) => a.estoque - b.estoque).slice(0, 4);
 
   const cards = [
     { label: "Agendamentos hoje", valor: String(ativos.length), icon: CalendarDays },
-    { label: "Faturamento estimado", valor: brl(faturamento), icon: TrendingUp },
+    { label: "Previsto para hoje", valor: brl(faturamento), icon: TrendingUp },
     { label: "Produtos vendidos", valor: String(comProduto), icon: Package },
     { label: "Profissionais ativos", valor: String(barbeiros.length), icon: Users },
   ];
@@ -50,35 +54,38 @@ function Dashboard() {
     <>
       <PageHeader
         titulo={barbearia.nome}
-        sub={`Resumo de ${dataBR(hoje)}.`}
+        sub={`${DIAS_SEMANA[diaDaSemana(hoje)]}, ${hoje.slice(8)}/${hoje.slice(5, 7)}`}
         acao={
-          <Button asChild className="min-h-11 rounded-full">
-            <Link to="/painel/agenda">Abrir agenda</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild variant="outline">
+              <Link to="/b/$slug" params={{ slug: barbearia.slug }}><ExternalLink /> Minha página</Link>
+            </Button>
+            <Button asChild>
+              <Link to="/painel/agenda"><CalendarDays /> Agenda</Link>
+            </Button>
+          </div>
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:gap-4 xl:grid-cols-4">
         {cards.map((c) => (
           <div
             key={c.label}
-            className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]"
+            className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] md:p-5"
           >
-            <div className="flex items-center justify-between text-muted-foreground">
-              <span className="text-sm">{c.label}</span>
-              <c.icon className="h-4 w-4" />
-            </div>
-            <p className="mt-3 font-display text-2xl font-bold">{c.valor}</p>
+            <span className="grid h-9 w-9 place-items-center rounded-lg bg-brand-soft"><c.icon className="h-[18px] w-[18px]" /></span>
+            <p className="mt-3 font-display text-xl font-bold tabular-nums md:text-2xl">{c.valor}</p>
+            <p className="mt-0.5 text-[13px] text-muted-foreground">{c.label}</p>
           </div>
         ))}
       </div>
 
       <div className="mt-6 grid gap-5 lg:grid-cols-3">
-        <div className="rounded-2xl border border-border bg-card p-6 lg:col-span-2">
+        <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] lg:col-span-2">
           <h2 className="font-display text-lg font-semibold">Próximos horários</h2>
           {proximos.length === 0 && (
             <p className="mt-3 text-sm text-muted-foreground">
-              Nenhum agendamento para hoje ainda.
+              Nenhum horário marcado para o resto do dia.
             </p>
           )}
           <ul className="mt-4 divide-y divide-border">
@@ -86,8 +93,8 @@ function Dashboard() {
               const s = servicos.find((x) => x.id === a.servico_id);
               const b = barbeiros.find((x) => x.id === a.barbeiro_id);
               return (
-                <li key={a.id} className="flex items-center gap-4 py-3">
-                  <span className="w-14 font-display font-semibold">
+                <li key={a.id} className="flex items-center gap-3 py-3">
+                  <span className="w-12 shrink-0 font-display font-semibold tabular-nums">
                     {a.data_hora.slice(11)}
                   </span>
                   <div className="min-w-0 flex-1">
@@ -105,14 +112,14 @@ function Dashboard() {
         </div>
 
         <div className="space-y-5">
-          <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
             <h2 className="font-display text-lg font-semibold">Ocupação de hoje</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               {ocupacao > 70 ? "Quase lotado" : "Tranquilo"} · {ocupacao}% dos horários
             </p>
             <Progress value={ocupacao} className="mt-4" />
           </div>
-          <div className="rounded-2xl border border-border bg-card p-6">
+          <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)]">
             <h2 className="font-display text-lg font-semibold">Estoque</h2>
             {estoqueBaixo.length === 0 && (
               <p className="mt-2 text-sm text-muted-foreground">Nenhum produto cadastrado.</p>

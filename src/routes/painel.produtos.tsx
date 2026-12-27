@@ -212,7 +212,7 @@ function Produtos() {
         <CamposPromocao key={editando?.id ?? "novo-promo"} produto={editando} venda={calc.venda} />
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo label="Profissional responsável">
-            <select name="responsavel" defaultValue={editando?.barbeiro_responsavel_id ?? ""} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+            <select name="responsavel" defaultValue={editando?.barbeiro_responsavel_id ?? ""} className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm">
               <option value="">Nenhum</option>
               {barbeiros.map((b) => <option key={b.id} value={b.id}>{b.nome}</option>)}
             </select>

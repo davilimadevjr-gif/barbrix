@@ -3,7 +3,7 @@ import { ArrowLeft, CircleHelp } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export const FORMAS_PAG: Record<string, string> = { pix: "Pix", dinheiro: "Dinheiro", credito: "Crédito", debito: "Débito", outro: "Outro" };
-export const sel = "h-11 w-full rounded-md border border-input bg-background px-3 text-sm";
+export const sel = "h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm";
 
 export const dataCurta = (d: string | null | undefined) =>
   d ? new Date(`${d.slice(0, 10)}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(".", "") : "—";

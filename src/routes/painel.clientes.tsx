@@ -179,10 +179,10 @@ function Clientes() {
       />
       <Tabs key={abaUrl ?? "lista"} defaultValue={abaUrl ?? "lista"}>
         <TabsList className="mb-5 grid h-auto w-full grid-cols-4 sm:inline-flex sm:w-auto">
-          <TabsTrigger value="lista" className="gap-1.5 text-xs sm:text-sm"><Users className="h-4 w-4" /> Clientes</TabsTrigger>
-          <TabsTrigger value="aniversariantes" className="relative gap-1.5 text-xs sm:text-sm"><Cake className="h-4 w-4" /> <span className="sm:hidden">Aniver.</span><span className="hidden sm:inline">Aniversariantes</span>{(anivHoje?.lista.length ?? 0) > 0 && <span className="ml-1 rounded-full bg-destructive px-1.5 text-[10px] font-semibold text-destructive-foreground">{anivHoje!.lista.length}</span>}</TabsTrigger>
-          <TabsTrigger value="automacoes" className="gap-1.5 text-xs sm:text-sm"><Send className="h-4 w-4" /> <span className="sm:hidden">Mensagens</span><span className="hidden sm:inline">Mensagens automáticas</span></TabsTrigger>
-          <TabsTrigger value="fidelidade" className="gap-1.5 text-xs sm:text-sm"><Gift className="h-4 w-4" /> Fidelidade</TabsTrigger>
+          <TabsTrigger value="lista" className="gap-1.5 text-xs sm:text-sm"><Users className="hidden h-4 w-4 sm:block" /> Clientes</TabsTrigger>
+          <TabsTrigger value="aniversariantes" className="relative gap-1.5 text-xs sm:text-sm"><Cake className="hidden h-4 w-4 sm:block" /> <span className="sm:hidden">Aniver.</span><span className="hidden sm:inline">Aniversariantes</span>{(anivHoje?.lista.length ?? 0) > 0 && <span className="ml-1 rounded-full bg-destructive px-1.5 text-[10px] font-semibold text-destructive-foreground">{anivHoje!.lista.length}</span>}</TabsTrigger>
+          <TabsTrigger value="automacoes" className="gap-1.5 text-xs sm:text-sm"><Send className="hidden h-4 w-4 sm:block" /> <span className="sm:hidden">Mensagens</span><span className="hidden sm:inline">Mensagens automáticas</span></TabsTrigger>
+          <TabsTrigger value="fidelidade" className="gap-1.5 text-xs sm:text-sm"><Gift className="hidden h-4 w-4 sm:block" /> Fidelidade</TabsTrigger>
         </TabsList>
         <TabsContent value="lista" className="space-y-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
@@ -208,7 +208,7 @@ function Clientes() {
             })}
           </div>
 
-          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
+          <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none]">
             {[["todos", "Todos"], ["ativo", "Ativos"], ["em_risco", "Em risco"], ["inativo", "Inativos"], ["sem_visitas", "Sem visitas"], ["aniversario", "Aniversariantes do mês"]].map(([k, t]) => (
               <button key={k} type="button" onClick={() => setFStatus(k!)} className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium transition ${fStatus === k ? "border-foreground bg-foreground text-background" : "border-border bg-card hover:bg-muted"}`}>
                 {k === "aniversario" && <Cake className="mr-1 inline h-3.5 w-3.5" />}{t} <span className="opacity-60">{contagem[k!] ?? 0}</span>
@@ -220,11 +220,11 @@ function Clientes() {
             <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome ou WhatsApp..." className="w-full sm:max-w-xs" />
             <Button variant="outline" size="icon" className="shrink-0 rounded-full md:hidden" aria-label="Filtros" onClick={() => setFiltrosAbertos(true)}><SlidersHorizontal className="h-4 w-4" /></Button>
             <div className="hidden flex-wrap items-center gap-3 md:flex">
-              <select aria-label={cap(tt.profissional)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
+              <select aria-label={cap(tt.profissional)} className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm sm:w-auto" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
               <option value="todos">Todos os profissionais</option>
               {barbeiros.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
             </select>
-            <select aria-label="Ordenar" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}>
+            <select aria-label="Ordenar" className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm sm:w-auto" value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}>
               <option value="ultima">Ordenar: última visita</option>
               <option value="gasto">Ordenar: total gasto</option>
               <option value="nome">Ordenar: nome</option>
@@ -331,11 +331,11 @@ function Clientes() {
         <SheetContent side="bottom" className="rounded-t-2xl">
           <SheetHeader><SheetTitle>Filtros</SheetTitle></SheetHeader>
           <div className="mt-4 space-y-3">
-            <select aria-label={cap(tt.profissional)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
+            <select aria-label={cap(tt.profissional)} className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm sm:w-auto" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
               <option value="todos">Todos os profissionais</option>
               {barbeiros.map((x) => <option key={x.id} value={x.id}>{x.nome}</option>)}
             </select>
-            <select aria-label="Ordenar" className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm sm:w-auto" value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}>
+            <select aria-label="Ordenar" className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm sm:w-auto" value={ordem} onChange={(e) => setOrdem(e.target.value as typeof ordem)}>
               <option value="ultima">Ordenar: última visita</option>
               <option value="gasto">Ordenar: total gasto</option>
               <option value="nome">Ordenar: nome</option>

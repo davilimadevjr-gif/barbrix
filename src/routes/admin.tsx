@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ClienteDialogo } from "@/components/admin/cliente-dialogo";
+import { ProvedorIA } from "@/components/admin/provedor-ia";
 import { Usuarios } from "@/components/admin/usuarios";
 import { supabase } from "@/integrations/supabase/client";
 import { abrirPainelDoCliente, erroAdm, rpcAdm as rpc } from "@/lib/adm";
@@ -116,7 +117,7 @@ function Painel({ meuId }: { meuId: string }) {
   };
 
   return (
-    <div className="min-h-screen bg-background px-5 py-10 font-sans">
+    <div className="min-h-screen bg-canvas px-4 py-8 md:px-6 font-sans">
       <div className="mx-auto max-w-6xl space-y-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
@@ -131,6 +132,7 @@ function Painel({ meuId }: { meuId: string }) {
           <TabsList><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="usuarios">Usuários</TabsTrigger><TabsTrigger value="config">Configurações</TabsTrigger></TabsList>
           <TabsContent value="usuarios" className="mt-5"><Usuarios meuId={meuId} /></TabsContent>
           <TabsContent value="config" className="mt-5 space-y-6">
+            <ProvedorIA />
             {data && <label className="flex items-start gap-4 rounded-2xl border border-border bg-card p-4 text-sm">
               <Switch checked={data.acesso_livre} onCheckedChange={(v) => {
                 if (!v && !confirm("Desligar o acesso livre? Quem está com o teste vencido e sem assinatura fica só com leitura, e a agenda online dele para.")) return;
@@ -182,7 +184,7 @@ function Painel({ meuId }: { meuId: string }) {
                       <td className="whitespace-nowrap px-4 py-3 tabular-nums">{num(c.tokens_entrada)} / {num(c.tokens_saida)}<p className="text-xs text-muted-foreground">{num(c.chamadas)} chamadas{c.falhas > 0 && <span className="text-destructive"> · {num(c.falhas)} com falha</span>}</p></td>
                       <td className="px-4 py-3 tabular-nums">{v == null ? "—" : usd(v)}</td>
                       <td className="px-4 py-3">
-                        <select aria-label={`Acesso de ${c.nome}`} className="h-9 rounded-md border border-input bg-background px-2" value={c.ajuste ?? ""}
+                        <select aria-label={`Acesso de ${c.nome}`} className="h-9 rounded-lg border border-input bg-card px-3" value={c.ajuste ?? ""}
                           onChange={(e) => {
                             const a = (e.target.value || null) as Ajuste | null;
                             if (a === "bloqueado" && !confirm(`Bloquear ${c.nome}? O painel fica só para leitura, e a IA e a agenda online param.`)) return;

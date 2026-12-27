@@ -44,7 +44,7 @@ const STATUS: Record<string, string> = {
 
 function Moldura({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-background px-4 py-10 font-sans text-foreground">
+    <div className="min-h-screen bg-canvas px-4 py-10 font-sans text-foreground">
       <div className="mx-auto max-w-lg rounded-3xl border border-border bg-card p-6 shadow-[var(--shadow-soft)] sm:p-8">
         {children}
       </div>

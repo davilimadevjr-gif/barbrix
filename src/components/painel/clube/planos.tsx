@@ -179,7 +179,7 @@ function EditorPlano({ tipo, plano, onFechar, onSalvo }: { tipo: Tipo; plano: Pl
           <button type="button" aria-label="Fechar" onClick={onFechar} className="rounded-full p-1 hover:bg-muted"><X className="h-5 w-5" /></button>
           <SheetTitle className="flex-1 truncate font-display text-xl font-bold">{plano?.nome || (tipo === "pacote" ? "Novo pacote" : "Nova assinatura")}</SheetTitle>
           {plano && <Button variant="outline" size="icon" aria-label="Excluir" onClick={() => setExcluir(true)}><Trash2 className="h-4 w-4 text-destructive" /></Button>}
-          <Button className="uppercase" disabled={salvando} onClick={salvar}>Salvar</Button>
+          <Button className="" disabled={salvando} onClick={salvar}>Salvar</Button>
         </div>
         <div className="grid flex-1 overflow-y-auto md:grid-cols-2">
           <div className="space-y-4 border-border p-5 md:border-r">

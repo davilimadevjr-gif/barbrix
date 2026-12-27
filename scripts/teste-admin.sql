@@ -74,5 +74,10 @@ DO $$ BEGIN
   ASSERT NOT EXISTS (SELECT 1 FROM public.barbearias WHERE slug = 'teste-adm') AND NOT EXISTS (SELECT 1 FROM public.agendamentos WHERE barbearia_id = '00000000-0000-4000-8000-0000000000c1'), 'exclusão';
   ASSERT (SELECT count(*) FROM public.admin_registro WHERE adm_id = '00000000-0000-4000-8000-00000000000a') >= 5, 'registro';
 END $$;
+-- chave da OpenAI: nem adm nem visitante leem a tabela direto
+DO $$ BEGIN
+  ASSERT NOT has_table_privilege('authenticated', 'public.provedor_ia', 'SELECT,INSERT,UPDATE,DELETE') AND NOT has_table_privilege('anon', 'public.provedor_ia', 'SELECT,INSERT,UPDATE,DELETE'), 'provedor_ia exposta';
+  ASSERT (SELECT relrowsecurity FROM pg_class WHERE oid = 'public.provedor_ia'::regclass), 'provedor_ia sem RLS';
+END $$;
 ROLLBACK;
 \echo Todos os critérios passaram.

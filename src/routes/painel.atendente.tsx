@@ -66,6 +66,7 @@ function Atendente() {
   return (
     <div className="space-y-6">
       <PageHeader titulo="Atendente IA" sub="Atende clientes, mostra horários livres e agenda sozinho. Teste aqui antes de ligar ao WhatsApp." />
+      <ConexaoWhatsApp />
       <div className="grid gap-6 lg:grid-cols-2">
         <section className="space-y-4 rounded-2xl border border-border/60 bg-card p-5">
           <div className="flex items-center justify-between">
@@ -93,10 +94,7 @@ function Atendente() {
         <Simulador ativo={!!cfg?.ativo} />
       </div>
       <MetricasIA />
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ConexaoWhatsApp />
-        <DadosDoCliente />
-      </div>
+      <DadosDoCliente />
     </div>
   );
 }
@@ -123,7 +121,8 @@ function Simulador({ ativo }: { ativo: boolean }) {
       return { ...c, mensagens: (m ?? []) as Linha[] };
     },
   });
-  useEffect(() => { fim.current?.scrollIntoView({ block: "nearest" }); }, [conversa?.mensagens?.length]);
+  // só dentro do chat: scrollIntoView arrastava a página inteira ao abrir
+  useEffect(() => { const c = fim.current?.parentElement; if (c) c.scrollTop = c.scrollHeight; }, [conversa?.mensagens?.length]);
 
   const enviar = async () => {
     const t = texto.trim();
@@ -159,7 +158,7 @@ function Simulador({ ativo }: { ativo: boolean }) {
         <div><Label className="text-xs">Telefone do cliente (teste)</Label><Input value={telefone} onChange={(e) => setTelefone(e.target.value)} /></div>
         <div>
           <Label className="text-xs">Derrubar ferramenta (teste)</Label>
-          <select className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm" value={falha} onChange={(e) => setFalha(e.target.value)}>
+          <select className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm" value={falha} onChange={(e) => setFalha(e.target.value)}>
             {FALHAS.map((x) => <option key={x} value={x}>{x || "Nenhuma"}</option>)}
           </select>
         </div>

@@ -162,7 +162,7 @@ function Onboarding() {
 
   return (
     <div
-      className="min-h-screen bg-background font-sans"
+      className="min-h-screen bg-canvas font-sans"
       style={{ ["--brand" as string]: cor }}
     >
       <header className="border-b border-border/60">

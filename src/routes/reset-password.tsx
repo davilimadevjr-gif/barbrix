@@ -62,7 +62,7 @@ function NovaSenha() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-5 py-12 font-sans">
+    <div className="flex min-h-screen items-center justify-center bg-canvas px-5 py-12 font-sans">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2 font-display font-bold">
           <LogoMarca /> Marrqá

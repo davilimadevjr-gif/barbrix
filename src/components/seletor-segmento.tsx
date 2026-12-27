@@ -16,7 +16,7 @@ export function SeletorSegmento(props: {
     () => (busca.trim() ? buscarSegmentos(busca) : CATEGORIAS.find((c) => c.perfil === perfil)?.segmentos ?? []),
     [busca, perfil],
   );
-  const sel = "h-10 w-full rounded-md border border-input bg-background px-3 text-sm";
+  const sel = "h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm";
   return (
     <div className="space-y-2">
       <Input placeholder="Buscar: oficina, pet shop, pilates…" value={busca} onChange={(e) => setBusca(e.target.value)} />

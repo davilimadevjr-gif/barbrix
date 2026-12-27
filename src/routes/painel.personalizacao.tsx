@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Bot, CalendarClock, Check, CircleAlert, Copy, CreditCard, ExternalLink, Eye, Gift, Globe, ImageIcon, MapPin, Monitor, Palette, Percent, Share2, ShoppingBag, Smartphone, Store, Wallet, MessagesSquare } from "lucide-react";
+import { Bot, CalendarClock, Check, CircleAlert, Copy, CreditCard, ExternalLink, Eye, Gift, Globe, MapPin, Palette, Percent, Share2, ShoppingBag, Store, Wallet, MessagesSquare } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
@@ -38,12 +38,10 @@ export const Route = createFileRoute("/painel/personalizacao")({
   component: Personalizacao,
 });
 
-const cores = [
-  "oklch(0.74 0.17 55)",
-  "oklch(0.66 0.15 250)",
-  "oklch(0.68 0.14 155)",
-  "oklch(0.62 0.2 20)",
-  "oklch(0.55 0.13 300)",
+const cores: [nome: string, cor: string][] = [
+  ["Preto", "#18181b"], ["Grafite", "#475569"], ["Marrom", "#7c4a2d"], ["Dourado", "#c9982f"],
+  ["Laranja", "oklch(0.74 0.17 55)"], ["Vermelho", "oklch(0.62 0.2 20)"], ["Vinho", "#8b1e3f"], ["Rosa", "#db5c8f"],
+  ["Roxo", "oklch(0.55 0.13 300)"], ["Azul", "oklch(0.66 0.15 250)"], ["Marinho", "#1e3a8a"], ["Verde", "oklch(0.68 0.14 155)"],
 ];
 
 const DESC_MODULO: Record<string, { d: string; i: typeof Store }> = {
@@ -63,15 +61,14 @@ function hexClaro(c: string) {
   return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.6;
 }
 const limparSlug = (v: string) => v.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-type Aba = "identidade" | "contato" | "negocio" | "agenda" | "aparencia" | "redes";
+type Aba = "visual" | "dados" | "negocio" | "agenda" | "redes";
 
 function Personalizacao() {
-  const { barbearia, barbeiros, salvarBarbearia } = useTenant();
+  const { barbearia, barbeiros, servicos, salvarBarbearia } = useTenant();
   const localizar = useServerFn(resolverLocalizacao);
   const [salvando, setSalvando] = useState(false);
   const [localizacaoErro, setLocalizacaoErro] = useState("");
-  const [aba, setAba] = useState<Aba>("identidade");
-  const [largo, setLargo] = useState(false);
+  const [aba, setAba] = useState<Aba>("visual");
   const [previaAberta, setPreviaAberta] = useState(false);
   const montar = () => {
     const ini = (barbearia.redes_sociais ?? {}) as RedesSociais;
@@ -114,7 +111,7 @@ function Personalizacao() {
   const salvar = async () => {
     try {
       if (Object.keys(errosRedes).length) { setAba("redes"); toast.error("Corrija os links das redes sociais antes de salvar."); return; }
-      if (slugLivre === false) { setAba("identidade"); toast.error("Esse link já está em uso."); return; }
+      if (slugLivre === false) { setAba("dados"); toast.error("Esse link já está em uso."); return; }
       setSalvando(true); setLocalizacaoErro("");
       let local = { google_place_id: form.google_place_id || null, localizacao_endereco: form.localizacao_endereco || null };
       if (form.endereco.trim() && (form.endereco.trim() !== form.localizacao_endereco || !form.google_place_id)) {
@@ -137,65 +134,94 @@ function Personalizacao() {
 
   const temRede = Object.entries(redesOk).some(([k, v]) => k !== "outro" && !!v);
   const checklist: { ok: boolean; t: string; aba: Aba }[] = [
-    { ok: /^https?:/.test(form.logo), t: "Logo em imagem", aba: "identidade" },
-    { ok: !!form.banner, t: "Banner", aba: "identidade" },
-    { ok: !!form.endereco.trim(), t: "Endereço", aba: "contato" },
-    { ok: !!form.whatsapp.trim(), t: "WhatsApp", aba: "contato" },
-    { ok: temRede, t: "Pelo menos uma rede social", aba: "redes" },
-    { ok: barbeiros.length > 0 && barbeiros.every((b) => !!b.foto), t: "Foto de toda a equipe", aba: "identidade" },
+    { ok: /^https?:/.test(form.logo), t: "Enviar a logo", aba: "visual" },
+    { ok: !!form.banner, t: "Enviar a capa", aba: "visual" },
+    { ok: !!form.endereco.trim(), t: "Preencher o endereço", aba: "dados" },
+    { ok: !!form.whatsapp.trim(), t: "Preencher o WhatsApp", aba: "dados" },
+    { ok: temRede, t: "Adicionar uma rede social", aba: "redes" },
   ];
   const pct = Math.round((checklist.filter((c) => c.ok).length / checklist.length) * 100);
   const link = typeof window !== "undefined" ? `${window.location.origin}/b/${slugLimpo || barbearia.slug}` : "";
 
-  const abas: [Aba, string, typeof Store][] = [["identidade", "Identidade", ImageIcon], ["contato", "Contato", MapPin], ["negocio", "Negócio e menu", Store], ["agenda", "Agenda", CalendarClock], ["aparencia", "Aparência", Palette], ["redes", "Redes sociais", Share2]];
-  const previa = <PreviaPagina form={form} redesOk={redesOk} barbeiros={barbeiros} largo={largo} />;
-  const trocaTamanho = (
-    <div className="flex rounded-full bg-muted p-0.5 text-xs" role="group" aria-label="Tamanho da prévia">
-      <button onClick={() => setLargo(false)} aria-pressed={!largo} className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${!largo ? "bg-card shadow-sm" : "text-muted-foreground"}`}><Smartphone className="h-3.5 w-3.5" /> Celular</button>
-      <button onClick={() => setLargo(true)} aria-pressed={largo} className={`flex items-center gap-1 rounded-full px-2.5 py-1 ${largo ? "bg-card shadow-sm" : "text-muted-foreground"}`}><Monitor className="h-3.5 w-3.5" /> Computador</button>
-    </div>
-  );
+  const abas: [Aba, string, typeof Store][] = [["visual", "Visual", Palette], ["dados", "Dados e contato", MapPin], ["redes", "Redes sociais", Share2], ["negocio", "Negócio e menu", Store], ["agenda", "Agenda", CalendarClock]];
+  const previa = <PreviaPagina form={form} redesOk={redesOk} barbeiros={barbeiros} servicos={servicos} />;
 
   return (
     <div style={{ ["--brand" as string]: form.cor_destaque }} className="pb-24">
       <PageHeader
         titulo="Personalização"
-        sub="O que você mudar aqui aparece na sua página pública."
+        sub="É assim que o cliente vê a sua página de agendamento."
         acao={
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" className="rounded-full lg:hidden" onClick={() => setPreviaAberta(true)}><Eye className="mr-1.5 h-4 w-4" /> Ver prévia</Button>
-            <Button variant="outline" className="rounded-full" asChild>
+            <Button variant="outline" className="lg:hidden" onClick={() => setPreviaAberta(true)}><Eye className="mr-1.5 h-4 w-4" /> Ver prévia</Button>
+            <Button variant="outline" asChild>
               <Link to="/b/$slug" params={{ slug: barbearia.slug }}><ExternalLink className="mr-1.5 h-4 w-4" /> Página pública</Link>
             </Button>
           </div>
         }
       />
 
-      <div className="mb-5 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
-        <div className="flex items-center justify-between gap-3 text-sm">
-          <p className="font-medium">Sua página está {pct}% completa</p>
-          <span className="text-xs text-muted-foreground">{checklist.filter((c) => c.ok).length}/{checklist.length}</span>
+      {pct < 100 && (
+        <div className="mb-5 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
+          <div className="flex items-center gap-4">
+            <p className="shrink-0 text-sm font-medium">Página {pct}% pronta</p>
+            <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand transition-all" style={{ width: `${pct}%` }} /></div>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {checklist.filter((c) => !c.ok).map((c) => (
+              <button key={c.t} type="button" onClick={() => setAba(c.aba)} className="min-h-9 rounded-full bg-muted px-3.5 text-xs font-medium hover:bg-accent">{c.t}</button>
+            ))}
+          </div>
         </div>
-        <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-brand transition-all" style={{ width: `${pct}%` }} /></div>
-        {pct < 100 && <div className="mt-3 flex flex-wrap gap-1.5">
-          {checklist.filter((c) => !c.ok).map((c) => (
-            <button key={c.t} onClick={() => setAba(c.aba)} className="flex items-center gap-1 rounded-full border border-dashed border-border px-2.5 py-1 text-xs hover:bg-muted"><CircleAlert className="h-3.5 w-3.5 text-brand" /> {c.t}</button>
-          ))}
-        </div>}
-      </div>
+      )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Tabs value={aba} onValueChange={(v) => setAba(v as Aba)} className="min-w-0">
-          <TabsList className="mb-4 flex h-auto w-full justify-start gap-1 overflow-x-auto rounded-2xl p-1 [scrollbar-width:none] sm:flex-wrap">
+          <TabsList className="-mx-4 mb-4 flex h-auto w-auto justify-start gap-2 overflow-x-auto rounded-none bg-transparent px-4 py-0 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
             {abas.map(([k, t, I]) => (
-              <TabsTrigger key={k} value={k} className="shrink-0 gap-1.5 rounded-xl text-xs sm:text-sm">
+              <TabsTrigger key={k} value={k} className="min-h-10 shrink-0 gap-2 border border-border bg-card px-4 data-[state=active]:border-foreground data-[state=active]:bg-foreground data-[state=active]:text-background">
                 <I className="h-4 w-4" /> {t}
                 {k === "redes" && Object.keys(errosRedes).length > 0 && <span className="h-2 w-2 rounded-full bg-destructive" />}
               </TabsTrigger>
             ))}
           </TabsList>
-          <div className="rounded-2xl border border-border bg-card p-5 shadow-[var(--shadow-soft)] sm:p-6">
-            <TabsContent value="identidade" className="mt-0 space-y-5">
+          <div className="rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)] sm:p-6">
+            <TabsContent value="visual" className="mt-0 space-y-6">
+              <div className="space-y-1.5">
+                <UploadFoto pasta="banners" label="Capa" formato="larga" valor={form.banner} onChange={(url) => set("banner", url)} />
+                <p className="text-xs text-muted-foreground">Uma foto larga do seu espaço (1600×600). As bordas podem ser cortadas no celular.</p>
+              </div>
+              <div className="space-y-1.5">
+                <UploadFoto pasta="logos" label="Logo" valor={/^https?:/.test(form.logo) ? form.logo : ""} onChange={(url) => set("logo", url)} />
+                {/^https?:/.test(form.logo) ? (
+                  <button type="button" className="text-xs text-muted-foreground underline underline-offset-4" onClick={() => set("logo", form.nome.slice(0, 2).toUpperCase())}>Usar iniciais no lugar da imagem</button>
+                ) : (
+                  <label className="flex items-center gap-3 text-xs text-muted-foreground">Sem logo, mostramos as iniciais: <Input aria-label="Iniciais da logo" className="w-20 text-center font-semibold" maxLength={3} value={form.logo} onChange={(e) => set("logo", e.target.value.toUpperCase())} /></label>
+                )}
+              </div>
+              <div className="space-y-3">
+                <Label>Cor da página</Label>
+                <div className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6">
+                  {cores.map(([nome, c]) => {
+                    const on = form.cor_destaque === c;
+                    return (
+                      <button key={c} type="button" aria-pressed={on} onClick={() => set("cor_destaque", c)} style={{ ["--brand" as string]: c }} className="flex flex-col items-center gap-1.5 rounded-lg text-xs text-muted-foreground aria-pressed:font-semibold aria-pressed:text-foreground">
+                        <span className={`grid h-11 w-11 place-items-center rounded-full bg-brand text-brand-foreground ring-offset-2 ring-offset-card transition ${on ? "ring-2 ring-foreground" : ""}`}>{on && <Check className="h-5 w-5" />}</span>
+                        {nome}
+                      </button>
+                    );
+                  })}
+                </div>
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-full border border-input px-4 text-sm font-medium hover:bg-accent sm:w-fit">
+                  <input type="color" aria-label="Escolher outra cor" className="h-7 w-7 cursor-pointer rounded-full border-0 bg-transparent p-0" value={/^#[0-9a-f]{6}$/i.test(form.cor_destaque) ? form.cor_destaque : "#7c5cbf"} onChange={(e) => set("cor_destaque", e.target.value)} />
+                  Usar a cor da minha marca
+                </label>
+                {hexClaro(form.cor_destaque) && <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive"><CircleAlert className="h-3.5 w-3.5 shrink-0" /> Cor muito clara: ícones e detalhes podem ficar apagados no fundo branco.</p>}
+              </div>
+              {barbeiros.some((b) => !b.foto) && <p className="rounded-xl bg-muted p-3 text-xs text-muted-foreground">Sem foto: {barbeiros.filter((b) => !b.foto).map((b) => b.nome).join(", ")}. <Link to="/painel/equipe" className="font-medium text-foreground underline underline-offset-4">Adicionar na Equipe</Link></p>}
+            </TabsContent>
+
+            <TabsContent value="dados" className="mt-0 space-y-5">
               <Campo label="Nome exibido"><Input value={form.nome} maxLength={80} onChange={(e) => set("nome", e.target.value)} /></Campo>
               <Campo label="Link público">
                 <div className="flex min-w-0 items-center gap-2">
@@ -207,25 +233,6 @@ function Personalizacao() {
                   {slugLivre === false ? "Esse link já está em uso. Escolha outro." : slugLivre ? <span className="inline-flex items-center gap-1"><Check className="h-3 w-3" /> Disponível: {link}</span> : link}
                 </p>
               </Campo>
-              <div className="grid gap-5 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <UploadFoto pasta="logos" label="Logo (imagem)" valor={/^https?:/.test(form.logo) ? form.logo : ""} onChange={(url) => set("logo", url)} />
-                  <p className="text-xs text-muted-foreground">Ideal: quadrada, 512×512 px. Aparece num círculo.</p>
-                  {/^https?:/.test(form.logo) ? (
-                    <button type="button" className="text-xs text-muted-foreground underline" onClick={() => set("logo", form.nome.slice(0, 2).toUpperCase())}>Usar iniciais no lugar da imagem</button>
-                  ) : (
-                    <Input aria-label="Iniciais da logo" maxLength={3} value={form.logo} onChange={(e) => set("logo", e.target.value.toUpperCase())} />
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <UploadFoto pasta="banners" label="Banner" formato="larga" valor={form.banner} onChange={(url) => set("banner", url)} />
-                  <p className="text-xs text-muted-foreground">Ideal: 1600×500 px. As bordas de cima e de baixo podem ser cortadas no celular.</p>
-                </div>
-              </div>
-              {barbeiros.some((b) => !b.foto) && <p className="rounded-xl bg-muted p-3 text-xs text-muted-foreground">Sem foto: {barbeiros.filter((b) => !b.foto).map((b) => b.nome).join(", ")}. <Link to="/painel/equipe" className="underline">Adicionar na Equipe</Link></p>}
-            </TabsContent>
-
-            <TabsContent value="contato" className="mt-0 space-y-5">
               <Campo label="Endereço">
                 <Input aria-label="Endereço do estabelecimento" maxLength={300} placeholder="Rua, número, bairro, cidade e CEP" value={form.endereco} onChange={(e) => setForm((f) => ({ ...f, endereco: e.target.value, google_place_id: "", localizacao_endereco: "" }))} />
                 <p className="mt-1 text-xs text-muted-foreground">{form.google_place_id ? <span className="inline-flex items-center gap-1"><Check className="h-3 w-3" /> Confirmado no mapa</span> : "Ao salvar, confirmamos o endereço no mapa para os botões Como chegar e Waze."}</p>
@@ -251,10 +258,10 @@ function Personalizacao() {
                     const on = modulos.includes(m.id); const info = DESC_MODULO[m.id]; const I = info?.i ?? CreditCard;
                     return (
                       <button key={m.id} type="button" role="switch" aria-checked={on} onClick={() => setModulos((l) => (on ? l.filter((x) => x !== m.id) : [...l, m.id]))}
-                        className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors ${on ? "border-brand bg-brand-soft" : "border-border hover:bg-muted"}`}>
-                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${on ? "bg-card" : "bg-muted"}`}><I className="h-4 w-4" /></span>
+                        className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-colors border-border hover:bg-muted`}>
+                        <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${on ? "bg-brand text-brand-foreground" : "bg-muted text-muted-foreground"}`}><I className="h-4 w-4" /></span>
                         <span className="min-w-0 flex-1"><span className="block text-sm font-medium">{m.rotulo}</span><span className="block truncate text-xs text-muted-foreground">{info?.d}</span></span>
-                        <span className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${on ? "border-foreground bg-foreground text-background" : "border-border"}`}>{on && <Check className="h-3 w-3" />}</span>
+                        <span aria-hidden className={`flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors ${on ? "bg-foreground" : "bg-input"}`}><span className={`h-5 w-5 rounded-full bg-card shadow transition-transform ${on ? "translate-x-5" : ""}`} /></span>
                       </button>
                     );
                   })}
@@ -264,7 +271,7 @@ function Personalizacao() {
 
             <TabsContent value="agenda" className="mt-0 grid gap-5 sm:grid-cols-2">
               <Campo label="Fuso horário">
-                <select className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm" value={form.fuso} onChange={(e) => set("fuso", e.target.value)}>
+                <select className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm" value={form.fuso} onChange={(e) => set("fuso", e.target.value)}>
                   {FUSOS_BR.map((f) => <option key={f} value={f}>{f.replace("America/", "").replace("_", " ")}</option>)}
                 </select>
                 <p className="mt-1 text-xs text-muted-foreground">Os horários da agenda e dos lembretes seguem a hora da sua cidade, mesmo para quem acessa de outro lugar.</p>
@@ -273,28 +280,6 @@ function Personalizacao() {
                 <Input type="number" min={1} max={20} value={maxAbertos} onChange={(e) => setMaxAbertos(Number(e.target.value) || 1)} />
                 <p className="mt-1 text-xs text-muted-foreground">Quantos horários futuros o mesmo WhatsApp pode ter ao mesmo tempo (1 a 20). Evita reservas falsas.</p>
               </Campo>
-            </TabsContent>
-
-            <TabsContent value="aparencia" className="mt-0 space-y-4">
-              <Label>Cor de destaque</Label>
-              <div className="flex flex-wrap items-center gap-3">
-                {cores.map((c) => (
-                  <button key={c} aria-label={`Cor ${c}`} aria-pressed={form.cor_destaque === c} onClick={() => set("cor_destaque", c)}
-                    className={`flex h-10 w-10 items-center justify-center rounded-full border-2 ${form.cor_destaque === c ? "border-foreground" : "border-transparent"}`} style={{ background: c }}>
-                    {form.cor_destaque === c && <Check className="h-4 w-4 text-background" />}
-                  </button>
-                ))}
-                <label className="flex cursor-pointer items-center gap-2 rounded-full border border-border px-3 py-2 text-sm">
-                  <input type="color" aria-label="Escolher outra cor" className="h-6 w-6 cursor-pointer rounded-full border-0 bg-transparent p-0" value={/^#[0-9a-f]{6}$/i.test(form.cor_destaque) ? form.cor_destaque : "#7c5cbf"} onChange={(e) => set("cor_destaque", e.target.value)} />
-                  Outra cor
-                </label>
-              </div>
-              {hexClaro(form.cor_destaque) && <p role="alert" className="flex items-center gap-1.5 text-xs text-destructive"><CircleAlert className="h-3.5 w-3.5" /> Cor muito clara: botões e textos podem ficar difíceis de ler.</p>}
-              <div className="flex flex-wrap items-center gap-3 rounded-xl bg-muted p-4">
-                <Button className="rounded-full bg-brand text-brand-foreground hover:bg-brand/90">Agendar horário</Button>
-                <span className="rounded-full bg-brand-soft px-3 py-1 text-xs font-medium">Destaque</span>
-                <span className="text-sm font-medium text-brand">Link de exemplo</span>
-              </div>
             </TabsContent>
 
             <TabsContent value="redes" className="mt-0 space-y-4">
@@ -326,15 +311,15 @@ function Personalizacao() {
         </Tabs>
 
         <aside className="hidden lg:block">
-          <div className="sticky top-4 rounded-2xl border border-border bg-card p-4 shadow-[var(--shadow-soft)]">
-            <div className="mb-3 flex items-center justify-between gap-2 px-1"><p className="text-sm text-muted-foreground">Prévia ao vivo</p>{trocaTamanho}</div>
-            <div className="max-h-[calc(100vh-8rem)] overflow-y-auto">{previa}</div>
+          <div className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto">
+            <p className="mb-3 text-center text-sm text-muted-foreground">Prévia ao vivo</p>
+            {previa}
           </div>
         </aside>
       </div>
 
       <Sheet open={previaAberta} onOpenChange={setPreviaAberta}>
-        <SheetContent side="bottom" className="max-h-[90vh] overflow-y-auto rounded-t-3xl">
+        <SheetContent side="bottom" className="max-h-[92vh] overflow-y-auto rounded-t-3xl">
           <SheetHeader><SheetTitle>Prévia da sua página</SheetTitle></SheetHeader>
           <div className="mt-3">{previa}</div>
         </SheetContent>
@@ -342,10 +327,10 @@ function Personalizacao() {
 
       {alterado && (
         <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-40 px-3 md:bottom-4 lg:left-64">
-          <div className="mx-auto flex max-w-3xl items-center gap-3 rounded-2xl border border-border bg-card p-3 shadow-[var(--shadow-soft)]">
-            <p className="min-w-0 flex-1 truncate text-sm font-medium">Alterações não salvas</p>
-            <Button variant="ghost" className="rounded-full" onClick={descartar} disabled={salvando}>Descartar</Button>
-            <Button className="rounded-full" onClick={salvar} disabled={salvando}>{salvando ? "Salvando..." : "Salvar"}</Button>
+          <div className="mx-auto flex max-w-3xl items-center gap-2 rounded-full bg-foreground p-1.5 pl-5 text-background shadow-[var(--shadow-lift)]">
+            <p className="min-w-0 flex-1 truncate text-sm font-medium">Não salvo</p>
+            <Button variant="ghost" className="px-3 hover:bg-background/15 hover:text-background" onClick={descartar} disabled={salvando}>Descartar</Button>
+            <Button className="bg-background text-foreground hover:bg-background/90" onClick={salvar} disabled={salvando}>{salvando ? "Salvando..." : "Salvar"}</Button>
           </div>
         </div>
       )}

@@ -277,7 +277,7 @@ function Agenda() {
     <>
       <h1 className="sr-only">Agenda</h1>
       {/* Barra superior */}
-      <div className="mb-4 flex flex-wrap items-center gap-2 border-b border-border pb-4">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
         <Button
           variant="ghost"
           size="icon"
@@ -294,22 +294,22 @@ function Agenda() {
           aria-label="Visualização"
           value={visao}
           onChange={(e) => setVisao(e.target.value as "dia" | "semana")}
-          className="h-11 w-28 rounded-lg border border-border bg-card px-3 text-sm font-medium sm:w-40"
+          className="h-11 w-28 rounded-full border border-input bg-card px-4 text-sm font-semibold sm:w-36"
         >
           <option value="dia">Dia</option>
           <option value="semana">Semana</option>
         </select>
-        <Button variant="outline" className="h-11 font-bold uppercase" onClick={() => setDia(hojeISO(fuso))}>
+        <Button variant="outline" className="h-11" onClick={() => setDia(hojeISO(fuso))}>
           Hoje
         </Button>
 
         <div className="order-last flex w-full items-center justify-center gap-1.5 md:order-none md:mx-auto md:w-auto">
-          <Button variant="outline" size="icon" className="h-12 w-12" aria-label="Anterior" onClick={() => andar(-1)}>
+          <Button variant="outline" size="icon" className="shrink-0" aria-label="Anterior" onClick={() => andar(-1)}>
             <ChevronLeft className="h-5 w-5" />
           </Button>
           <Popover>
             <PopoverTrigger asChild>
-              <button className="flex h-12 min-w-44 items-center justify-center gap-3 rounded-md border border-border bg-card px-4 hover:bg-muted/50">
+              <button className="flex h-11 min-w-0 flex-1 items-center justify-center gap-3 rounded-full border border-input bg-card px-4 text-sm hover:bg-accent md:min-w-48">
                 <span className="text-center leading-tight">
                   <span className="block font-semibold">{rotuloDia(dia)}</span>
                   <span className="block text-xs text-muted-foreground">{faixaGeral}</span>
@@ -327,7 +327,7 @@ function Agenda() {
               />
             </PopoverContent>
           </Popover>
-          <Button variant="outline" size="icon" className="h-12 w-12" aria-label="Próximo" onClick={() => andar(1)}>
+          <Button variant="outline" size="icon" className="shrink-0" aria-label="Próximo" onClick={() => andar(1)}>
             <ChevronRight className="h-5 w-5" />
           </Button>
         </div>
@@ -391,7 +391,7 @@ function Agenda() {
       <Button
         size="icon"
         aria-label="Novo agendamento"
-        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 md:bottom-6 md:right-6 h-14 w-14 rounded-full shadow-[var(--shadow-soft)]"
+        className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] right-4 z-50 md:bottom-6 md:right-6 h-14 w-14 rounded-full shadow-[var(--shadow-lift)] [&_svg]:size-6"
         onClick={() => setNovo({ dia, hora: "", barbeiro: visao === "dia" && visiveis.length === 1 ? visiveis[0]!.id : null })}
       >
         <Plus className="h-7 w-7" />
@@ -524,8 +524,8 @@ function NovoAgendamento({
 
   const rodape = (
     <>
-      <Button variant="outline" className="h-12 uppercase" onClick={onFechar}>Descartar</Button>
-      <Button className="h-12 uppercase" disabled={salvando || !servico || !hora} onClick={salvar}>Salvar</Button>
+      <Button variant="outline" className="h-12" onClick={onFechar}>Descartar</Button>
+      <Button className="h-12" disabled={salvando || !servico || !hora} onClick={salvar}>Salvar</Button>
     </>
   );
   if (buscando)
@@ -564,7 +564,7 @@ function NovoAgendamento({
                   setBarbeiro(e.target.value);
                   if (!encaixe) setHora("");
                 }}
-                className="h-11 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm"
               >
                 <option value="qualquer">Qualquer disponível</option>
                 {barbeiros.map((b) => (
@@ -581,7 +581,7 @@ function NovoAgendamento({
                   setServico(e.target.value);
                   if (!encaixe) setHora("");
                 }}
-                className="h-11 w-full rounded-md border border-input bg-transparent px-3 text-sm"
+                className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm"
               >
                 {servicos.map((s) => (
                   <option key={s.id} value={s.id}>

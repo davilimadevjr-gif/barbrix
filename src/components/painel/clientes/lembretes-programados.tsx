@@ -20,7 +20,7 @@ export interface Lembrete {
 
 const chave = (barbeariaId: string) => ["lembretes_programados", barbeariaId];
 const quando = (iso: string, fuso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: fuso, weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-const selectCls = "block h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground";
+const selectCls = "block h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm text-foreground";
 
 export function useLembretes(barbeariaId: string) {
   return useQuery({

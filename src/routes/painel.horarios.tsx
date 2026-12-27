@@ -37,7 +37,7 @@ export const Route = createFileRoute("/painel/horarios")({
 });
 
 const hm = (t: string) => t.slice(0, 5);
-const selectCls = "h-11 w-full rounded-md border border-input bg-transparent px-3 text-sm";
+const selectCls = "h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm";
 
 function Horarios() {
   return (

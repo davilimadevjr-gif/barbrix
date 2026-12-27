@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { ImagePlus, Loader2, Upload } from "lucide-react";
+import { Camera, ImagePlus, Loader2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { enviarFoto } from "@/lib/upload";
@@ -49,11 +49,24 @@ export function UploadFoto({
       <label className="flex items-center gap-1.5 text-sm font-medium">
         <ImagePlus className="h-4 w-4 shrink-0" /> {label}
       </label>
+      {formato === "larga" ? (
+        <button
+          type="button"
+          disabled={enviando}
+          aria-label={`${url ? "Trocar foto" : "Escolher foto"}: ${label}`}
+          onClick={() => input.current?.click()}
+          className={`relative grid aspect-[16/6] w-full cursor-pointer place-items-center overflow-hidden rounded-xl border bg-muted text-sm font-medium transition hover:brightness-95 ${url ? "border-border" : "border-dashed border-input text-muted-foreground"}`}
+        >
+          {url && <img src={url} alt="" className="absolute inset-0 h-full w-full object-cover" />}
+          <span className={`relative flex items-center gap-2 ${url ? "rounded-full bg-foreground/75 px-4 py-2 text-background" : ""}`}>
+            {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Camera className="h-4 w-4" />}
+            {enviando ? "Enviando…" : url ? "Trocar imagem" : "Escolher imagem"}
+          </span>
+        </button>
+      ) : (
       <div className={compacto ? "grid min-w-0 justify-items-start gap-2" : "grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-3"}>
         <div
-          className={`shrink-0 overflow-hidden rounded-xl border border-border bg-muted ${
-            formato === "larga" ? "h-16 w-28" : "h-16 w-16"
-          }`}
+          className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-border bg-muted"
         >
           {url ? (
             <img src={url} alt={label} className="h-full w-full object-cover" />
@@ -79,6 +92,7 @@ export function UploadFoto({
           {url ? "Trocar foto" : "Escolher foto"}
         </Button>
       </div>
+      )}
       <input
         ref={input}
         type="file"
