@@ -260,6 +260,13 @@
       "when": 1798309956887,
       "tag": "0035_painel_admin",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798310956887,
+      "tag": "0036_admin_gestao",
+      "breakpoints": true
     }
   ]
 }

@@ -47,7 +47,7 @@ SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócio
 | Dono (assinante) | `barbearias.owner_id` = `auth.uid()`; role `dono` em `user_roles` | Usa todo o `/painel` |
 | Profissional (barbeiro) | `barbeiros` (tem `user_id`, ainda sem login próprio) | Aparece na agenda/comissões. Login próprio: **não implementado** |
 | Cliente final | Sem conta; identificado pelo WhatsApp canônico | Agenda, compra, vê planos em `/b/:slug`; gerencia pelo link assinado `/agendamento/:token` |
-| Super admin | role `admin` em `user_roles` | `/admin`: visão de todos os estabelecimentos |
+| Super admin | role `admin` em `user_roles` | `/admin`: cria, edita, bloqueia e exclui estabelecimentos e usuários, abre o painel de qualquer cliente e vê o consumo de IA |
 
 **O que faz hoje:** agenda por profissional com motor de disponibilidade no banco, página pública com captcha e limites antiabuso, loja com pedidos e promoções, clientes com métricas/recência/aniversários/fotos, automações e lembretes no WhatsApp, atendente de IA, fidelidade por pontos, cartão presente/pacotes/assinaturas do cliente ("clube"), comissões, despesas e relatórios financeiros, assinatura do SaaS via Stripe, PWA com push.
 
@@ -466,7 +466,7 @@ docker compose up -d
 - **Por que a rota é `/b/` se não é só barbearia?** Herança do nome original; renomear quebraria links.
 - **Como mudo preços do plano?** `src/lib/periodos.ts` (os preços Stripe são criados sob demanda por `lookup_key`).
 - **Como mudo um texto automático do WhatsApp?** `src/lib/whatsapp-textos.ts`.
-- **Como dou acesso ao painel adm (`/admin`)?** No SQL do Supabase: `INSERT INTO public.user_roles (user_id, role) SELECT id, 'admin' FROM auth.users WHERE email = 'seu@email';`
+- **Como crio o primeiro adm (`/admin`)?** Na VPS: `docker compose exec site node criar-adm.mjs`. Ele pede e-mail e senha. Os próximos você promove na aba Usuários.
 - **Preview e produção usam bancos diferentes?** Não, o mesmo.
 - **Onde obter a service role key?** Não é acessível no Lovable Cloud; use o sandbox do Lovable para testes de aceite.
 

@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMinhaBarbearia, useSessao } from "@/lib/auth";
+import { visitandoComoAdm, voltarAoAdm } from "@/lib/adm";
 import { TenantProvider } from "@/lib/tenant";
 import { Notificacoes } from "@/components/painel/notificacoes";
 import { AvisosAgenda } from "@/components/painel/avisos-agenda";
@@ -86,7 +87,9 @@ function PainelLayout() {
 
   useEffect(() => {
     if (user && !isPending && barbearia === null) {
-      navigate({ to: "/onboarding", replace: true });
+      // o adm da plataforma pode não ter estabelecimento próprio
+      void supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle()
+        .then(({ data }) => navigate({ to: data ? "/admin" : "/onboarding", replace: true }));
     }
   }, [user, isPending, barbearia, navigate]);
 
@@ -95,6 +98,7 @@ function PainelLayout() {
   }, []);
 
   const sair = async () => {
+    if (visitandoComoAdm()) return voltarAoAdm(); // não derruba as sessões do dono
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
@@ -118,6 +122,12 @@ function PainelLayout() {
 
   return (
     <TenantProvider barbearia={barbearia}>
+      {visitandoComoAdm() && (
+        <div role="status" className="flex flex-wrap items-center justify-center gap-3 bg-foreground px-4 py-2 text-sm text-background">
+          Você está no painel de {barbearia.nome} como adm.
+          <button type="button" onClick={() => void voltarAoAdm()} className="font-medium underline">Voltar ao painel adm</button>
+        </div>
+      )}
       <div className="min-h-screen bg-background font-sans text-foreground md:flex">
         <aside className="sticky top-0 z-40 border-b border-border/60 bg-card/95 backdrop-blur md:static md:flex md:min-h-screen md:w-64 md:flex-col md:border-r md:border-b-0">
           <div className="flex items-center gap-3 px-4 py-3 md:px-5 md:py-5">

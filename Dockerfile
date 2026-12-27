@@ -15,7 +15,7 @@ FROM node:22-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app/.output ./.output
-COPY --from=build /app/worker.mjs ./
+COPY --from=build /app/worker.mjs /app/scripts/criar-adm.mjs ./
 COPY --from=build /app/node_modules/baileys-core/dist/wasm ./wasm
 RUN mkdir -m 700 /sessoes && chown node:node /sessoes
 USER node

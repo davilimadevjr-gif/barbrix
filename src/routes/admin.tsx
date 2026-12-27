@@ -4,7 +4,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ClienteDialogo } from "@/components/admin/cliente-dialogo";
+import { Usuarios } from "@/components/admin/usuarios";
 import { supabase } from "@/integrations/supabase/client";
+import { abrirPainelDoCliente, erroAdm, rpcAdm as rpc } from "@/lib/adm";
 import { useSessao } from "@/lib/auth";
 
 export const Route = createFileRoute("/admin")({
@@ -67,7 +72,7 @@ function Admin() {
     );
   }
 
-  return <Clientes />;
+  return <Painel meuId={user.id} />;
 }
 
 interface Cliente {
@@ -78,35 +83,38 @@ interface Cliente {
   chamadas: number; falhas: number; tokens_entrada: number; tokens_saida: number;
 }
 type Ajuste = "bloqueado" | "liberado";
-interface Painel { acesso_livre: boolean; preco: { entrada: number | null; saida: number | null }; clientes: Cliente[] }
+interface DadosPainel { acesso_livre: boolean; preco: { entrada: number | null; saida: number | null }; clientes: Cliente[] }
 
-// types.ts é gerado e ainda não conhece as funções da migration 0035
-const rpc = supabase.rpc.bind(supabase) as unknown as (nome: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
 const num = (n: number) => n.toLocaleString("pt-BR");
 const usd = (n: number) => n.toLocaleString("pt-BR", { style: "currency", currency: "USD" });
 const mesAtual = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit" }).format(new Date());
 const ASSINATURA: Record<string, string> = { trialing: "em teste", active: "em dia", past_due: "atrasada", canceled: "cancelada", unpaid: "não paga" };
 const ACESSO = { liberado: "Liberado", carencia: "Pagamento atrasado", leitura: "Bloqueado" } as const;
 
-function Clientes() {
+function Painel({ meuId }: { meuId: string }) {
   const qc = useQueryClient();
   const [mes, setMes] = useState(mesAtual);
+  const [busca, setBusca] = useState("");
+  const [editando, setEditando] = useState<string | "novo" | null>(null);
+  const [abrindo, setAbrindo] = useState(false);
   const { data, isError, isPending } = useQuery({
     queryKey: ["admin-painel", mes],
     refetchInterval: 60_000,
     queryFn: async () => {
       const { data, error } = await rpc("admin_painel", { _mes: `${mes}-01` });
       if (error) throw new Error(error.message);
-      return data as Painel;
+      return data as DadosPainel;
     },
   });
   const executar = async (nome: string, args: Record<string, unknown>) => {
     const { error } = await rpc(nome, args);
-    if (error) toast.error("Não foi possível salvar."); else toast.success("Salvo.");
+    if (error) toast.error(erroAdm(error)); else toast.success("Salvo.");
     await qc.invalidateQueries({ queryKey: ["admin-painel"] });
   };
 
   const clientes = data?.clientes ?? [];
+  const t = busca.trim().toLowerCase();
+  const lista = clientes.filter((c) => !t || `${c.nome} ${c.slug} ${c.email}`.toLowerCase().includes(t));
   const { entrada, saida } = data?.preco ?? { entrada: null, saida: null };
   const custo = (c: { tokens_entrada: number; tokens_saida: number }) =>
     entrada == null || saida == null ? null : (c.tokens_entrada * entrada + c.tokens_saida * saida) / 1_000_000;
@@ -125,26 +133,42 @@ function Clientes() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight">Painel adm</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Clientes da plataforma e consumo de IA.</p>
+            <p className="mt-1 text-sm text-muted-foreground">Clientes, usuários e consumo de IA.</p>
           </div>
           <label className="text-sm"><span className="mb-1 block text-xs text-muted-foreground">Mês</span>
             <Input type="month" value={mes} max={mesAtual()} onChange={(e) => { if (e.target.value) setMes(e.target.value); }} /></label>
         </div>
 
-        {data?.acesso_livre && <p className="rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm">O acesso livre está ligado: todos usam o plano completo sem pagar, menos quem você bloquear aqui.</p>}
-
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[["Clientes", num(clientes.length)], ["Tokens de entrada", num(total.tokens_entrada)], ["Tokens de saída", num(total.tokens_saida)], ["Custo estimado", custoTotal == null ? "Informe o preço" : usd(custoTotal)]].map(([t, v]) => (
-            <div key={t} className="rounded-2xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{t}</p><p className="mt-1 truncate font-display text-xl font-bold">{v}</p></div>
-          ))}
-        </div>
-
+        <Tabs defaultValue="clientes">
+          <TabsList><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="usuarios">Usuários</TabsTrigger><TabsTrigger value="config">Configurações</TabsTrigger></TabsList>
+          <TabsContent value="usuarios" className="mt-5"><Usuarios meuId={meuId} /></TabsContent>
+          <TabsContent value="config" className="mt-5 space-y-6">
+            {data && <label className="flex items-start gap-4 rounded-2xl border border-border bg-card p-4 text-sm">
+              <Switch checked={data.acesso_livre} onCheckedChange={(v) => {
+                if (!v && !confirm("Desligar o acesso livre? Quem está com o teste vencido e sem assinatura fica só com leitura, e a agenda online dele para.")) return;
+                void executar("admin_acesso_livre", { _ligado: v });
+              }} />
+              <span><b className="font-medium">Acesso livre</b><span className="block text-muted-foreground">Ligado, todos usam o plano completo sem pagar, menos quem você bloquear.</span></span>
+            </label>}
         {data && <form key={`${entrada}-${saida}`} onSubmit={salvarPreco} className="flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-4">
           <label className="text-sm"><span className="mb-1 block text-xs text-muted-foreground">Entrada (US$ por 1 milhão de tokens)</span><Input name="entrada" type="number" min={0} step="any" required defaultValue={entrada ?? ""} /></label>
           <label className="text-sm"><span className="mb-1 block text-xs text-muted-foreground">Saída (US$ por 1 milhão de tokens)</span><Input name="saida" type="number" min={0} step="any" required defaultValue={saida ?? ""} /></label>
           <Button type="submit" variant="outline">Salvar preço</Button>
           <p className="basis-full text-xs text-muted-foreground">Use o preço do seu modelo no site da OpenAI. O valor cobrado de verdade está na sua conta da OpenAI; aqui é uma estimativa, sem desconto de cache.</p>
         </form>}
+          </TabsContent>
+          <TabsContent value="clientes" className="mt-5 space-y-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {[["Clientes", num(clientes.length)], ["Tokens de entrada", num(total.tokens_entrada)], ["Tokens de saída", num(total.tokens_saida)], ["Custo estimado", custoTotal == null ? "Informe o preço" : usd(custoTotal)]].map(([t, v]) => (
+            <div key={t} className="rounded-2xl border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{t}</p><p className="mt-1 truncate font-display text-xl font-bold">{v}</p></div>
+          ))}
+        </div>
+
+
+        <div className="flex flex-wrap gap-3">
+          <Input aria-label="Buscar cliente" placeholder="Buscar por nome, link ou e-mail" className="max-w-sm" value={busca} onChange={(e) => setBusca(e.target.value)} />
+          <Button onClick={() => setEditando("novo")}>Novo cliente</Button>
+        </div>
 
         {isError ? <p role="alert" className="text-sm text-destructive">Não foi possível carregar os clientes.</p> : isPending ? <p role="status" className="text-sm text-muted-foreground">Carregando clientes…</p> : (
           <div className="overflow-x-auto rounded-2xl border border-border bg-card">
@@ -153,12 +177,16 @@ function Clientes() {
                 {["Cliente", "Situação", "WhatsApp", "Agendamentos", "Conversas IA", "Tokens (entrada / saída)", "Custo", "Acesso", "Limite de conversas IA"].map((t) => <th key={t} className="px-4 py-3 font-medium">{t}</th>)}
               </tr></thead>
               <tbody className="divide-y divide-border">
-                {clientes.map((c) => {
+                {lista.map((c) => {
                   const v = custo(c);
                   return (
                     <tr key={c.id} className="align-top">
                       <td className="px-4 py-3"><Link to="/b/$slug" params={{ slug: c.slug }} className="font-medium underline-offset-2 hover:underline">{c.nome}</Link>
-                        <p className="text-xs text-muted-foreground">{c.email}</p><p className="text-xs text-muted-foreground">desde {new Date(c.criado_em).toLocaleDateString("pt-BR")}</p></td>
+                        <p className="text-xs text-muted-foreground">{c.email}</p><p className="text-xs text-muted-foreground">desde {new Date(c.criado_em).toLocaleDateString("pt-BR")}</p>
+                        <div className="mt-2 flex gap-2">
+                          <Button size="sm" disabled={abrindo || !c.email} onClick={async () => { setAbrindo(true); await abrirPainelDoCliente(c.id); setAbrindo(false); }}>Abrir painel</Button>
+                          <Button size="sm" variant="outline" onClick={() => setEditando(c.id)}>Editar</Button>
+                        </div></td>
                       <td className="px-4 py-3"><span className={c.acesso === "leitura" ? "text-destructive" : ""}>{ACESSO[c.acesso]}</span><p className="text-xs text-muted-foreground">{c.assinatura ? `Assinatura ${ASSINATURA[c.assinatura] ?? c.assinatura}` : "Sem assinatura"}</p></td>
                       <td className="px-4 py-3">{c.whatsapp === "conectado" ? "Conectado" : c.whatsapp === "caiu" ? <span className="text-destructive">Desconectou</span> : "Não conectado"}<p className="text-xs text-muted-foreground">IA {c.ia_ativa ? "ligada" : "desligada"}</p></td>
                       <td className="px-4 py-3 tabular-nums">{num(c.agendamentos)}</td>
@@ -190,8 +218,12 @@ function Clientes() {
                 })}
               </tbody>
             </table>
+            {lista.length === 0 && <p className="p-4 text-sm text-muted-foreground">Nenhum cliente encontrado.</p>}
           </div>
         )}
+          </TabsContent>
+        </Tabs>
+        {editando && <ClienteDialogo id={editando === "novo" ? null : editando} aoFechar={() => setEditando(null)} />}
       </div>
     </div>
   );
