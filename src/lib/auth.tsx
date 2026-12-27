@@ -20,6 +20,18 @@ export function useSessao() {
   return { session, user: session?.user ?? null as User | null, carregando };
 }
 
+/** Só para mostrar ou esconder telas; quem barra de verdade é o banco. */
+export function useEhAdm(userId: string | undefined) {
+  return useQuery({
+    queryKey: ["admin", userId],
+    enabled: !!userId,
+    queryFn: async () => {
+      const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId!).eq("role", "admin").maybeSingle();
+      return !!data;
+    },
+  });
+}
+
 export function useMinhaBarbearia(userId: string | undefined) {
   return useQuery({
     queryKey: ["minha-barbearia", userId],

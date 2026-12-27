@@ -1,5 +1,5 @@
 // Cria (ou atualiza) o usuário adm da plataforma. Uso, na VPS:
-//   docker compose exec site node criar-adm.mjs
+//   docker compose exec site node criar-adm.mjs [email]
 import { createInterface } from "node:readline";
 
 const { SUPABASE_URL: url, SUPABASE_SERVICE_ROLE_KEY: chave } = process.env;
@@ -17,7 +17,8 @@ const perguntar = (q) => new Promise((ok) => rl.question(q, ok));
 const perguntarSenha = async (q) => { process.stdout.write(q); oculto = true; const s = await perguntar(""); oculto = false; process.stdout.write("\n"); return s; };
 
 try {
-  const email = (await perguntar("E-mail do adm: ")).trim().toLowerCase();
+  const email = (process.argv[2] ?? (await perguntar("E-mail do adm: "))).trim().toLowerCase();
+  console.log(`Adm: ${email}`);
   const senha = await perguntarSenha("Senha (não aparece; mínimo 8): ");
   if (!/^\S+@\S+\.\S+$/.test(email) || senha.length < 8) throw new Error("E-mail inválido ou senha curta.");
   if (senha !== await perguntarSenha("Repita a senha: ")) throw new Error("As senhas não são iguais.");

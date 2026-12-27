@@ -10,6 +10,7 @@ import {
   IdCard,
   LayoutDashboard,
   LogOut,
+  ShieldCheck,
   Package,
   Palette,
   Scissors,
@@ -25,7 +26,7 @@ import {
   Download,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { useMinhaBarbearia, useSessao } from "@/lib/auth";
+import { useEhAdm, useMinhaBarbearia, useSessao } from "@/lib/auth";
 import { visitandoComoAdm, voltarAoAdm } from "@/lib/adm";
 import { TenantProvider } from "@/lib/tenant";
 import { Notificacoes } from "@/components/painel/notificacoes";
@@ -78,6 +79,7 @@ function PainelLayout() {
   const queryClient = useQueryClient();
   const { user, carregando } = useSessao();
   const { data: barbearia, isPending } = useMinhaBarbearia(user?.id);
+  const { data: ehAdm } = useEhAdm(user?.id);
 
   useEffect(() => {
     if (!carregando && !user) {
@@ -86,12 +88,11 @@ function PainelLayout() {
   }, [carregando, user, navigate]);
 
   useEffect(() => {
-    if (user && !isPending && barbearia === null) {
+    if (user && !isPending && ehAdm !== undefined && barbearia === null) {
       // o adm da plataforma pode não ter estabelecimento próprio
-      void supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle()
-        .then(({ data }) => navigate({ to: data ? "/admin" : "/onboarding", replace: true }));
+      navigate({ to: ehAdm ? "/admin" : "/onboarding", replace: true });
     }
-  }, [user, isPending, barbearia, navigate]);
+  }, [user, isPending, ehAdm, barbearia, navigate]);
 
   useEffect(() => {
     registrarServiceWorker().catch(() => {});
@@ -163,6 +164,7 @@ function PainelLayout() {
             >
               <ExternalLink className="h-4 w-4" /> Ver página pública
             </Link>
+            {ehAdm && <Link to="/admin" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted"><ShieldCheck className="h-4 w-4" /> Painel adm</Link>}
             <Link to="/instalar" className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-muted-foreground hover:bg-muted">
               <Download className="h-4 w-4" /> Baixar o app
             </Link>
@@ -214,6 +216,7 @@ function PainelLayout() {
               <Link to="/b/$slug" params={{ slug: barbearia.slug }} className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted">
                 <ExternalLink className="h-4 w-4" /> Ver página pública
               </Link>
+              {ehAdm && <Link to="/admin" className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted"><ShieldCheck className="h-4 w-4" /> Painel adm</Link>}
               <Link to="/instalar" className="flex items-center gap-2 rounded-xl px-3 py-3 text-sm text-muted-foreground hover:bg-muted">
                 <Download className="h-4 w-4" /> Baixar o app
               </Link>

@@ -10,7 +10,7 @@ import { ClienteDialogo } from "@/components/admin/cliente-dialogo";
 import { Usuarios } from "@/components/admin/usuarios";
 import { supabase } from "@/integrations/supabase/client";
 import { abrirPainelDoCliente, erroAdm, rpcAdm as rpc } from "@/lib/adm";
-import { useSessao } from "@/lib/auth";
+import { useEhAdm, useSessao } from "@/lib/auth";
 
 export const Route = createFileRoute("/admin")({
   ssr: false,
@@ -36,19 +36,7 @@ function Admin() {
     }
   }, [carregando, user, navigate]);
 
-  const { data: ehAdmin, isPending: verificando } = useQuery({
-    queryKey: ["admin", user?.id],
-    enabled: !!user,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user!.id)
-        .eq("role", "admin")
-        .maybeSingle();
-      return !!data;
-    },
-  });
+  const { data: ehAdmin, isPending: verificando } = useEhAdm(user?.id);
 
   if (carregando || !user || verificando) {
     return (
