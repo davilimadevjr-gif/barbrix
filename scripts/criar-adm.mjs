@@ -14,7 +14,7 @@ let oculto = false;
 const escrever = rl._writeToOutput.bind(rl);
 rl._writeToOutput = (t) => { if (!oculto) escrever(t); }; // a senha não aparece na tela
 const perguntar = (q) => new Promise((ok) => rl.question(q, ok));
-const perguntarSenha = async (q) => { process.stdout.write(q); oculto = true; const s = await perguntar(""); oculto = false; process.stdout.write("\n"); return s; };
+const perguntarSenha = async (q) => { console.log(q); oculto = true; const s = await perguntar(""); oculto = false; return s; };
 
 try {
   const email = (process.argv[2] ?? (await perguntar("E-mail do adm: "))).trim().toLowerCase();
