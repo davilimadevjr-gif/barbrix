@@ -12,7 +12,7 @@ export function LocalizacaoBarbearia({ barbearia }: { barbearia: Pick<Barbearia,
   const [mapaPermitido, setMapaPermitido] = useState(false);
   if (!barbearia.endereco.trim()) return null;
   const links = linksLocalizacao(barbearia.endereco, barbearia.google_place_id, modo);
-  const key = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_MAPS_BROWSER_KEY"];
+  const key = import.meta.env["VITE_GOOGLE_MAPS_BROWSER_KEY"];
   const mapUrl = key ? `https://www.google.com/maps/embed/v1/place?key=${key}&q=${encodeURIComponent(barbearia.google_place_id ? `place_id:${barbearia.google_place_id}` : barbearia.endereco)}&language=pt-BR` : null;
   const copiar = async () => {
     try { await navigator.clipboard.writeText(barbearia.endereco); toast.success("Endereço copiado"); } catch { toast.error("Não foi possível copiar o endereço."); }

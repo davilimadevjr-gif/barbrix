@@ -8,11 +8,10 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "@/components/ui/sonner";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
   return (
@@ -39,9 +38,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -79,13 +75,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Operah — Agenda e loja para estabelecimentos" },
+      { title: "Marrqá — Agenda e loja para estabelecimentos" },
       {
         name: "description",
         content:
           "Plataforma de agendamento com loja de produtos integrada para barbearias.",
       },
-      { property: "og:title", content: "Operah — Agenda e loja para estabelecimentos" },
+      { property: "og:title", content: "Marrqá — Agenda e loja para estabelecimentos" },
       {
         property: "og:description",
         content:
@@ -96,7 +92,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "theme-color", content: "#181512" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "Operah" },
+      { name: "apple-mobile-web-app-title", content: "Marrqá" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

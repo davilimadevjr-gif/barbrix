@@ -1,0 +1,198 @@
+# Tudo na VPS: PostgreSQL, login, API, arquivos, site e worker do WhatsApp. Passo a passo: README, seção 17.
+# As imagens supabase/* são as peças abertas que o app usa em volta do Postgres; versões do docker oficial deles.
+x-app: &app
+  image: marrqa
+  env_file: .env
+  init: true
+  restart: unless-stopped
+
+services:
+  db:
+    image: supabase/postgres:17.6.1.136 # PostgreSQL 17. Sem "ports": não fica exposto na internet
+    restart: unless-stopped
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?rode docker/criar-env.mjs}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: postgres
+      PGDATABASE: postgres
+    volumes:
+      - banco:/var/lib/postgresql/data
+      - banco-config:/etc/postgresql-custom
+      - ./docker/senhas.sql:/docker-entrypoint-initdb.d/init-scripts/99-senhas.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  auth: # login
+    image: supabase/gotrue:v2.200.0
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: ${VITE_APP_URL}/auth/v1
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_DB_MAX_IDLE_POOL_SIZE: 10
+      GOTRUE_DB_CONN_MAX_IDLE_TIME: 1s
+      GOTRUE_SITE_URL: ${VITE_APP_URL}
+      GOTRUE_URI_ALLOW_LIST: ${VITE_APP_URL}/**
+      GOTRUE_JWT_SECRET: ${JWT_SECRET}
+      GOTRUE_JWT_EXP: 3600
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_ISSUER: ${VITE_APP_URL}/auth/v1
+      GOTRUE_RATE_LIMIT_HEADER: X-Forwarded-For # o Caddy sobrescreve com o IP real
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "false"
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Confirme seu e-mail
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Redefina sua senha
+      GOTRUE_SMTP_HOST: ${SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SMTP_PASS:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SMTP_REMETENTE:-}
+      GOTRUE_SMTP_SENDER_NAME: Marrqá
+      GOTRUE_EXTERNAL_GOOGLE_ENABLED: ${GOOGLE_LOGIN:-false}
+      GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOTRUE_EXTERNAL_GOOGLE_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI: ${VITE_APP_URL}/auth/v1/callback
+    healthcheck: &saude
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  storage: # fotos e logos
+    image: supabase/storage-api:v1.112.8
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      ANON_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+      SERVICE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      AUTH_JWT_SECRET: ${JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${POSTGRES_PASSWORD}@db:5432/postgres
+      STORAGE_PUBLIC_URL: ${VITE_APP_URL}
+      REQUEST_ALLOW_X_FORWARDED_PATH: "true"
+      FILE_SIZE_LIMIT: 10485760
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: stub # nome da pasta; não usa S3
+      REGION: stub
+      TENANT_ID: stub
+      ENABLE_IMAGE_TRANSFORMATION: "false"
+    volumes:
+      - arquivos:/var/lib/storage
+    healthcheck:
+      <<: *saude
+      test: ["CMD", "wget", "-q", "--spider", "http://storage:5000/status"]
+
+  migrar: # aplica as migrations novas e termina; o site só sobe se der certo
+    image: supabase/postgres:17.6.1.136
+    depends_on:
+      auth: { condition: service_healthy } # login e storage criam as tabelas que as migrations usam
+      storage: { condition: service_healthy }
+    entrypoint: ["sh", "/docker/migrar.sh"]
+    environment: &conexao
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: postgres
+    volumes:
+      - ./docker:/docker:ro
+      - ./supabase/migrations:/migrations/supabase:ro
+      - ./drizzle/migrations:/migrations/drizzle:ro
+
+  rest: # API do banco
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    depends_on: { migrar: { condition: service_completed_successfully } }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${POSTGRES_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_DB_MAX_ROWS: 10000
+      PGRST_JWT_SECRET: ${JWT_SECRET}
+
+  site:
+    <<: *app
+    build:
+      context: .
+      args: # vêm do .env
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_PUBLISHABLE_KEY: ${VITE_SUPABASE_PUBLISHABLE_KEY}
+        VITE_APP_URL: ${VITE_APP_URL}
+        VITE_GOOGLE_MAPS_BROWSER_KEY: ${VITE_GOOGLE_MAPS_BROWSER_KEY:-}
+        VITE_STRIPE_PUBLISHABLE_KEY: ${VITE_STRIPE_PUBLISHABLE_KEY:-}
+    depends_on: { migrar: { condition: service_completed_successfully } }
+    environment:
+      PORT: 3000
+      WHATSAPP_WORKER_URL: http://whatsapp:3100
+
+  whatsapp: # um só: duas cópias brigam pela mesma sessão
+    <<: *app
+    pull_policy: never
+    depends_on: [site]
+    command: ["node", "worker.mjs"]
+    environment:
+      WHATSAPP_WORKER_HOST: 0.0.0.0
+      WHATSAPP_WORKER_PORT: 3100
+      WHATSAPP_SESSOES_DIR: /sessoes
+    volumes:
+      - sessoes:/sessoes # apagar este volume desconecta todos os WhatsApps
+
+  caddy: # única porta para a internet; cria e renova o HTTPS sozinho
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [site]
+    ports: ["80:80", "443:443"]
+    networks:
+      default:
+        aliases: ["${DOMINIO:?rode docker/criar-env.mjs}"] # os outros containers acham o site sem sair para a internet
+    environment:
+      VITE_APP_URL: ${VITE_APP_URL}
+      DOMINIO: ${DOMINIO}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+
+  backup: # todo dia, guarda 14 dias em ./backups. Copie essa pasta para fora da VPS.
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    init: true
+    depends_on: { migrar: { condition: service_completed_successfully } }
+    entrypoint: ["sh", "/docker/backup.sh"]
+    healthcheck: { disable: true } # a da imagem é para o servidor de banco
+    environment:
+      <<: *conexao
+      PGUSER: supabase_admin
+    volumes:
+      - ./docker:/docker:ro
+      - ./backups:/backups
+      - arquivos:/arquivos:ro
+
+  importar: # só na mudança do Lovable; não sobe com os outros
+    image: node:22-slim
+    profiles: [importar]
+    env_file: .env
+    command: ["node", "/docker/importar.mjs", "/dados"]
+    volumes:
+      - ./docker:/docker:ro
+      - ${DADOS:-./dados-lovable}:/dados:ro
+
+volumes:
+  banco:
+  banco-config:
+  arquivos:
+  sessoes:
+  certificados:

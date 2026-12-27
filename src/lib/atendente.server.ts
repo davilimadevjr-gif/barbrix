@@ -1,9 +1,24 @@
 import { nomeSegmento, termos } from "./segmentos";
 // Cérebro do Atendente IA. Só roda no servidor; barbearia e telefone vêm do servidor, nunca do modelo.
-import { generateResponse, GatewayError } from "@lovable.dev/ai-gateway";
 import { agoraNoFuso } from "./tipos";
 
-const MODELO = "openai/gpt-6-astra" as const;
+const MODELO = process.env["OPENAI_MODEL"] ?? "gpt-6-astra";
+
+type RespostaModelo = { output?: unknown[]; usage?: { input_tokens?: number; output_tokens?: number } };
+
+// OpenAI Responses API, chamada direta (sem SDK).
+async function generateResponse(corpo: Record<string, unknown>, opts: { signal: AbortSignal }): Promise<RespostaModelo> {
+  const chave = process.env["OPENAI_API_KEY"];
+  if (!chave) throw new Error("OPENAI_API_KEY ausente");
+  const r = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: { authorization: `Bearer ${chave}`, "content-type": "application/json" },
+    body: JSON.stringify({ store: false, ...corpo }),
+    signal: opts.signal,
+  });
+  if (!r.ok) throw new Error(`openai_${r.status}`);
+  return (await r.json()) as RespostaModelo;
+}
 const MAX_FERRAMENTAS = 6;
 const TIMEOUT_MODELO_MS = 25_000;
 const DIAS = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
@@ -29,7 +44,7 @@ export interface RespostaTurno {
   nova?: boolean | undefined;
 }
 
-const URL_APP = () => process.env["APP_URL"] ?? "https://barbrix.lovable.app";
+const URL_APP = () => process.env["APP_URL"] ?? process.env["VITE_APP_URL"] ?? "";
 
 export function promptSistema(p: { nome: string; barbearia: string; segmento?: string | null; segmentoOutro?: string | null; tom: string; regras: string; agora: string; diaSemana: string }) {
   const t = termos(p.segmento);
@@ -254,7 +269,7 @@ export async function processarTurno(t: Turno): Promise<RespostaTurno> {
         { signal: AbortSignal.timeout(TIMEOUT_MODELO_MS) },
       );
     } catch (e) {
-      const codigo = e instanceof GatewayError ? e.code : "erro";
+      const codigo = e instanceof Error ? e.message : "erro";
       await db.from("ia_chamadas").insert({ conversa_id: conversaId, barbearia_id: t.barbeariaId, tipo: "modelo", nome: MODELO, ok: false, saida: { erro: String(codigo) } });
       return handoff("Falha no modelo de IA");
     }

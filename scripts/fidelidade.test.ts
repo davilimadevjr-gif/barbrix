@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parametrosModelo, pedeSaldo, progresso, respostaSaldo } from "../src/lib/fidelidade";
-import { MODELOS_WA } from "../src/lib/whatsapp-modelos";
+import { TEXTOS_WA, textoWA } from "../src/lib/whatsapp-textos";
 
 describe("fidelidade", () => {
   it("10 pontos = 1 troca; com 8 faltam 2", () => {
@@ -9,12 +9,10 @@ describe("fidelidade", () => {
   });
   it("cada modelo recebe exatamente o número de variáveis do texto", () => {
     for (const tipo of ["fid_aniversario", "fid_pontos", "fid_faltam"] as const) {
-      const nome = { fid_aniversario: "operah_fid_aniversario", fid_pontos: "operah_fid_pontos", fid_faltam: "operah_fid_faltam" }[tipo];
-      const m = MODELOS_WA.find((x) => x.nome === nome)!;
-      const vars = m.corpo.match(/\{\{\d+\}\}/g)!.length;
+      const vars = TEXTOS_WA[tipo].match(/\{\{\d+\}\}/g)!.length;
       const p = parametrosModelo({ tipo, nome: "Ana Souza", profissional: "Carlos", barbearia: "Loja", saldo: 8, faltam: 2, recompensa: "1 serviço grátis" });
       expect(p.length).toBe(vars);
-      expect(m.exemplos.length).toBe(vars);
+      expect(textoWA(tipo, p)).not.toContain("{{");
       expect(p[0]).toBe("Ana");
       expect(p).toContain("Carlos");
     }

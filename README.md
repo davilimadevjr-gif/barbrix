@@ -1,4 +1,4 @@
-# Operah (ex-Barbrix)
+# Marrqá (ex-Barbrix)
 
 SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócios de serviço (salões, estética, clínicas etc.). Cada estabelecimento tem página pública própria (`/b/:slug`) com agenda, loja e planos, e um painel com agenda, clientes, financeiro, fidelidade, comissões, atendente de IA e WhatsApp.
 
@@ -39,7 +39,7 @@ SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócio
 
 ## 2. Visão geral do produto
 
-**Problema:** pequenos negócios de serviço agendam pelo WhatsApp e caderno, perdem horários, não acompanham clientes nem faturamento. O Operah junta agenda online, vitrine/loja, CRM, fidelidade, financeiro e atendimento automático no WhatsApp.
+**Problema:** pequenos negócios de serviço agendam pelo WhatsApp e caderno, perdem horários, não acompanham clientes nem faturamento. O Marrqá junta agenda online, vitrine/loja, CRM, fidelidade, financeiro e atendimento automático no WhatsApp.
 
 **Perfis**
 | Perfil | Como existe no código | O que faz |
@@ -64,7 +64,7 @@ SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócio
 | passo da grade | Intervalo em minutos entre horários ofertados (`passo_grade`) |
 | clube | Cartões presente, pacotes e assinaturas vendidos ao cliente final |
 | fidelidade | Pontos por atendimento concluído; resgate gera `fidelidade_resgates` |
-| assinatura (SaaS) | Plano do estabelecimento no Operah (`assinaturas`, Stripe) |
+| assinatura (SaaS) | Plano do estabelecimento no Marrqá (`assinaturas`, Stripe) |
 | handoff | IA passa a conversa para humano |
 | modo leitura | Assinatura inativa: painel só lê |
 | token | Link HMAC de cancelar/remarcar/aniversário/foto |
@@ -86,7 +86,7 @@ SaaS multi-tenant de **agendamento e gestão** para barbearias e outros negócio
 | Drizzle Kit | 0.x | Só para aplicar migrações SQL | `drizzle/` |
 | Stripe (via conector Lovable) | stripe 22 / stripe-js 9 | Assinatura do SaaS | `src/lib/stripe*.ts`, `assinatura.*` |
 | Lovable AI Gateway | 0.1 | Atendente de IA | `src/lib/atendente.server.ts` |
-| Meta WhatsApp Cloud API | Graph | Mensagens, lembretes, modelos | `src/lib/whatsapp.server.ts` |
+| Baileys (WhatsApp por QR Code) | 7.3.1 | Mensagens, lembretes, automações | `src/worker/`, `src/lib/whatsapp.server.ts` |
 | Google Maps (Places + Embed) | — | Localização | `src/lib/localizacao.*`, `components/localizacao-barbearia.tsx` |
 | Cloudflare Turnstile | — | Captcha | `components/captcha-invisivel.tsx`, `publico.functions.ts` |
 | vite-plugin-pwa + Web Push | 1.3 | App instalável e push | `vite.config.ts`, `push.functions.ts`, `public/push-sw.js` |
@@ -109,13 +109,11 @@ flowchart LR
   SF -->|service_role / RPC| DB
   SF --> Stripe
   SF --> AI[Lovable AI Gateway]
-  SF --> WA[Meta WhatsApp]
+  SF --> WA[Worker do WhatsApp]
   SF --> GM[Google Places]
   SF --> TS[Turnstile]
   Stripe -->|webhook| API[/api/public/payments/webhook/]
-  WA -->|webhook| API2[/api/public/whatsapp/webhook/]
-  Cron[Agendador Lovable] -->|Bearer LOVABLE_CRON_SECRET| API3[/api/public/whatsapp/cron/]
-  API & API2 & API3 --> DB
+  API --> DB
   DB --- ST[(Storage: midia, clientes-fotos)]
 ```
 
@@ -198,13 +196,12 @@ Modelo em `.env.example`. Nenhum valor real neste README.
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Secret | Recom. | Captcha público |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_JWK`, `VAPID_SUBJECT` | Secret | Não | Push |
 | `LOVABLE_API_KEY` | Secret | Sim (IA/conectores) | Provisionada pelo Lovable |
-| `LOVABLE_CRON_SECRET(_PREVIOUS)` | Secret | Sim (cron) | Autentica `/api/public/whatsapp/cron` |
 | `GOOGLE_MAPS_API_KEY` | Secret | Não | Busca Places ao salvar endereço |
 | `STRIPE_SANDBOX_API_KEY`, `STRIPE_LIVE_API_KEY` | Secret | Sim (cobrança) | Conector Stripe |
 | `PAYMENTS_SANDBOX/LIVE_WEBHOOK_SECRET` | Secret | Sim (cobrança) | Assinatura do webhook |
-| `WHATSAPP_APP_SECRET`, `WHATSAPP_VERIFY_TOKEN` | Secret | Sim (WhatsApp) | Webhook Meta |
-| `WHATSAPP_CRYPTO_KEY` | Secret | Sim (WhatsApp) | AES-GCM dos tokens por estabelecimento |
-| `WHATSAPP_GRAPH_VERSION` | Secret | Não | Versão da Graph API |
+| `WHATSAPP_WORKER_SECRET` | Secret | Sim (WhatsApp) | Autentica o site no worker (32+ caracteres) |
+| `WHATSAPP_WORKER_URL`, `WHATSAPP_WORKER_PORT` | Config | Não | Endereço do worker (padrão 127.0.0.1:3100) |
+| `WHATSAPP_SESSOES_DIR` | Config | Não | Pasta com as credenciais das sessões |
 
 Secrets ficam em Lovable → Cloud → Secrets. Nunca use `VITE_` para segredos.
 
@@ -286,11 +283,9 @@ erDiagram
 | `/painel/financeiro`, `/comissoes` | | Dono | Relatórios, despesas, estatísticas |
 | `/painel/clube/*` | | Dono | Presente, pacotes, assinaturas, fidelidade |
 | `/painel/atendente`, `/conversas` | | Dono | IA, conexão WhatsApp, inbox |
-| `/painel/personalizacao`, `/assinatura` | | Dono | Marca/página; plano Operah |
+| `/painel/personalizacao`, `/assinatura` | | Dono | Marca/página; plano Marrqá |
 | `/admin` | `admin.tsx` | role admin | Todos os estabelecimentos |
 | `/api/public/payments/webhook` | | Stripe (assinatura) | Atualiza `assinaturas` |
-| `/api/public/whatsapp/webhook` | | Meta (HMAC) | Mensagens/status |
-| `/api/public/whatsapp/cron` | | Bearer cron | Retentativas, lembretes, automações, retenção |
 | `/api/public/ics/:token` | | Token | Arquivo de calendário |
 
 Fluxos principais: agendamento público (§4); assinatura (cadastro → onboarding → checkout Stripe embutido → webhook → `assinaturas` → painel liberado); WhatsApp (webhook grava `whatsapp_eventos` → `processarTurno` IA → `ia_*` → resposta); loja (carrinho local `carrinho-loja.ts` → `pedido_publico` valida preço/estoque → push → painel de pedidos).
@@ -308,7 +303,7 @@ Fluxos principais: agendamento público (§4); assinatura (cadastro → onboardi
 | `telefoneCanonico` | `src/lib/telefone.ts` | Espelho da função SQL |
 | `agoraNoFuso` etc. | `src/lib/tipos.ts` | Datas no fuso da loja |
 | `PERIODOS` | `src/lib/periodos.ts` | Preços do plano (fonte única) |
-| `MODELOS` | `src/lib/whatsapp-modelos.ts` | Modelos WhatsApp versionados |
+| `TEXTOS_WA` | `src/lib/whatsapp-textos.ts` | Textos automáticos do WhatsApp |
 
 Exemplo:
 ```tsx
@@ -336,7 +331,7 @@ await salvarCliente({ nome: "Ana", whatsapp: "85999990000", visitas: 0, ultimo_c
 |---|---|---|---|---|
 | Stripe | Assinatura do SaaS (Mensal/Bimestral/Anual), portal | `assinatura.functions.ts`, `assinatura.server.ts`, webhook | Conector Stripe + webhook secrets | Ambiente definido pelo host (preview = teste). Pix não suportado para recorrência |
 | Lovable AI Gateway | Atendente IA com ferramentas | `atendente.server.ts` | `LOVABLE_API_KEY` | Cota mensal por plano |
-| WhatsApp Cloud API | Conversas, lembretes, automações, modelos | `whatsapp.server.ts`, rotas api | App Meta, secrets, dados por estabelecimento | Modelos precisam de aprovação; erro 131042 = sem pagamento na Meta |
+| WhatsApp (QR Code) | Conversas, lembretes, automações | `src/worker/`, `whatsapp.server.ts` | `bun run worker` rodando ao lado do site | Conexão não oficial: risco de bloqueio do número |
 | Google Maps | Place ID ao salvar, mapa embutido, rotas | `localizacao.functions.ts` | Conector/chaves | Mapa não abre no preview |
 | Turnstile | Captcha | `publico.functions.ts` | Chaves | — |
 | Web Push | Avisos ao dono | `push.functions.ts` | VAPID | Depende do navegador |
@@ -367,10 +362,64 @@ Regras detalhadas em `AGENTS.md`. Resumo:
   - Rode a varredura de segurança do Lovable antes de cada lançamento; resultado atual A confirmar.
 
 ## 17. Deploy e CI/CD
-- Publicação pelo botão Publish do Lovable → https://barbrix.lovable.app (Cloudflare Workers). Domínio próprio: não configurado.
-- Lovable ↔ GitHub: sincronização bidirecional na branch `main`; commits do editor aparecem no Git e vice-versa. Não faça force push/rebase de histórico já enviado.
-- Banco único para preview e produção (cuidado com testes no preview).
-- Nova versão: merge em `main` → abrir o Lovable → Publish. Secrets novos só valem em produção após publicar.
+
+Tudo roda numa VPS com Docker, a partir do `docker-compose.yml`:
+
+| Serviço | Função |
+|---|---|
+| `db` | PostgreSQL 17. Não é exposto na internet |
+| `auth`, `rest`, `storage` | Login, API e arquivos em volta do Postgres (peças abertas do Supabase) |
+| `migrar` | Aplica as migrations novas e termina; o site só sobe se der certo |
+| `site`, `whatsapp` | O app e o worker do WhatsApp |
+| `caddy` | Única porta para a internet (80 e 443), com HTTPS automático |
+| `backup` | Cópia diária do banco e dos arquivos |
+
+### Primeira vez
+
+1. Aponte o domínio para o IP da VPS e libere as portas 80 e 443. Para testar antes da troca, use um subdomínio provisório.
+2. Clone o repositório na VPS e crie o `.env` com senhas e chaves geradas:
+
+   ```bash
+   docker run --rm -v "$PWD":/app -w /app node:22-slim node docker/criar-env.mjs https://app.seudominio.com.br
+   ```
+
+3. Preencha no `.env` o que falta (OpenAI, SMTP, Google, Stripe, segredos antigos). Valores com JSON ou `$` vão entre aspas simples. Sem SMTP, cadastro por e-mail e redefinição de senha não funcionam.
+4. Suba. O mesmo comando atualiza, depois de um `git pull`:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+### Trazer os dados do Lovable
+
+Faça uma vez, com `publico.json` e `auth-storage.json` em `./dados-lovable` (fora do git) e **enquanto o projeto antigo ainda está no ar**: as imagens são baixadas de lá.
+
+```bash
+docker compose run --rm -T importar | docker compose exec -T db psql -U postgres -1 -v ON_ERROR_STOP=1 -qAt
+```
+
+A importação das tabelas é tudo ou nada e se recusa a rodar se já houver estabelecimento com dono. Ela apaga as barbearias de demonstração. Só traz as imagens que aparecem em algum cadastro. Se o domínio mudar depois, os links das imagens gravados no banco precisam ser trocados.
+
+### Backup
+
+Fica em `./backups`, um por dia, por 14 dias. **Copie essa pasta para fora da VPS**: se a máquina se perder, o backup vai junto. Ela tem dados pessoais. Guarde também uma cópia do `.env`. As sessões do WhatsApp não entram: depois de uma perda total, leia os QR Codes de novo.
+
+Restaurar substitui os dados atuais. Pare quem usa o banco, restaure e suba de novo:
+
+```bash
+docker compose stop site whatsapp rest auth storage backup
+docker compose exec -T db pg_restore -U supabase_admin -d postgres --clean --if-exists < backups/ARQUIVO.dump
+docker compose run --rm --no-deps -T --user root -v "$PWD/backups:/backups:ro" --entrypoint sh storage -c 'tar -xzf /backups/ARQUIVO.arquivos.tgz -C /var/lib/storage'
+docker compose up -d
+```
+
+### Cuidados
+
+- `docker compose down -v` **apaga o banco, os arquivos e as conexões do WhatsApp**. Para parar, use `docker compose down`.
+- Não troque `POSTGRES_PASSWORD` nem `JWT_SECRET` depois de criar o banco.
+- As variáveis `VITE_*` entram no build: mudou alguma, refaça com `--build`.
+- Rode só uma cópia do `whatsapp`.
+- Não há CI configurado.
 
 ## 18. Status atual
 - Funcionando (código + testes de aceite): agenda, página pública, loja, clientes, fidelidade, clube, comissões, financeiro, cobrança (sandbox), IA (simulador), WhatsApp (simulado), PWA/push, foto de cliente.
@@ -416,9 +465,10 @@ Regras detalhadas em `AGENTS.md`. Resumo:
 - **Posso usar `supabaseAdmin` num componente?** Não. Só dentro do handler de server function, após verificar o chamador.
 - **Por que a rota é `/b/` se não é só barbearia?** Herança do nome original; renomear quebraria links.
 - **Como mudo preços do plano?** `src/lib/periodos.ts` (os preços Stripe são criados sob demanda por `lookup_key`).
-- **Como mudo um texto de modelo do WhatsApp?** `src/lib/whatsapp-modelos.ts` + incrementar `VERSAO_MODELOS`; requer nova aprovação Meta.
+- **Como mudo um texto automático do WhatsApp?** `src/lib/whatsapp-textos.ts`.
+- **Como dou acesso ao painel adm (`/admin`)?** No SQL do Supabase: `INSERT INTO public.user_roles (user_id, role) SELECT id, 'admin' FROM auth.users WHERE email = 'seu@email';`
 - **Preview e produção usam bancos diferentes?** Não, o mesmo.
 - **Onde obter a service role key?** Não é acessível no Lovable Cloud; use o sandbox do Lovable para testes de aceite.
 
 ## 24. Licença
-Código **proprietário — todos os direitos reservados** ao Operah (Davi Lima). Não há arquivo `LICENSE`: sem autorização escrita, não é permitido redistribuir, sublicenciar nem usar o código ou a marca em produto comercial. Contribuições continuam sendo do autor, com licença de uso ao projeto. Se um dia for abrir o código, escolher a licença e criar o `LICENSE` é decisão à parte.
+Código **proprietário — todos os direitos reservados** ao Marrqá (Davi Lima). Não há arquivo `LICENSE`: sem autorização escrita, não é permitido redistribuir, sublicenciar nem usar o código ou a marca em produto comercial. Contribuições continuam sendo do autor, com licença de uso ao projeto. Se um dia for abrir o código, escolher a licença e criar o `LICENSE` é decisão à parte.

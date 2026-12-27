@@ -239,6 +239,20 @@
       "when": 1795779540319,
       "tag": "0033_acesso_livre_temporario",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798309793503,
+      "tag": "0034_whatsapp_qrcode",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798309956887,
+      "tag": "0035_painel_admin",
+      "breakpoints": true
     }
   ]
 }

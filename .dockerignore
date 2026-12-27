@@ -1,0 +1,11 @@
+.git
+.env*
+.whatsapp-sessoes
+.output
+node_modules
+docs
+backups
+dados-lovable
+docker
+supabase
+drizzle

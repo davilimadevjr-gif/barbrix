@@ -1,12 +1,11 @@
+import { Logo } from "@/components/logo";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Clock } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable/index";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -20,12 +19,12 @@ export const Route = createFileRoute("/auth")({
   }),
   head: () => ({
     meta: [
-      { title: "Entrar — Operah" },
+      { title: "Entrar — Marrqá" },
       {
         name: "description",
-        content: "Acesse o painel do seu negócio no Operah ou crie sua conta gratuitamente.",
+        content: "Acesse o painel do seu negócio no Marrqá ou crie sua conta gratuitamente.",
       },
-      { property: "og:title", content: "Entrar — Operah" },
+      { property: "og:title", content: "Entrar — Marrqá" },
       { property: "og:description", content: "Acesse o painel do seu negócio." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -106,22 +105,18 @@ function Auth() {
   };
 
   const google = async () => {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: `${window.location.origin}/auth`,
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: `${window.location.origin}/auth` },
     });
-    if (result.error) {
-      toast.error("Não foi possível entrar com o Google");
-      return;
-    }
-    if (result.redirected) return;
-    navigate({ to: "/painel", replace: true });
+    if (error) toast.error("Não foi possível entrar com o Google");
   };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-5 py-12 font-sans">
       <div className="w-full max-w-md">
         <Link to="/" className="mb-6 flex items-center justify-center gap-2 font-display font-bold">
-          <Clock className="h-4 w-4" /> Operah
+          <Logo className="h-7 w-7" /> Marrqá
         </Link>
 
         <div className="rounded-3xl border border-border bg-card p-7 shadow-[var(--shadow-soft)]">

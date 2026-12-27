@@ -44,6 +44,10 @@ export interface CatalogoPublico {
   captchaSiteKey: string;
 }
 
+// Só o último endereço vem do nosso proxy; os anteriores podem ser forjados pelo visitante.
+// Limite conhecido: supõe um proxy só. Com Cloudflare na frente, configure o proxy para repassar o IP real.
+const ipDoCliente = () => getRequestHeader("x-forwarded-for")?.split(",").at(-1)?.trim() || "desconhecido";
+
 /** Só os dados que a página pública precisa (sem comissão, dono ou motivo de bloqueio). */
 export const getBarbeariaPublica = createServerFn({ method: "GET" })
   .inputValidator((input) => z.object({ slug: z.string().min(1).max(80) }).parse(input))
@@ -147,10 +151,7 @@ export const agendarPublico = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) => {
-    const ip =
-      getRequestHeader("cf-connecting-ip") ??
-      getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() ??
-      "desconhecido";
+    const ip = ipDoCliente();
     if (!(await captchaValido(data.captcha, ip))) {
       return { ok: false as const, codigo: "captcha", erro: "Não conseguimos confirmar que você não é um robô. Tente de novo." };
     }
@@ -272,10 +273,7 @@ export const pedirProdutosPublico = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) => {
-    const ip =
-      getRequestHeader("cf-connecting-ip") ??
-      getRequestHeader("x-forwarded-for")?.split(",")[0]?.trim() ??
-      "desconhecido";
+    const ip = ipDoCliente();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: r, error } = await supabaseAdmin.rpc("pedido_publico", {
       _slug: data.slug,

@@ -1,18 +1,14 @@
 import { test, expect } from "bun:test";
 import { linksLocalizacao, origemPermiteMapa } from "../src/lib/localizacao";
 
-test("mapa permite o endereço oficial e prévias HTTPS sem credenciais", () => {
-  expect(origemPermiteMapa("https://barbrix.lovable.app/b/exclusive-studio")).toBe(true);
-  expect(origemPermiteMapa("https://id-preview--abc.lovable.app/b/exclusive-studio")).toBe(true);
+test("mapa permite o site em HTTPS sem credenciais", () => {
+  expect(origemPermiteMapa("https://app.operah.com.br/b/exclusive-studio")).toBe(true);
 });
-test("mapa não expõe endereço de prévia com chave de acesso", () => {
-  expect(origemPermiteMapa("https://project-devserver-accesskey.lovableproject.com/b/teste")).toBe(false);
-  expect(origemPermiteMapa("https://user:password@barbrix.lovable.app/")).toBe(false);
+test("mapa não expõe endereço com credenciais", () => {
+  expect(origemPermiteMapa("https://user:password@app.operah.com.br/")).toBe(false);
 });
-test("mapa não carrega em origens não autorizadas", () => {
+test("mapa não carrega fora de HTTPS", () => {
   expect(origemPermiteMapa("http://localhost:8080/b/teste")).toBe(false);
-  expect(origemPermiteMapa("https://lovable.app.example.com/")).toBe(false);
-  expect(origemPermiteMapa("https://example.com/")).toBe(false);
   expect(origemPermiteMapa("invalid")).toBe(false);
 });
 

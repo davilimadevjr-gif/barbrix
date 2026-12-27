@@ -12,7 +12,7 @@ export const AUTOMACOES: { tipo: TipoAutomacao; nome: string; descricao: string;
     texto: "Sentimos sua falta, {nome}! Já são {dias} dias. Agende seu horário quando quiser." },
 ];
 
-/** Troca {nome}, {dias}, {barbeiro}. Sem quebras de linha (exigência dos modelos da Meta). */
+/** Troca {nome}, {dias}, {barbeiro}. Sem quebras de linha. */
 export function montarTexto(modelo: string, v: { nome: string; dias?: number | null; barbeiro?: string | null }) {
   return modelo
     .replaceAll("{nome}", v.nome.split(" ")[0] || v.nome)

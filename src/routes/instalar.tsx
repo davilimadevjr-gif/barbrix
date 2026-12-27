@@ -8,14 +8,14 @@ import { useInstalarApp } from "@/lib/instalar-app";
 export const Route = createFileRoute("/instalar")({
   head: () => ({
     meta: [
-      { title: "Baixar o app Operah" },
-      { name: "description", content: "Instale o Operah no seu celular e abra direto da tela inicial, como um aplicativo." },
+      { title: "Baixar o app Marrqá" },
+      { name: "description", content: "Instale o Marrqá no seu celular e abra direto da tela inicial, como um aplicativo." },
     ],
   }),
   component: PaginaInstalar,
 });
 
-const URL_APP = "https://barbrix.lovable.app/instalar";
+const URL_APP = `${import.meta.env["VITE_APP_URL"]}/instalar`;
 
 function PaginaInstalar() {
   const { instalado, ios, celular, pronto, evento, instalar } = useInstalarApp();
@@ -32,7 +32,7 @@ function PaginaInstalar() {
         <div className="mt-6 flex items-center gap-4">
           <img src="/icon-512.png" alt="" width={64} height={64} className="h-16 w-16 shrink-0 rounded-2xl" />
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-bold">Baixar o app Operah</h1>
+            <h1 className="font-display text-2xl font-bold">Baixar o app Marrqá</h1>
             <p className="text-sm text-muted-foreground">Abre direto da tela inicial, em tela cheia, como um aplicativo.</p>
           </div>
         </div>

@@ -72,7 +72,7 @@ export function Fidelidade() {
       </div>
       <div className="mt-4 flex items-start gap-3">
         <Switch aria-label="Enviar mensagens de fidelidade pelo WhatsApp" checked={regra.mensagens} onCheckedChange={(v) => setRegra({ ...regra, mensagens: v })} />
-        <div className="text-sm"><p className="font-medium">Enviar mensagens de fidelidade pelo WhatsApp</p><p className="text-xs text-muted-foreground">Aniversário, pontos depois de cada visita e aviso quando faltar 1 ou 2 visitas. Saem só depois que a Meta aprovar os modelos (Atendente IA → Modelos) e só para quem aceitou receber mensagens.</p></div>
+        <div className="text-sm"><p className="font-medium">Enviar mensagens de fidelidade pelo WhatsApp</p><p className="text-xs text-muted-foreground">Aniversário, pontos depois de cada visita e aviso quando faltar 1 ou 2 visitas. Saem com o WhatsApp conectado e só para quem aceitou receber mensagens.</p></div>
       </div>
       <p className="mt-3 text-xs text-muted-foreground">O cliente consulta o próprio saldo mandando <b>MEUS PONTOS</b> para o seu WhatsApp conectado.</p>
       {regraMudou && <Button className="mt-4 rounded-full" disabled={salvando} onClick={salvarRegra}>Salvar regra</Button>}

@@ -34,3 +34,15 @@ dist-ssr
 # Cache de build/ferramentas
 *.tsbuildinfo
 .oj-cache/
+
+# Variáveis locais (use .env.example como modelo)
+.env
+.env.*
+!.env.example
+
+# Credenciais das sessões do WhatsApp
+.whatsapp-sessoes/
+
+# Dados da VPS
+backups/
+dados-lovable/

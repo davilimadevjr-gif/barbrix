@@ -21,12 +21,12 @@ import { PedidosLoja } from "@/components/painel/pedidos-loja";
 export const Route = createFileRoute("/painel/produtos")({
   head: () => ({
     meta: [
-      { title: "Produtos — Operah" },
+      { title: "Produtos — Marrqá" },
       {
         name: "description",
         content: "Gerencie a loja do estabelecimento: preço, estoque e comissão do profissional.",
       },
-      { property: "og:title", content: "Produtos — Operah" },
+      { property: "og:title", content: "Produtos — Marrqá" },
       { property: "og:description", content: "Preço, estoque e comissão por produto." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -331,7 +331,7 @@ function RelatorioProdutos({ barbeariaId }: { barbeariaId: string }) {
         </div>
       </div>
       {isPending ? <p className="text-sm text-muted-foreground">Carregando…</p> : rel?.bloqueado ? (
-        <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm"><p className="mb-3 text-muted-foreground">Relatórios de vendas fazem parte da assinatura Operah.</p><BotaoUpgrade texto="Fazer upgrade" /></div>
+        <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm"><p className="mb-3 text-muted-foreground">Relatórios de vendas fazem parte da assinatura Marrqá.</p><BotaoUpgrade texto="Fazer upgrade" /></div>
       ) : !rel ? <p className="text-sm text-muted-foreground">Sem acesso aos relatórios.</p> : (
         <>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

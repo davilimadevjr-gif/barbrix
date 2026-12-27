@@ -23,9 +23,9 @@ import { cap } from "@/lib/segmentos";
 export const Route = createFileRoute("/painel/financeiro")({
   head: () => ({
     meta: [
-      { title: "Dashboard financeiro — Operah" },
+      { title: "Dashboard financeiro — Marrqá" },
       { name: "description", content: "Dashboard de receitas, despesas, resultado e desempenho do estabelecimento com gráficos e comparação por período." },
-      { property: "og:title", content: "Dashboard financeiro — Operah" },
+      { property: "og:title", content: "Dashboard financeiro — Marrqá" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { property: "og:description", content: "Receitas, despesas, resultado e desempenho da equipe em um dashboard financeiro." },
@@ -165,7 +165,7 @@ function Financeiro() {
       <>
         <PageHeader titulo="Financeiro" sub="Relatórios do estabelecimento" />
         <div className="rounded-2xl border border-border bg-card p-8 text-center">
-          <p className="font-display text-lg font-semibold">Relatórios fazem parte da assinatura Operah</p>
+          <p className="font-display text-lg font-semibold">Relatórios fazem parte da assinatura Marrqá</p>
           <p className="mt-1 text-sm text-muted-foreground">Mude de plano em Assinatura para liberar o Financeiro.</p>
         </div>
       </>

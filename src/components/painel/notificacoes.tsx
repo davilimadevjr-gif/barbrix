@@ -52,7 +52,7 @@ function paraUint8(base64: string) {
 }
 
 export function Notificacoes() {
-  const { barbearia, agendamentos, servicos, marcarLidos, atualizarStatus } = useTenant();
+  const { barbearia, agendamentos, carregando, servicos, marcarLidos, atualizarStatus } = useTenant();
   const [aberto, setAberto] = useState(false);
   const [aba, setAba] = useState<"todos" | TipoAviso>("todos");
   const [mostrarPrefs, setMostrarPrefs] = useState(false);
@@ -71,7 +71,6 @@ export function Notificacoes() {
     prefsRef.current = prefs; somLigado = prefs.som;
     try { localStorage.setItem(CHAVE_PREFS, JSON.stringify(prefs)); } catch { /* ignora */ }
   }, [prefs]);
-  const jaVistos = useRef<Set<string>>(new Set());
   const iniciado = useRef(false);
 
   const naoLidos = useMemo(
@@ -129,47 +128,27 @@ export function Notificacoes() {
     }
   }, [pedidosLoja]);
 
-  // Aviso instantâneo quando um cliente agenda.
+  // Avisa quando um cliente agenda ou cancela, comparando com a consulta anterior.
+  const anterior = useRef<{ loja: string; status: Map<string, string> } | null>(null);
   useEffect(() => {
-    const canal = supabase
-      .channel(`avisos-${barbearia.id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "INSERT",
-          schema: "public",
-          table: "agendamentos",
-          filter: `barbearia_id=eq.${barbearia.id}`,
-        },
-        (payload) => {
-          const novo = payload.new as { id: string; cliente: string; data_hora: string };
-          if (jaVistos.current.has(novo.id)) return;
-          jaVistos.current.add(novo.id);
-          if (!prefsRef.current.tipos.agenda) return;
-          apitar(); setPulsar(true);
-          toast.success("Novo agendamento!", {
-            description: `${novo.cliente} · ${dataBR(novo.data_hora)} às ${novo.data_hora.slice(11, 16)}`,
-          });
-        },
-      )
-      .on(
-        "postgres_changes",
-        { event: "UPDATE", schema: "public", table: "agendamentos", filter: `barbearia_id=eq.${barbearia.id}` },
-        (payload) => {
-          const novo = payload.new as { id: string; cliente: string; data_hora: string; status: string };
-          const antigo = payload.old as { status?: string };
-          if (novo.status !== "cancelado" || antigo.status === "cancelado") return;
-          setCancelamentos((l) => l.some((c) => c.id === novo.id) ? l : [{ id: novo.id, cliente: novo.cliente, data_hora: novo.data_hora, em: new Date().toISOString() }, ...l].slice(0, 20));
-          if (!prefsRef.current.tipos.agenda) return;
-          apitar(); setPulsar(true);
-          toast.warning("Agendamento cancelado", { description: `${novo.cliente} · ${dataBR(novo.data_hora)} às ${novo.data_hora.slice(11, 16)}` });
-        },
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(canal);
+    if (carregando) return;
+    const antes = anterior.current?.loja === barbearia.id ? anterior.current.status : null;
+    anterior.current = { loja: barbearia.id, status: new Map(agendamentos.map((a) => [a.id, a.status])) };
+    if (!antes) return;
+    const avisar = (mostrar: typeof toast.success, titulo: string, a: { cliente: string; data_hora: string }) => {
+      if (!prefsRef.current.tipos.agenda) return;
+      apitar(); setPulsar(true);
+      mostrar(titulo, { description: `${a.cliente} · ${dataBR(a.data_hora)} às ${a.data_hora.slice(11, 16)}` });
     };
-  }, [barbearia.id]);
+    for (const a of agendamentos) {
+      const era = antes.get(a.id);
+      if (era === undefined) avisar(toast.success, "Novo agendamento!", a);
+      else if (a.status === "cancelado" && era !== "cancelado") {
+        setCancelamentos((l) => [{ id: a.id, cliente: a.cliente, data_hora: a.data_hora, em: new Date().toISOString() }, ...l.filter((c) => c.id !== a.id)].slice(0, 20));
+        avisar(toast.warning, "Agendamento cancelado", a);
+      }
+    }
+  }, [agendamentos, carregando, barbearia.id]);
 
   // Inscreve o aparelho para receber aviso mesmo com o app fechado.
   useEffect(() => {

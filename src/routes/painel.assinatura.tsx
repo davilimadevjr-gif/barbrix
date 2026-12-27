@@ -27,9 +27,9 @@ export const Route = createFileRoute("/painel/assinatura")({
   }),
   head: () => ({
     meta: [
-      { title: "Assinatura — Operah" },
+      { title: "Assinatura — Marrqá" },
       { name: "description", content: "Plano atual, próxima cobrança, faturas e gestão da assinatura do estabelecimento." },
-      { property: "og:title", content: "Assinatura — Operah" },
+      { property: "og:title", content: "Assinatura — Marrqá" },
       { property: "og:description", content: "Plano atual, faturas e gestão da assinatura." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -186,7 +186,7 @@ function Assinatura() {
   return (
     <>
       <PaymentTestModeBanner />
-      <PageHeader titulo="Assinatura" sub="Plano do seu negócio no Operah." />
+      <PageHeader titulo="Assinatura" sub="Plano do seu negócio no Marrqá." />
       {q.isError && (
         <div className="mb-6 flex gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
@@ -229,7 +229,7 @@ function Assinatura() {
                 <div className="min-w-0">
                   <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Seu plano</p>
                   <div className="mt-1 flex flex-wrap items-center gap-2">
-                    <h2 className="font-display text-2xl font-bold">{semPagamento ? "Nenhum plano" : `Operah ${infoPlano?.nome ?? ""}`}</h2>
+                    <h2 className="font-display text-2xl font-bold">{semPagamento ? "Nenhum plano" : `Marrqá ${infoPlano?.nome ?? ""}`}</h2>
                     {a && <Badge variant="outline">{statusTexto[a.status] ?? a.status}</Badge>}
                     {s?.acesso === "leitura" && <Badge variant="destructive">Modo leitura</Badge>}
                   </div>
@@ -354,7 +354,7 @@ function Assinatura() {
       <Dialog open={!!checkoutPlano} onOpenChange={(o) => !o && setCheckoutPlano(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle className="font-display">Assinar Operah {checkoutPlano ? PERIODOS[checkoutPlano].nome : ""}</DialogTitle>
+            <DialogTitle className="font-display">Assinar Marrqá {checkoutPlano ? PERIODOS[checkoutPlano].nome : ""}</DialogTitle>
             <DialogDescription>Pagamento seguro processado pelo Stripe.</DialogDescription>
           </DialogHeader>
           {checkoutPlano && (

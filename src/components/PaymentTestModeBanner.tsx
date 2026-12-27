@@ -1,4 +1,4 @@
-const clientToken = import.meta.env["VITE_PAYMENTS_CLIENT_TOKEN"] as string | undefined;
+const clientToken = import.meta.env["VITE_STRIPE_PUBLISHABLE_KEY"] as string | undefined;
 
 export function PaymentTestModeBanner() {
   if (!clientToken) {
@@ -13,7 +13,7 @@ export function PaymentTestModeBanner() {
       <div className="mb-4 w-full rounded-xl border border-warning/40 bg-warning/10 px-4 py-2 text-center text-sm">
         Pagamentos na prévia estão em modo de teste. Use o cartão 4242 4242 4242 4242.{" "}
         <a
-          href="https://docs.lovable.dev/features/payments#test-and-live-environments"
+          href="https://docs.stripe.com/testing"
           target="_blank"
           rel="noopener noreferrer"
           className="font-medium underline"

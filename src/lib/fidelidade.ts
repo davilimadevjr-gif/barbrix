@@ -1,16 +1,9 @@
 // Regras de apresentação da fidelidade (seguro para navegador e servidor). O saldo oficial vem do banco.
-import type { NomeModelo } from "./whatsapp-modelos";
 
 export const META_PADRAO = 10;
 export const RECOMPENSA_PADRAO = "1 serviço grátis";
 
 export type TipoFidelidade = "fid_aniversario" | "fid_pontos" | "fid_faltam";
-
-export const MODELO_DO_TIPO: Record<TipoFidelidade, NomeModelo> = {
-  fid_aniversario: "operah_fid_aniversario",
-  fid_pontos: "operah_fid_pontos",
-  fid_faltam: "operah_fid_faltam",
-};
 
 export const ROTULO_FIDELIDADE: Record<TipoFidelidade, string> = {
   fid_aniversario: "Fidelidade · aniversário",

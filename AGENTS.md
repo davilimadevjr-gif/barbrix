@@ -1,14 +1,3 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
-<!-- LOVABLE:END -->
-
 ## Regras técnicas
 - Loyalty balance only via `fidelidade_pontos` (earned − `fidelidade_resgates`); redeem via `resgatar_fidelidade`; public gets rule only, balance only to own WhatsApp; test `scripts/teste-fidelidade.ts`. Why: one balance, no leak.
 - Location resolution uses one authenticated bounded Places New search on save; retain only Place ID and user-entered address, with lazy Maps Embed and external navigation links. Why: avoid public paid proxies and permanent storage of Google coordinates.
@@ -22,14 +11,15 @@
 - `scripts/teste-motor-agenda.ts` is the agenda acceptance check; run it after any agenda function change.
 - Billing: Stripe state lives in `assinaturas` (one row per barbearia, written only by service_role via webhook/`sincronizarAssinatura`, which re-reads the subscription from Stripe so replays are idempotent; processed event ids in `stripe_eventos`). Why: never trust the browser for plan/status.
 - Plan limits are enforced in DB triggers (`limitar_barbeiros`, `limitar_comissao`, `limitar_unidades`, `exigir_assinatura_ativa`) reading `planos_limites` via `limites_barbearia`/`acesso_barbearia`; UI only mirrors them. Why: limits must hold even when calling the API directly.
-- Stripe environment for checkout/portal is derived server-side from the request host (preview = sandbox, published = live). Why: client cannot pick test mode to unlock live features.
+- Stripe environment for checkout/portal is derived server-side from the configured `VITE_APP_URL` (localhost/sandbox/staging = sandbox, else live), never from request headers. Why: client cannot pick test mode to unlock live features.
 - `scripts/teste-cobranca.ts` is the billing acceptance check; run it after any billing/limits change.
 - AI attendant brain is `processarTurno` in `src/lib/atendente.server.ts` (server-only, Responses API with tool calling); every channel (simulator now, WhatsApp later) calls it with a server-derived barbearia_id and phone. Its tools call service_role-only `ia_*` DB functions that pin barbearia and phone; turn limits/quota live in `ia_iniciar_turno`. Why: the model never chooses tenant or customer.
 - `scripts/teste-atendente-ia.ts` is the AI attendant acceptance check (real model calls); run it after changing the agent, its prompt or `ia_*` functions.
-- WhatsApp: per-shop Meta Cloud API; token AES-GCM with `WHATSAPP_CRYPTO_KEY`; webhook `/api/public/whatsapp/webhook` (HMAC `WHATSAPP_APP_SECRET`) routes tenant by `phone_number_id`, stores in `whatsapp_eventos` first; `/api/public/whatsapp/cron` retries, reminders, automations, retention. Why: durable.
-- `scripts/teste-whatsapp.ts` is the WhatsApp acceptance check (mocks Graph API, real AI calls); run it after changing `whatsapp.server.ts` or related DB functions.
-- WhatsApp message templates are defined only in `src/lib/whatsapp-modelos.ts` (bump `VERSAO_MODELOS` on any text change); they are created per barbearia WABA via `sincronizarModelos`, status lives in `whatsapp_modelos`, and reminders/retomada send only when the template is APPROVED. Why: templates belong to each shop's WABA and must be approved by Meta.
-- Phone identity is the canonical key from `public.telefone_canonico` (mirrored in `src/lib/telefone.ts`, parity checked by `scripts/teste-telefone.ts`); triggers canonicalize clientes/agendamentos/conversas, and WhatsApp replies go to `conversas.wa_id` (original Meta id). Why: Meta may drop the 9th digit, one person must be one customer.
+- WhatsApp: per-shop QR session (Baileys, unofficial) held by one worker process (`bun run worker`, `src/worker/`), local HTTP with `WHATSAPP_WORKER_SECRET`; credentials in `WHATSAPP_SESSOES_DIR` (never in git); inbound messages go to `whatsapp_eventos` first; the worker also retries and runs reminders, automations and retention. Why: a socket needs a long-lived process, and two would fight over the session.
+- `scripts/teste-whatsapp.ts` is the WhatsApp acceptance check (mocks the worker, real AI calls); `scripts/whatsapp.test.ts` covers message parsing; run both after changing `whatsapp.server.ts`, `src/worker/` or related DB functions.
+- Automatic WhatsApp texts live only in `src/lib/whatsapp-textos.ts`; proactive sends require a connected session and wait `pausaEntreEnvios`. Why: bursts get numbers banned.
+- Platform admin (`/admin`): data and changes only via `admin_*` DB functions (checked with `has_role`); overrides in `admin_ajustes` are read by `acesso_barbearia`/`limites_barbearia`; test `scripts/teste-admin.sql`. Why: limits stay in DB.
+- Phone identity is the canonical key from `public.telefone_canonico` (mirrored in `src/lib/telefone.ts`, parity checked by `scripts/teste-telefone.ts`); triggers canonicalize clientes/agendamentos/conversas, and WhatsApp replies go to `conversas.wa_id` (original WhatsApp id). Why: WhatsApp may drop the 9th digit, one person must be one customer.
 - Automations: eligibility in `automacoes_candidatos`, sending via provider-neutral `Canal` in `automacoes.server.ts`, history `automacao_envios`. Why: swap channel without touching rules.
 - Customer metrics: DB `clientes_metricas`/`clientes_resumo` (only `concluido` counts); test `scripts/teste-clientes.ts`. Why: aggregation in DB.
 - Financial reports from `fin_relatorio` (barbeiro pinned to own numbers, gated by `recurso_liberado`); test `scripts/teste-financeiro.ts`. Why: permissions in DB.
@@ -42,3 +32,4 @@
 - Customer photos: private `clientes-fotos`, upload only via signed token (`foto_cliente_por_token`); test `scripts/teste-foto-cliente.ts`. Why: no public photos.
 - Free-access switch `configuracao_sistema.acesso_livre` forces liberado + full limits. Why: one switch, billing untouched.
 - PWA install prompt only via `useInstalarApp` (`src/lib/instalar-app.ts`); entry page `/instalar`. Why: event fires once.
+- Production DB is self-hosted Postgres in `docker-compose.yml` with only GoTrue, PostgREST and Storage around it; no Realtime, so live screens poll (`refetchInterval`), never `.channel()`. `docker/migrar.sh` applies each migration once. Why: fewer containers on one VPS.

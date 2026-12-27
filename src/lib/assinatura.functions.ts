@@ -1,5 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { getRequestHeader } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { type StripeEnv, createStripeClient, getStripeErrorMessage } from "@/lib/stripe.server";
 
@@ -11,21 +10,20 @@ async function precoDoPeriodo(stripe: ReturnType<typeof createStripeClient>, per
   const achado = await stripe.prices.list({ lookup_keys: [info.lookup], active: true, limit: 1 });
   if (achado.data[0]) return achado.data[0];
   const prods = await stripe.products.search({ query: "metadata['operah']:'plano_unico'", limit: 1 });
-  const produto = prods.data[0] ?? (await stripe.products.create({ name: "Operah", metadata: { operah: "plano_unico" } }));
+  const produto = prods.data[0] ?? (await stripe.products.create({ name: "Marrqá", metadata: { operah: "plano_unico" } }));
   return stripe.prices.create({
     product: produto.id,
     currency: "brl",
     unit_amount: Math.round(info.total * 100),
     recurring: { interval: info.intervalo, interval_count: info.intervaloQtd },
     lookup_key: info.lookup,
-    nickname: `Operah ${info.nome}`,
+    nickname: `Marrqá ${info.nome}`,
   });
 }
 
-// O ambiente é decidido no servidor pelo endereço do site: prévia = teste, site publicado = real.
+// O ambiente vem do endereço configurado (cabeçalhos o visitante forja): localhost/sandbox/staging = teste, o resto = real.
 function ambiente(): StripeEnv {
-  const host = (getRequestHeader("x-forwarded-host") ?? getRequestHeader("host") ?? "").toLowerCase();
-  const teste = /localhost|127\.0\.0\.1|id-preview--|-dev\.lovable\.app|lovableproject\.com|sandbox/.test(host);
+  const teste = /localhost|127\.0\.0\.1|sandbox|staging/.test(String(import.meta.env["VITE_APP_URL"]).toLowerCase());
   return teste ? "sandbox" : "live";
 }
 

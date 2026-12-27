@@ -23,13 +23,13 @@ import { resolverLocalizacao } from "@/lib/localizacao.functions";
 export const Route = createFileRoute("/painel/personalizacao")({
   head: () => ({
     meta: [
-      { title: "Personalização — Operah" },
+      { title: "Personalização — Marrqá" },
       {
         name: "description",
         content:
           "Ajuste logo, banner e cor de destaque e veja o resultado ao vivo na página pública.",
       },
-      { property: "og:title", content: "Personalização — Operah" },
+      { property: "og:title", content: "Personalização — Marrqá" },
       { property: "og:description", content: "Logo, banner e cor de destaque do estabelecimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

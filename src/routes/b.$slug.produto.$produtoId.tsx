@@ -15,7 +15,7 @@ export const Route = createFileRoute("/b/$slug/produto/$produtoId")({
     const p = cat?.produtos.find((x) => x.id === params.produtoId);
     const titulo = p ? `${p.nome} — ${brl(Number(p.preco))} | ${cat?.barbearia.nome}` : "Produto da loja";
     const desc = p?.descricao || "Produto disponível na loja do estabelecimento.";
-    const url = `https://barbrix.lovable.app/b/${params.slug}/produto/${params.produtoId}`;
+    const url = `${import.meta.env["VITE_APP_URL"]}/b/${params.slug}/produto/${params.produtoId}`;
     const img = p?.foto?.startsWith("https://") ? p.foto : null;
     return {
       meta: [

@@ -1,20 +1,21 @@
 /**
- * Aceite da padronização de telefones (Meta simulada; faz chamadas reais à IA).
+ * Aceite da padronização de telefones (worker do WhatsApp simulado; faz chamadas reais à IA).
  * Uso: bun scripts/teste-telefone.ts — cria 1 barbearia de teste e apaga no fim.
  */
 import { createClient } from "@supabase/supabase-js";
 import { formatarTelefone, telefoneCanonico, telefoneValido } from "../src/lib/telefone";
-process.env["WHATSAPP_CRYPTO_KEY"] ??= crypto.randomUUID() + crypto.randomUUID();
+process.env["WHATSAPP_WORKER_SECRET"] = "x".repeat(32);
+process.env["WHATSAPP_WORKER_URL"] = "http://worker.teste";
 const wa = await import("../src/lib/whatsapp.server");
 
 const enviados: string[] = [];
 const fetchReal = globalThis.fetch;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input instanceof Request ? input.url : input);
-  if (!url.startsWith("https://graph.facebook.com/")) return fetchReal(input, init);
-  if (url.endsWith("/messages")) { enviados.push(JSON.parse(String(init?.body)).to); return Response.json({ messages: [{ id: `wamid.out${Date.now()}${enviados.length}` }] }); }
-  if (url.endsWith("/message_templates")) return Response.json({ data: [] });
-  return Response.json({});
+  if (!url.startsWith("http://worker.teste/")) return fetchReal(input, init);
+  if (!url.endsWith("/enviar")) return Response.json({ status: "conectado" });
+  enviados.push(JSON.parse(String(init?.body)).para);
+  return Response.json({ ok: true, id: `out${Date.now()}${enviados.length}` });
 }) as typeof fetch;
 
 const admin = createClient(process.env["SUPABASE_URL"]!, process.env["SUPABASE_SERVICE_ROLE_KEY"]!, { auth: { persistSession: false } });
@@ -39,14 +40,13 @@ ok("Exibição (85) 99968-3515", formatarTelefone("558599683515") === "(85) 9996
 
 const ids: string[] = [];
 try {
-  const pn = `8${Date.now()}`;
   const slug = `teste-tel-${Date.now()}`;
   const { data: b, error } = await admin.from("barbearias").insert({ nome: "Barbearia Tel", slug, fuso: "America/Fortaleza" }).select("id").single();
   if (error) throw error;
   const B = b!.id as string; ids.push(B);
   await admin.from("assinaturas").update({ plano: "pro", status: "active", current_period_end: new Date(Date.now() + 30 * 864e5).toISOString() }).eq("barbearia_id", B);
   await admin.from("ia_config").insert({ barbearia_id: B, ativo: true });
-  await admin.from("whatsapp_config").insert({ barbearia_id: B, phone_number_id: pn, waba_id: `w${pn}`, token_cifrado: await wa.cifrar("token-falso"), lembrete_horas: [24, 2] });
+  await admin.from("whatsapp_config").insert({ barbearia_id: B, metodo: "qrcode", lembrete_horas: [24, 2] });
 
   // 2. cliente cadastrado com o 9; unicidade
   const { error: e1 } = await admin.from("clientes").insert({ barbearia_id: B, nome: "Davi", whatsapp: "(85) 99968-3515" });
@@ -58,8 +58,8 @@ try {
 
   // 3. WhatsApp manda wa_id sem o 9
   const waSem9 = "558599683515";
-  const p = { entry: [{ changes: [{ field: "messages", value: { metadata: { phone_number_id: pn }, messages: [{ id: `wamid.in${Date.now()}`, from: waSem9, type: "text", text: { body: "Oi, quais horários vocês têm amanhã?" } }] } }] }] };
-  for (const i of await wa.guardarEventos(p as never)) await wa.processarEvento(i);
+  const ev = await wa.guardarMensagem(B, { id: `in${Date.now()}`, from: waSem9, type: "text", text: { body: "Oi, quais horários vocês têm amanhã?" } });
+  if (ev) await wa.processarEvento(ev);
   const convs = (await admin.from("conversas").select("id, telefone, wa_id").eq("barbearia_id", B)).data ?? [];
   ok("Mensagem sem o 9 cai na conversa com o 9", convs.length === 1 && convs[0]!.telefone === "5585999683515", JSON.stringify(convs));
   ok("wa_id original fica guardado na conversa", convs[0]?.wa_id === waSem9);

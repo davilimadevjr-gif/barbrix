@@ -174,18 +174,6 @@
   }
 }
 
-a[href*="lovable.dev"], 
-iframe[src*="lovable.dev"],
-div[style*="Edit with Lovable"],
-.lovable-badge {
-  display: none !important;
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-  position: absolute !important;
-  z-index: -9999 !important;
-}
-
 @keyframes flutuar { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
 @keyframes entrar { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
 @keyframes palavra { from { opacity: 0; transform: translateY(0.4em) } to { opacity: 1; transform: none } }

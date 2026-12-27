@@ -2,7 +2,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   type ReactNode,
 } from "react";
@@ -145,6 +144,10 @@ export function TenantProvider({
   const { data, isPending } = useQuery({
     queryKey: chave,
     enabled: !publico,
+    // Novos agendamentos aparecem sozinhos, também com a aba em segundo plano (avisos sonoros).
+    // Limite conhecido: relê tudo a cada 15 s; com milhares de agendamentos por loja, consultar só o que mudou.
+    refetchInterval: 15_000,
+    refetchIntervalInBackground: true,
     queryFn: async () => {
       const id = barbearia.id;
       const [barbeiros, servicos, produtos, clientes, agendamentos, horarios, bloqueios, bh, fg, bs] =
@@ -165,6 +168,9 @@ export function TenantProvider({
             .order("inicio"),
           supabase.from("barbeiro_servicos").select("*").eq("barbearia_id", id),
         ]);
+      // falha passageira: mantém na tela o que já estava, em vez de esvaziar a agenda
+      const falha = [barbeiros, servicos, produtos, clientes, agendamentos, horarios, bloqueios, bh, fg, bs].find((r) => r.error);
+      if (falha?.error) throw falha.error;
       return {
         barbeiros: (barbeiros.data ?? []) as unknown as Barbeiro[],
         servicos: (servicos.data ?? []) as unknown as Servico[],
@@ -184,29 +190,6 @@ export function TenantProvider({
     await queryClient.invalidateQueries({ queryKey: ["tenant", barbearia.id] });
     await queryClient.invalidateQueries({ queryKey: ["minha-barbearia"] });
   }, [queryClient, barbearia.id]);
-
-  // Mantém a agenda sempre igual ao banco (novos agendamentos aparecem sozinhos).
-  useEffect(() => {
-    if (publico) return;
-    const canal = supabase
-      .channel(`agenda-${barbearia.id}`)
-      .on(
-        "postgres_changes",
-        {
-          event: "*",
-          schema: "public",
-          table: "agendamentos",
-          filter: `barbearia_id=eq.${barbearia.id}`,
-        },
-        () => {
-          queryClient.invalidateQueries({ queryKey: ["tenant", barbearia.id] });
-        },
-      )
-      .subscribe();
-    return () => {
-      supabase.removeChannel(canal);
-    };
-  }, [barbearia.id, queryClient, publico]);
 
   const upsert = useCallback(
     (tabela: Tabela) =>

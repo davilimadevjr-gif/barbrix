@@ -1,4 +1,4 @@
-# Auditoria de Front-end — Operah (ex-Barbrix)
+# Auditoria de Front-end — Marrqá (ex-Barbrix)
 
 Data: 24/11/2026 · Escopo: Fases 1 e 2, somente leitura. Nenhum código foi alterado.
 Método: leitura do código-fonte (rg/wc). Sem Lighthouse, axe ou bundle analyzer em produção (ver §7).
@@ -20,7 +20,7 @@ Layout global: `__root` → `QueryClientProvider` → `Outlet` (`src/routes/__ro
 | Dono | `/painel/*` (17 seções + `clube/*`) | `useEffect`: sem sessão → `/auth`; sem barbearia → `/onboarding` (`painel.tsx:68-84`); `ssr:false` (`painel.tsx:47`) | `TenantProvider` carrega 10 tabelas (`tenant.tsx:145-178`) |
 | Admin | `/admin` | `useEffect` + consulta `user_roles` (`admin.tsx:27-69`) | Supabase direto |
 | **Barbeiro** | **não existe** | — | Painel resolve só por `owner_id` (`lib/auth.tsx:28-34`) |
-| API | `/api/public/{ics,payments,whatsapp/webhook,whatsapp/cron}` | assinatura/segredo no handler | — |
+| API | `/api/public/{ics,payments}` | assinatura/segredo no handler | — |
 
 ### Componentes
 46 em `ui/` (shadcn), 9 compartilhados, 20 de feature em `components/painel/`.

@@ -4,9 +4,9 @@ import { PlanosClube } from "@/components/painel/clube/planos";
 export const Route = createFileRoute("/painel/clube/assinaturas")({
   head: () => ({
     meta: [
-      { title: "Assinaturas — Operah" },
+      { title: "Assinaturas — Marrqá" },
       { name: "description", content: "Crie planos de assinatura e acompanhe as assinaturas vendidas." },
-      { property: "og:title", content: "Assinaturas — Operah" },
+      { property: "og:title", content: "Assinaturas — Marrqá" },
       { property: "og:description", content: "Crie planos de assinatura e acompanhe as assinaturas vendidas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

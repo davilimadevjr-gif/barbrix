@@ -12,14 +12,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { useTenant } from "@/lib/tenant";
 import { responderConversa } from "@/lib/whatsapp.functions";
-import { AvisoPagamentoWA } from "@/components/painel/aviso-pagamento-wa";
 
 export const Route = createFileRoute("/painel/conversas")({
   head: () => ({
     meta: [
-      { title: "Conversas — Operah" },
+      { title: "Conversas — Marrqá" },
       { name: "description", content: "Caixa de conversas do WhatsApp do estabelecimento, com respostas da equipe e da IA." },
-      { property: "og:title", content: "Conversas — Operah" },
+      { property: "og:title", content: "Conversas — Marrqá" },
       { property: "og:description", content: "Converse com clientes pelo WhatsApp direto do painel." },
     ],
   }),
@@ -50,8 +49,7 @@ function Conversas() {
   const atual = lista.find((c) => c.id === sel) ?? null;
   return (
     <div className="space-y-6">
-      <PageHeader titulo="Conversas" sub="Mensagens do WhatsApp. Com o número na plataforma da Meta, a equipe responde por aqui." />
-      <AvisoPagamentoWA barbeariaId={barbearia.id} />
+      <PageHeader titulo="Conversas" sub="Mensagens do WhatsApp. A equipe responde por aqui ou pelo celular." />
       <div className="grid min-h-[34rem] gap-4 lg:grid-cols-[20rem_1fr]">
         <ul className="divide-y divide-border overflow-y-auto rounded-2xl border border-border/60 bg-card" style={{ maxHeight: "40rem" }}>
           {lista.length === 0 && (
@@ -94,14 +92,12 @@ function Thread({ conv, aoMudar }: { conv: Conv; aoMudar: () => void }) {
   useEffect(() => {
     if (conv.status === "humano" && !conv.handoff_visto) supabase.rpc("ia_painel_conversa", { _id: conv.id, _acao: "visto" }).then(aoMudar);
   }, [conv.id, conv.status, conv.handoff_visto, aoMudar]);
-  const foraJanela = !conv.ultima_msg_cliente_em || Date.now() - new Date(conv.ultima_msg_cliente_em).getTime() >= 24 * 3600_000;
-
-  const enviar = async (retomada = false) => {
+  const enviar = async () => {
     setEnviando(true);
     try {
-      const r = await responder({ data: { conversa_id: conv.id, texto: retomada ? undefined : texto.trim(), retomada } });
+      const r = await responder({ data: { conversa_id: conv.id, texto: texto.trim() } });
       if (!r.ok) toast.error(r.erro ?? "Não foi possível enviar.");
-      else { setTexto(""); toast.success(retomada ? "Modelo de retomada enviado." : "Enviado."); }
+      else { setTexto(""); toast.success("Enviado."); }
     } catch { toast.error("Não foi possível enviar agora."); }
     finally { setEnviando(false); refetch(); aoMudar(); }
   };
@@ -129,17 +125,10 @@ function Thread({ conv, aoMudar }: { conv: Conv; aoMudar: () => void }) {
         ))}
         <div ref={fim} />
       </div>
-      {foraJanela ? (
-        <div className="space-y-2 border-t border-border/60 p-3 text-sm">
-          <p className="text-muted-foreground">Passaram mais de 24 horas desde a última mensagem do cliente. O WhatsApp só permite enviar um modelo aprovado.</p>
-          <Button onClick={() => enviar(true)} disabled={enviando}>Enviar modelo de retomada</Button>
-        </div>
-      ) : (
-        <form className="flex gap-2 border-t border-border/60 p-3" onSubmit={(e) => { e.preventDefault(); if (texto.trim()) enviar(); }}>
-          <Textarea rows={2} value={texto} maxLength={4000} placeholder="Responder como equipe (a IA pausa nesta conversa)…" onChange={(e) => setTexto(e.target.value)} disabled={enviando} />
-          <Button type="submit" disabled={enviando || !texto.trim()} aria-label="Enviar"><Send className="h-4 w-4" /></Button>
-        </form>
-      )}
+      <form className="flex gap-2 border-t border-border/60 p-3" onSubmit={(e) => { e.preventDefault(); if (texto.trim()) enviar(); }}>
+        <Textarea rows={2} value={texto} maxLength={4000} placeholder="Responder como equipe (a IA pausa nesta conversa)…" onChange={(e) => setTexto(e.target.value)} disabled={enviando} />
+        <Button type="submit" disabled={enviando || !texto.trim()} aria-label="Enviar"><Send className="h-4 w-4" /></Button>
+      </form>
     </section>
   );
 }

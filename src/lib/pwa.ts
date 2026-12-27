@@ -7,18 +7,11 @@ function contextoBloqueado() {
     !import.meta.env.PROD ||
     window.top !== window.self ||
     new URLSearchParams(location.search).has("sw") ||
-    h.startsWith("id-preview--") ||
-    h.startsWith("preview--") ||
-    h === "lovableproject.com" ||
-    h.endsWith(".lovableproject.com") ||
-    h === "lovableproject-dev.com" ||
-    h.endsWith(".lovableproject-dev.com") ||
-    h === "beta.lovable.dev" ||
-    h.endsWith(".beta.lovable.dev")
+    h === "localhost"
   );
 }
 
-/** Registra o app instalável. Nunca roda dentro da pré-visualização do editor. */
+/** Registra o app instalável. Nunca roda em iframe nem em localhost. */
 export async function registrarServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (contextoBloqueado()) {
     if (typeof navigator !== "undefined" && "serviceWorker" in navigator) {

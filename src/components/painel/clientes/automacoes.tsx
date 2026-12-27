@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Campo } from "@/components/painel/form-dialog";
+import { useEstadoWA } from "@/components/painel/whatsapp-conexao";
 import { supabase } from "@/integrations/supabase/client";
 import { AUTOMACOES, montarTexto, type TipoAutomacao } from "@/lib/automacoes";
 import { formatarTelefone } from "@/lib/telefone";
@@ -37,10 +38,7 @@ export function Automacoes({ barbeariaId, fuso }: { barbeariaId: string; fuso: s
     queryFn: async () => (await supabase.from("automacao_envios").select("id, tipo, telefone, texto, status, erro, created_at")
       .eq("barbearia_id", barbeariaId).order("created_at", { ascending: false }).limit(100)).data ?? [],
   });
-  const { data: modelo } = useQuery({
-    queryKey: ["modelo_mensagem", barbeariaId],
-    queryFn: async () => (await supabase.from("whatsapp_modelos").select("status, motivo").eq("barbearia_id", barbeariaId).eq("nome", "barbrix_mensagem").maybeSingle()).data,
-  });
+  const conectado = useEstadoWA().data?.status === "conectado";
   const [cfg, setCfg] = useState<Config[]>([]);
   const [original, setOriginal] = useState<Config[]>([]);
   const [aberta, setAberta] = useState<TipoAutomacao | null>(null);
@@ -82,22 +80,21 @@ export function Automacoes({ barbeariaId, fuso }: { barbeariaId: string; fuso: s
     return r;
   }, [envios]);
   const historico = (envios ?? []).filter((e) => (fTipo === "todos" || e.tipo === fTipo) && (fStatus === "todos" || GRUPO[e.status] === fStatus));
-  const aprovado = modelo?.status === "APPROVED";
 
   return (
     <div className="space-y-6">
-      <div className={`flex flex-col gap-3 rounded-2xl border p-4 text-sm sm:flex-row sm:items-center sm:justify-between ${aprovado ? "border-success/40 bg-success/10" : "border-warning/40 bg-warning/10"}`}>
+      <div className={`flex flex-col gap-3 rounded-2xl border p-4 text-sm sm:flex-row sm:items-center sm:justify-between ${conectado ? "border-success/40 bg-success/10" : "border-warning/40 bg-warning/10"}`}>
         <div className="flex items-start gap-3">
-          {aprovado ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" /> : <MessageSquareWarning className="mt-0.5 h-5 w-5 shrink-0 text-warning" />}
+          {conectado ? <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" /> : <MessageSquareWarning className="mt-0.5 h-5 w-5 shrink-0 text-warning" />}
           <div>
-            <p className="font-medium">{aprovado ? "WhatsApp pronto para enviar" : modelo ? "Modelo de mensagem aguardando a Meta" : "WhatsApp ainda não conectado"}</p>
+            <p className="font-medium">{conectado ? "WhatsApp pronto para enviar" : "WhatsApp não conectado"}</p>
             <p className="text-xs text-muted-foreground">
-              {aprovado ? "As mensagens ligadas saem automaticamente." : modelo?.status === "REJECTED" ? `Modelo recusado${modelo.motivo ? `: ${modelo.motivo}` : ""}.` : "Enquanto isso, nenhuma mensagem automática é enviada."}
+              {conectado ? "As mensagens ligadas saem automaticamente." : "Enquanto isso, nenhuma mensagem automática é enviada."}
               {" "}Só recebem clientes com consentimento que não responderam PARAR. Horário: {fuso.replace("America/", "")}.
             </p>
           </div>
         </div>
-        {!aprovado && <Button asChild size="sm" variant="outline" className="shrink-0 rounded-full"><Link to="/painel/atendente">Abrir Atendente IA</Link></Button>}
+        {!conectado && <Button asChild size="sm" variant="outline" className="shrink-0 rounded-full"><Link to="/painel/atendente">Abrir Atendente IA</Link></Button>}
       </div>
 
       <div className="grid gap-3 lg:grid-cols-2">
