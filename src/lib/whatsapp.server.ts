@@ -7,10 +7,6 @@ import { textoWA } from "./whatsapp-textos";
 type Admin = Awaited<typeof import("@/integrations/supabase/client.server")>["supabaseAdmin"];
 const admin = async (): Promise<Admin> => (await import("@/integrations/supabase/client.server")).supabaseAdmin;
 
-const AVISO_LGPD =
-  "Olá! Eu sou o assistente virtual da equipe. Você pode pedir para falar com uma pessoa da equipe a qualquer momento.";
-const SO_TEXTO = "Por enquanto eu só consigo ler mensagens de texto. Pode escrever o que precisa? 🙂";
-
 // ---------- cliente do worker ----------
 export interface EstadoWA {
   status: "desconectado" | "conectando" | "qr" | "conectado";
@@ -227,7 +223,7 @@ async function tratarMensagem(barbeariaId: string, m: MsgWA) {
   }
 
   const texto = m.type === "text" ? m.text?.body ?? "" : `[${m.type}]`;
-  const r = await processarTurno({ barbeariaId, canal: "whatsapp", telefone: tel, texto: texto.slice(0, 1000), waMessageId: m.id });
+  const r = await processarTurno({ barbeariaId, canal: "whatsapp", telefone: tel, texto: texto.slice(0, 1000), waMessageId: m.id, naoTexto: m.type !== "text" });
   if (!r.ok) {
     if (r.codigo === "cota" && r.resposta) await enviarWA(barbeariaId, m.from, r.resposta);
     if (r.codigo === "tamanho") await enviarWA(barbeariaId, m.from, "Sua mensagem ficou muito longa. Pode resumir em até 1000 caracteres?");
@@ -235,8 +231,6 @@ async function tratarMensagem(barbeariaId: string, m: MsgWA) {
   }
   if (r.conversaId) await guardarWaId(r.conversaId);
   if (r.status === "humano" && !r.resposta) return; // equipe já foi avisada no handoff; o sino mostra a nova mensagem
-  if (r.nova && r.conversaId) await enviarEGravar(barbeariaId, r.conversaId, m.from, AVISO_LGPD, "ia");
-  if (m.type !== "text" && r.conversaId) { await enviarEGravar(barbeariaId, r.conversaId, m.from, SO_TEXTO, "ia"); return; }
   if (r.resposta && r.conversaId) {
     // a resposta já foi gravada pelo cérebro; envia e anota o id do WhatsApp nela
     const env = await enviarWA(barbeariaId, m.from, r.resposta.slice(0, 4000));

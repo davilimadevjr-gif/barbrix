@@ -19,3 +19,17 @@ export type NomeTexto = keyof typeof TEXTOS_WA;
 export function textoWA(nome: NomeTexto, valores: string[]): string {
   return TEXTOS_WA[nome].replace(/\{\{(\d+)\}\}/g, (_, n: string) => valores[Number(n) - 1] ?? "");
 }
+
+// ---------- Atendente IA ----------
+export const SO_TEXTO = "Por enquanto eu só consigo ler mensagens de texto. Pode escrever o que precisa? 🙂";
+
+// valor que o banco grava sozinho: fala em "barbearia" mesmo em outros segmentos, então não conta como escolha do dono
+const SAUDACAO_DE_FABRICA = "Olá! Sou a atendente virtual da barbearia. Posso marcar seu horário?";
+
+/** Abertura da primeira mensagem de uma conversa: a saudação do painel (ou uma com o nome) e o aviso de que é um atendimento virtual. */
+export function aberturaAtendente(p: { saudacao?: string | null | undefined; nome: string; barbearia: string }) {
+  const escrita = p.saudacao?.trim();
+  const saudacao = escrita && escrita !== SAUDACAO_DE_FABRICA ? escrita : `Olá! Sou ${p.nome}, do atendimento virtual de ${p.barbearia}.`;
+  const aviso = /virtual/i.test(saudacao) ? "Para falar com uma pessoa, é só pedir." : "Sou um atendimento virtual; para falar com uma pessoa, é só pedir.";
+  return `${saudacao}\n${aviso}`;
+}

@@ -44,12 +44,12 @@ try {
   const B = await criar("Barbearia B", "b");
   const tel = "5585911112222";
 
-  // 1. mensagem real gera resposta (aviso LGPD + resposta da IA)
+  // 1. mensagem real gera resposta (abertura e resposta num envio só)
   const id1 = `in${Date.now()}`;
   await receber(A, id1, tel, "Oi, vocês abrem amanhã?");
   const n1 = enviados.length;
-  ok("Mensagem gera resposta", n1 >= 2, `${n1} envio(s)`);
-  ok("Primeira mensagem avisa que é assistente virtual", !!enviados[0]?.texto.includes("assistente virtual"));
+  ok("Mensagem gera resposta", n1 === 1, `${n1} envio(s)`);
+  ok("Primeira mensagem avisa que é assistente virtual", !!enviados[0]?.texto.includes("virtual"));
   // 2. a mesma mensagem não é respondida de novo
   await receber(A, id1, tel, "Oi, vocês abrem amanhã?");
   ok("Reenvio não responde duas vezes", enviados.length === n1);
