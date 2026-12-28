@@ -21,5 +21,6 @@ export async function traduzir(m: WAMessage, telefoneDoLid: (lid: string) => Pro
   if (!c || !type) return null;
   const body = c.conversation ?? c.extendedTextMessage?.text ?? "";
   if (type === "text" && !body.trim()) return null;
-  return { id: m.key.id, from, type, ...(type === "text" ? { text: { body } } : {}) };
+  const segundos = c.audioMessage?.seconds;
+  return { id: m.key.id, from, type, ...(type === "text" ? { text: { body } } : {}), ...(segundos ? { segundos } : {}) };
 }

@@ -2,14 +2,15 @@
 import { mkdir, readdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import makeWASocket, {
-  DisconnectReason, generateMessageIDV2, jidDecode, makeCacheableSignalKeyStore, proto, useMultiFileAuthState, type WASocket,
+  DisconnectReason, downloadMediaMessage, generateMessageIDV2, jidDecode, makeCacheableSignalKeyStore, proto, useMultiFileAuthState, type WASocket,
 } from "baileys";
 import pino from "pino";
 import type { EnvioWA, EstadoWA, MsgWA } from "@/lib/whatsapp.server";
 import { traduzir } from "./traduzir";
 
 export interface Eventos {
-  mensagem(id: string, m: MsgWA): Promise<void>;
+  /** `baixarAudio` só vem em mensagem de voz do cliente; baixa quando chamado. */
+  mensagem(id: string, m: MsgWA, baixarAudio?: () => Promise<Uint8Array>): Promise<void>;
   /** Mensagem enviada pelo dono no próprio celular. */
   respostaPeloCelular(id: string, m: MsgWA): Promise<void>;
   entrega(id: string, mensagemId: string, status: "sent" | "delivered" | "read" | "failed"): Promise<void>;
@@ -108,7 +109,10 @@ export function criarSessoes(raiz: string, ev: Eventos) {
           const t = await traduzir(m, (lid) => sock.signalRepository.lidMapping.getPNForLID(lid));
           if (!t) return;
           s.jids.set(t.from, m.key.remoteJid!);
-          await (m.key.fromMe ? ev.respostaPeloCelular(id, t) : ev.mensagem(id, t));
+          const baixarAudio = t.type === "audio"
+            ? () => downloadMediaMessage(m, "buffer", {}, { logger: log, reuploadRequest: sock.updateMediaMessage })
+            : undefined;
+          await (m.key.fromMe ? ev.respostaPeloCelular(id, t) : ev.mensagem(id, t, baixarAudio));
         });
       }
     });

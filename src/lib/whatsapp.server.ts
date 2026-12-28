@@ -77,6 +77,35 @@ export interface MsgWA {
   id: string; from: string; type: string;
   text?: { body: string };
   context?: { id: string };
+  /** Duração do áudio. */
+  segundos?: number;
+}
+
+export const AUDIO_MAXIMO_S = 120;
+const ouvidos = new Map<string, number[]>(); // freio de custo por contato; vive no processo do worker
+
+/** Transcreve o áudio de um cliente só quando o atendente vai poder usar. "" = segue como mensagem sem texto. */
+export async function ouvirAudio(barbeariaId: string, m: MsgWA, baixar: () => Promise<Uint8Array>): Promise<string> {
+  try {
+    if ((m.segundos ?? 0) > AUDIO_MAXIMO_S) return "";
+    const db = await admin();
+    const [cfg, { data: ia }, { data: liberado }] = await Promise.all([
+      configDa(db, barbeariaId),
+      db.from("ia_config").select("ativo").eq("barbearia_id", barbeariaId).maybeSingle(),
+      db.rpc("recurso_liberado", { _id: barbeariaId, _recurso: "atendente_ia" } as never),
+    ]);
+    if (!cfg?.ativo || !ia?.ativo || !liberado) return "";
+    const chave = `${barbeariaId}:${m.from}`;
+    const agora = Date.now();
+    const recentes = (ouvidos.get(chave) ?? []).filter((t) => agora - t < 10 * 60_000);
+    if (recentes.length >= 10) return "";
+    ouvidos.set(chave, [...recentes, agora]);
+    const { transcreverAudio } = await import("./transcricao.server");
+    return await transcreverAudio(await baixar());
+  } catch (e) {
+    console.error("ouvirAudio", e instanceof Error ? e.message : "erro");
+    return "";
+  }
 }
 
 /** Guarda a mensagem antes de processar (dedupe pela chave única). Devolve null se já existia. */
@@ -222,8 +251,10 @@ async function tratarMensagem(barbeariaId: string, m: MsgWA) {
     return;
   }
 
-  const texto = m.type === "text" ? m.text?.body ?? "" : `[${m.type}]`;
-  const r = await processarTurno({ barbeariaId, canal: "whatsapp", telefone: tel, texto: texto.slice(0, 1000), waMessageId: m.id, naoTexto: m.type !== "text" });
+  // áudio transcrito segue como texto; a marca avisa o dono e o modelo de que pode haver erro de escuta
+  const falado = m.type === "audio" ? m.text?.body : undefined;
+  const texto = falado ? `(áudio) ${falado}` : m.type === "text" ? m.text?.body ?? "" : `[${m.type}]`;
+  const r = await processarTurno({ barbeariaId, canal: "whatsapp", telefone: tel, texto: texto.slice(0, 1000), waMessageId: m.id, naoTexto: m.type !== "text" && !falado });
   if (!r.ok) {
     if (r.codigo === "cota" && r.resposta) await enviarWA(barbeariaId, m.from, r.resposta);
     if (r.codigo === "tamanho") await enviarWA(barbeariaId, m.from, "Sua mensagem ficou muito longa. Pode resumir em até 1000 caracteres?");

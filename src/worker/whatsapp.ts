@@ -2,7 +2,7 @@
 // Uso: bun run worker. Rode UM processo só; a porta ocupada impede o segundo.
 import { createHash, timingSafeEqual } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
-import { aoConectarWA, aoDesconectarWA, atualizarEntrega, guardarMensagem, processarEvento, processarPendentes, respostaPeloCelular, rodarAgendador } from "@/lib/whatsapp.server";
+import { aoConectarWA, aoDesconectarWA, atualizarEntrega, guardarMensagem, ouvirAudio, processarEvento, processarPendentes, respostaPeloCelular, rodarAgendador } from "@/lib/whatsapp.server";
 import { criarSessoes } from "./sessoes";
 
 const segredo = process.env["WHATSAPP_WORKER_SECRET"];
@@ -11,7 +11,11 @@ const porta = Number(process.env["WHATSAPP_WORKER_PORT"] ?? 3100);
 const host = process.env["WHATSAPP_WORKER_HOST"] ?? "127.0.0.1"; // 0.0.0.0 só dentro do Docker
 
 const sessoes = criarSessoes(process.env["WHATSAPP_SESSOES_DIR"] ?? ".whatsapp-sessoes", {
-  async mensagem(id, m) {
+  async mensagem(id, m, baixarAudio) {
+    if (baixarAudio) {
+      const falado = await ouvirAudio(id, m, baixarAudio);
+      if (falado) m = { ...m, text: { body: falado } };
+    }
     let evento: string | null = null;
     // o WhatsApp não reenvia: insiste antes de desistir de gravar
     for (let t = 0; ; t++) {

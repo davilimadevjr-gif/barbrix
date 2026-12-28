@@ -26,5 +26,6 @@ describe("mensagem do Baileys → atendente", () => {
   });
   it("áudio chega sem texto", async () => {
     expect(await traduzir(msg("558599683515@s.whatsapp.net", { audioMessage: {} }), semLid, agora)).toEqual({ id: "ABC", from: "558599683515", type: "audio" });
+    expect(await traduzir(msg("558599683515@s.whatsapp.net", { audioMessage: { seconds: 12 } }), semLid, agora)).toMatchObject({ type: "audio", segundos: 12 });
   });
 });

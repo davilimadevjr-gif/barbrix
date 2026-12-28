@@ -21,7 +21,7 @@ export function textoWA(nome: NomeTexto, valores: string[]): string {
 }
 
 // ---------- Atendente IA ----------
-export const SO_TEXTO = "Por enquanto eu só consigo ler mensagens de texto. Pode escrever o que precisa? 🙂";
+export const SO_TEXTO = "Não consegui entender essa mensagem. Pode escrever o que precisa ou mandar um áudio curto? 🙂";
 
 // valor que o banco grava sozinho: fala em "barbearia" mesmo em outros segmentos, então não conta como escolha do dono
 const SAUDACAO_DE_FABRICA = "Olá! Sou a atendente virtual da barbearia. Posso marcar seu horário?";
