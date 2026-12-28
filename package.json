@@ -12,7 +12,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc -b --noEmit",
-    "test": "vitest run scripts"
+    "test": "bun test scripts"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.12",
