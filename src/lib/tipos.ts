@@ -33,6 +33,8 @@ export interface Barbearia {
   cartao_presente_valores?: number[];
   segmento?: import("./segmentos").Segmento;
   segmento_outro?: string | null;
+  descricao?: string;
+  galeria?: string[];
   modulos?: string[] | null;
 }
 
@@ -43,6 +45,7 @@ export interface Barbeiro {
   foto: string;
   especialidades: string[];
   avaliacao: number;
+  ativo?: boolean;
   horarios: string;
   portfolio: string[];
 }
@@ -55,7 +58,22 @@ export interface Servico {
   duracao: number;
   margem_min?: number;
   preco: number;
+  descricao?: string;
+  ativo?: boolean;
+  online?: boolean;
+  variacoes?: Variacao[];
+  adicionais?: Adicional[];
+  inclui?: string[];
 }
+
+export interface Variacao {
+  id: string;
+  nome: string;
+  duracao: number;
+  preco: number;
+}
+
+export type Adicional = Variacao;
 
 export interface Produto {
   id: string;
@@ -83,6 +101,8 @@ export interface Produto {
 export type StatusAgendamento = "confirmado" | "pendente" | "concluido" | "cancelado" | "falta";
 
 export interface Agendamento {
+  resumo?: string;
+  nota_interna?: string;
   id: string;
   barbearia_id: string;
   cliente: string;
@@ -113,6 +133,9 @@ export interface Cliente {
   optout?: boolean;
   consentimento_em?: string | null;
   foto?: string | null;
+  observacoes?: string;
+  tags?: string[];
+  bloqueado_online?: boolean;
 }
 
 export interface Horario {

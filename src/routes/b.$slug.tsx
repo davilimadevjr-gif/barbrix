@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, Outlet, notFound, useMatchRoute } from "@tanstack/react-router";
 import { CalendarDays, MapPin, Phone, ShoppingBag, Sparkles, UserRound } from "lucide-react";
 import { IconesRedes } from "@/components/redes-sociais";
@@ -7,6 +8,9 @@ import { TenantProvider, useTenant } from "@/lib/tenant";
 import { useCarrinhoLoja } from "@/lib/carrinho-loja";
 import { formatarTelefone } from "@/lib/telefone";
 import { LocalizacaoBarbearia } from "@/components/localizacao-barbearia";
+import { SobreEstabelecimento } from "@/components/publico/sobre-estabelecimento";
+import { AvaliacoesPublicas } from "@/components/publico/vitrine";
+import { situacaoAgora } from "@/lib/horario-funcionamento";
 
 export const Route = createFileRoute("/b/$slug")({
   loader: async ({ params }) => {
@@ -57,8 +61,11 @@ function TenantLayout() {
 }
 
 function Conteudo({ slugRota }: { slugRota: string }) {
-  const { barbearia } = useTenant();
+  const { barbearia, horarios } = useTenant();
   const { catalogo } = Route.useLoaderData();
+  // Calculado só no navegador: a hora do servidor renderizaria um texto diferente.
+  const [situacao, setSituacao] = useState<ReturnType<typeof situacaoAgora>>(null);
+  useEffect(() => setSituacao(situacaoAgora(horarios, barbearia.fuso ?? "America/Fortaleza")), [horarios, barbearia.fuso]);
   const temVantagens = (catalogo.planos ?? []).length > 0 || !!barbearia.cartao_presente_publico || !!barbearia.fidelidade_ativa;
 
   const matchRoute = useMatchRoute();
@@ -94,6 +101,7 @@ function Conteudo({ slugRota }: { slugRota: string }) {
             <LogoBarbearia logo={barbearia.logo} nome={barbearia.nome} className="h-14 w-14 rounded-2xl text-lg" />
             <div className="min-w-0">
               <h1 className="font-display text-xl font-bold tracking-tight">{barbearia.nome}</h1>
+              {situacao && <p className={`mt-0.5 text-xs font-medium ${situacao.aberto ? "text-emerald-700" : "text-muted-foreground"}`}>{situacao.texto}</p>}
               {barbearia.endereco && <p className="mt-1 flex items-start gap-1.5 text-sm text-muted-foreground">
                 <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                 <span className="min-w-0">{barbearia.endereco}</span>
@@ -131,6 +139,8 @@ function Conteudo({ slugRota }: { slugRota: string }) {
       </header>
       <main className={`mx-auto ${naLoja ? "max-w-3xl lg:max-w-6xl" : "max-w-3xl"} px-4 py-8 sm:px-5`}>
         <Outlet />
+        {!!matchRoute({ to: "/b/$slug", params: { slug: slugRota } }) && <SobreEstabelecimento />}
+        {!!matchRoute({ to: "/b/$slug", params: { slug: slugRota } }) && <AvaliacoesPublicas />}
         {mostrarMapa && <LocalizacaoBarbearia barbearia={barbearia} />}
       </main>
       <footer className="border-t border-border/60 pt-8 pb-24 sm:pb-8 text-center text-xs text-muted-foreground">

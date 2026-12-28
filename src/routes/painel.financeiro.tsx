@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { IndicadoresClientes } from "@/components/painel/indicadores-clientes";
 import { GraficoDistribuicao, GraficoEvolucao, GraficoResultado, IndicadoresDashboard } from "@/components/painel/financeiro-dashboard";
 import { despesasPorCategoria } from "@/lib/financeiro-dashboard";
 import { rankingPor } from "@/lib/financeiro-dashboard";
@@ -61,7 +62,7 @@ const BLOCOS = [
   { id: "mais_vendidos_srv", aba: "barbearia", nome: "Serviços mais vendidos" },
   { id: "mapa", aba: "barbearia", nome: "Mapa de calor (dia x hora)" },
   { id: "pagamento", aba: "barbearia", nome: "Formas de pagamento" },
-  { id: "cancelamentos", aba: "barbearia", nome: "Ocupação, cancelamentos e faltas" },
+  { id: "cancelamentos", aba: "barbearia", nome: "Ocupação, clientes, cancelamentos e faltas" },
   { id: "desfechos", aba: "barbearia", nome: "Desfecho dos agendamentos" },
   { id: "loja_kpis", aba: "loja", nome: "Indicadores da loja" },
   { id: "produtos", aba: "loja", nome: "Produtos mais vendidos" },
@@ -236,10 +237,13 @@ function Financeiro() {
       </Caixa>
     ),
     cancelamentos: () => (
+      <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Kpi titulo="Ocupação da agenda" valor={k["ocupacao"] == null ? "—" : `${String(k["ocupacao"]).replace(".", ",")}%`} atual={Number(k["ocupacao"] ?? 0)} anterior={Number(ka["ocupacao"] ?? 0)} />
         <Kpi titulo="Cancelamentos" valor={String(k["cancelamentos"] ?? 0)} atual={Number(k["cancelamentos"] ?? 0)} anterior={Number(ka["cancelamentos"] ?? 0)} inverso />
         <Kpi titulo="Faltas" valor={String(k["faltas"] ?? 0)} atual={Number(k["faltas"] ?? 0)} anterior={Number(ka["faltas"] ?? 0)} inverso />
+      </div>
+      {rel?.dono && <IndicadoresClientes barbeariaId={barbearia.id} inicio={periodo.inicio} fim={periodo.fim} />}
       </div>
     ),
     loja_kpis: () => {

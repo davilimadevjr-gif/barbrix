@@ -11,6 +11,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { brl, hojeISO, type Servico } from "@/lib/tipos";
 import { useTenant } from "@/lib/tenant";
+import { useOpcoesServicos } from "@/lib/opcoes-servicos";
+import { Textarea } from "@/components/ui/textarea";
+import { CamposOpcoes, opcoesDe, salvarOpcoes, type OpcoesForm } from "@/components/painel/servicos/opcoes-form";
+import { CategoriasDialog } from "@/components/painel/servicos/categorias-dialog";
 
 export const Route = createFileRoute("/painel/servicos")({
   head: () => ({
@@ -28,16 +32,24 @@ export const Route = createFileRoute("/painel/servicos")({
 });
 
 function Servicos() {
-  const { servicos, barbeiros, barbeiroServicos, salvarServico, removerServico, definirBarbeirosDoServico, agendamentos, barbearia } =
+  const { servicos, barbeiros, barbeiroServicos, salvarServico, removerServico, definirBarbeirosDoServico, agendamentos, barbearia, recarregar } =
     useTenant();
+  const extras = useOpcoesServicos(barbearia.id, servicos);
+  const [form, setForm] = useState<OpcoesForm>({ variacoes: [], adicionais: [], inclui: [] });
+  const [categoriasAberto, setCategoriasAberto] = useState(false);
   const [busca, setBusca] = useState("");
   const [cat, setCat] = useState<string | null>(null);
   const [duplicando, setDuplicando] = useState(false);
-  const categorias = useMemo(() => categoriasDe(servicos), [servicos]);
+  // Na ordem definida em "Categorias".
+  const categorias = useMemo(() => {
+    const ordem = [...new Set(extras.servicos.map((s) => s.categoria.trim()).filter(Boolean))];
+    return ordem.length ? ordem : categoriasDe(servicos);
+  }, [servicos, extras.servicos]);
   const met = useMemo(() => metricasServicos(agendamentos, hojeISO(barbearia.fuso)), [agendamentos, barbearia.fuso]);
   const norm = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const filtrados = servicos.filter((s) => (!cat || s.categoria.trim() === cat) && norm(s.nome).includes(norm(busca.trim())));
-  const grupos = [...new Set(filtrados.map((s) => s.categoria.trim() || "Sem categoria"))].sort((a, b) => a.localeCompare(b, "pt-BR"))
+  const posicao = (g: string) => (categorias.indexOf(g) + 1 || categorias.length + 1);
+  const grupos = [...new Set(filtrados.map((s) => s.categoria.trim() || "Sem categoria"))].sort((a, b) => posicao(a) - posicao(b))
     .map((g) => ({ g, lista: filtrados.filter((s) => (s.categoria.trim() || "Sem categoria") === g).sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR")) }));
   const precoMedio = servicos.length ? servicos.reduce((t, s) => t + Number(s.preco), 0) / servicos.length : 0;
   const duracaoMedia = servicos.length ? Math.round(servicos.reduce((t, s) => t + s.duracao, 0) / servicos.length) : 0;
@@ -47,7 +59,10 @@ function Servicos() {
     if (duplicando) return;
     setDuplicando(true);
     try {
-      const id = await salvarServico({ nome: nomeCopia(s.nome, servicos.map((x) => x.nome)), categoria: s.categoria, duracao: s.duracao, margem_min: s.margem_min ?? 0, preco: s.preco });
+      const id = await salvarServico({ nome: nomeCopia(s.nome, servicos.map((x) => x.nome)), categoria: s.categoria, duracao: s.duracao, margem_min: s.margem_min ?? 0, preco: s.preco, descricao: s.descricao ?? "", ativo: s.ativo ?? true, online: s.online ?? true });
+      const copia = opcoesDe(s.id, extras.opcoes);
+      await salvarOpcoes(id, { ...copia, variacoes: copia.variacoes.map((v) => ({ ...v, id: null })) });
+      extras.recarregar();
       await definirBarbeirosDoServico(id, barbeiroServicos.filter((v) => v.servico_id === s.id).map((v) => ({ barbeiro_id: v.barbeiro_id, preco: v.preco ?? null })));
       toast.success("Serviço duplicado");
     } catch { toast.error("Não foi possível duplicar"); } finally { setDuplicando(false); }
@@ -59,6 +74,7 @@ function Servicos() {
 
   const abrir = (s: Servico | null) => {
     setEditando(s);
+    setForm(opcoesDe(s?.id ?? null, extras.opcoes));
     // Serviço novo: todos os barbeiros marcados por padrão.
     setVinculos(
       Object.fromEntries(
@@ -78,9 +94,14 @@ function Servicos() {
         titulo="Serviços"
         sub={`${servicos.length} serviços disponíveis para agendamento.`}
         acao={
-          <Button className="rounded-full" onClick={() => abrir(null)}>
-            <Plus className="mr-1.5 h-4 w-4" /> Novo serviço
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" className="rounded-full" disabled={!extras.pronto || !categorias.length} onClick={() => setCategoriasAberto(true)}>
+              Categorias
+            </Button>
+            <Button className="rounded-full" disabled={!extras.pronto} onClick={() => abrir(null)}>
+              <Plus className="mr-1.5 h-4 w-4" /> Novo serviço
+            </Button>
+          </div>
         }
       />
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -114,6 +135,7 @@ function Servicos() {
         )}
       </div>
 
+      {extras.erro && <p className="mb-4 text-sm text-destructive">Não foi possível carregar variações e adicionais. Recarregue a página.</p>}
       <div className="space-y-6">
         {grupos.map(({ g, lista }) => (
           <section key={g}>
@@ -130,9 +152,16 @@ function Servicos() {
                         <div className="flex flex-wrap items-center gap-2">
                           <p className="font-display font-semibold">{s.nome}</p>
                           {s.categoria.trim() && <Badge variant="secondary">{s.categoria}</Badge>}
+                          {s.ativo === false ? <Badge variant="outline">Inativo</Badge> : s.online === false && <Badge variant="outline">Só no balcão</Badge>}
+                          {extras.opcoes.combos.some((c) => c.combo_id === s.id) && <Badge variant="outline">Combo</Badge>}
                         </div>
                         <p className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
                           <Clock className="h-3.5 w-3.5 shrink-0" /> {s.duracao} min{s.margem_min ? ` + ${s.margem_min} min de limpeza` : ""}
+                          {(() => {
+                            const n = extras.opcoes.variacoes.filter((v) => v.servico_id === s.id).length;
+                            const a = extras.opcoes.ligacoes.filter((l) => l.servico_id === s.id).length;
+                            return `${n ? ` · ${n} variação(ões)` : ""}${a ? ` · ${a} adicional(is)` : ""}`;
+                          })()}
                         </p>
                       </div>
                       <p className="font-display text-lg font-bold">{brl(s.preco)}</p>
@@ -156,8 +185,8 @@ function Servicos() {
                         Últimos 30 dias: <span className="font-medium text-foreground">{m?.qtd ?? 0} agend.</span> · <span className="font-medium text-foreground">{brl(m?.receita ?? 0)}</span>
                       </p>
                       <div className="flex gap-1">
-                        <Button size="icon" variant="ghost" aria-label="Duplicar" title="Duplicar" disabled={duplicando} onClick={() => duplicar(s)}><Copy className="h-4 w-4" /></Button>
-                        <Button size="icon" variant="ghost" aria-label="Editar" title="Editar" onClick={() => abrir(s)}><Pencil className="h-4 w-4" /></Button>
+                        <Button size="icon" variant="ghost" aria-label="Duplicar" title="Duplicar" disabled={duplicando || !extras.pronto} onClick={() => duplicar(s)}><Copy className="h-4 w-4" /></Button>
+                        <Button size="icon" variant="ghost" aria-label="Editar" title="Editar" disabled={!extras.pronto} onClick={() => abrir(s)}><Pencil className="h-4 w-4" /></Button>
                         <Button size="icon" variant="ghost" aria-label="Excluir" title="Excluir" onClick={() => setExcluir(s)}><Trash2 className="h-4 w-4" /></Button>
                       </div>
                     </div>
@@ -188,7 +217,12 @@ function Servicos() {
               duracao: Math.max(5, Number(f.get("duracao") ?? 30)),
               margem_min: Math.max(0, Number(f.get("margem") ?? 0)),
               preco: Number(f.get("preco") ?? 0),
+              descricao: String(f.get("descricao") ?? "").trim(),
+              ativo: f.get("ativo") === "on",
+              online: f.get("online") === "on",
             });
+            await salvarOpcoes(id, form);
+            extras.recarregar();
             await definirBarbeirosDoServico(
               id,
               Object.entries(vinculos)
@@ -212,6 +246,13 @@ function Servicos() {
           <Input name="categoria" list="categorias-servico" defaultValue={editando?.categoria ?? categorias[0] ?? "Cabelo"} />
           <datalist id="categorias-servico">{categorias.map((c) => <option key={c} value={c} />)}</datalist>
         </Campo>
+        <Campo label="Descrição (aparece na página de reserva)">
+          <Textarea name="descricao" maxLength={600} defaultValue={editando?.descricao} />
+        </Campo>
+        <div className="flex flex-wrap gap-4 text-sm">
+          <label className="flex items-center gap-2"><input type="checkbox" name="ativo" defaultChecked={editando?.ativo ?? true} /> Ativo</label>
+          <label className="flex items-center gap-2"><input type="checkbox" name="online" defaultChecked={editando?.online ?? true} /> Disponível na reserva online</label>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <Campo label="Duração (min)">
             <Input name="duracao" type="number" min="5" step="5" defaultValue={editando?.duracao ?? 40} />
@@ -255,7 +296,16 @@ function Servicos() {
             })}
           </div>
         </div>
+        <CamposOpcoes barbeariaId={barbearia.id} servicoId={editando?.id ?? null} servicos={servicos} opcoes={extras.opcoes} valor={form} onChange={setForm} recarregar={extras.recarregar} />
       </FormDialog>
+
+      <CategoriasDialog
+        aberto={categoriasAberto}
+        onFechar={() => setCategoriasAberto(false)}
+        barbeariaId={barbearia.id}
+        categorias={categorias}
+        onSalvo={async () => { await recarregar(); await extras.recarregar(); }}
+      />
 
       <ConfirmDialog
         open={!!excluir}

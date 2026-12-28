@@ -14,6 +14,7 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as BarbeariasRouteImport } from './routes/barbearias'
 import { Route as ClinicasDeEsteticaRouteImport } from './routes/clinicas-de-estetica'
+import { Route as EquipeRouteImport } from './routes/equipe'
 import { Route as InstalarRouteImport } from './routes/instalar'
 import { Route as ManicuresRouteImport } from './routes/manicures'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -28,6 +29,7 @@ import { Route as PainelIndexRouteImport } from './routes/painel.index'
 import { Route as PainelAgendaRouteImport } from './routes/painel.agenda'
 import { Route as PainelAssinaturaRouteImport } from './routes/painel.assinatura'
 import { Route as PainelAtendenteRouteImport } from './routes/painel.atendente'
+import { Route as PainelCaixaRouteImport } from './routes/painel.caixa'
 import { Route as PainelClientesRouteImport } from './routes/painel.clientes'
 import { Route as PainelClubeRouteImport } from './routes/painel.clube'
 import { Route as PainelComissoesRouteImport } from './routes/painel.comissoes'
@@ -35,6 +37,8 @@ import { Route as PainelConversasRouteImport } from './routes/painel.conversas'
 import { Route as PainelEquipeRouteImport } from './routes/painel.equipe'
 import { Route as PainelFinanceiroRouteImport } from './routes/painel.financeiro'
 import { Route as PainelHorariosRouteImport } from './routes/painel.horarios'
+import { Route as PainelIntegracoesRouteImport } from './routes/painel.integracoes'
+import { Route as PainelMarketingRouteImport } from './routes/painel.marketing'
 import { Route as PainelPersonalizacaoRouteImport } from './routes/painel.personalizacao'
 import { Route as PainelProdutosRouteImport } from './routes/painel.produtos'
 import { Route as PainelServicosRouteImport } from './routes/painel.servicos'
@@ -47,6 +51,7 @@ import { Route as PainelClubeAssinaturasRouteImport } from './routes/painel.club
 import { Route as PainelClubeFidelidadeRouteImport } from './routes/painel.clube.fidelidade'
 import { Route as PainelClubePacotesRouteImport } from './routes/painel.clube.pacotes'
 import { Route as PainelClubePresenteRouteImport } from './routes/painel.clube.presente'
+import { Route as ApiPublicAgendaTokenRouteImport } from './routes/api/public/agenda.$token'
 import { Route as ApiPublicIcsTokenRouteImport } from './routes/api/public/ics.$token'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as BSlugProdutoProdutoIdRouteImport } from './routes/b.$slug.produto.$produtoId'
@@ -74,6 +79,11 @@ const BarbeariasRoute = BarbeariasRouteImport.update({
 const ClinicasDeEsteticaRoute = ClinicasDeEsteticaRouteImport.update({
   id: '/clinicas-de-estetica',
   path: '/clinicas-de-estetica',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EquipeRoute = EquipeRouteImport.update({
+  id: '/equipe',
+  path: '/equipe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const InstalarRoute = InstalarRouteImport.update({
@@ -146,6 +156,11 @@ const PainelAtendenteRoute = PainelAtendenteRouteImport.update({
   path: '/atendente',
   getParentRoute: () => PainelRoute,
 } as any)
+const PainelCaixaRoute = PainelCaixaRouteImport.update({
+  id: '/caixa',
+  path: '/caixa',
+  getParentRoute: () => PainelRoute,
+} as any)
 const PainelClientesRoute = PainelClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
@@ -179,6 +194,16 @@ const PainelFinanceiroRoute = PainelFinanceiroRouteImport.update({
 const PainelHorariosRoute = PainelHorariosRouteImport.update({
   id: '/horarios',
   path: '/horarios',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelIntegracoesRoute = PainelIntegracoesRouteImport.update({
+  id: '/integracoes',
+  path: '/integracoes',
+  getParentRoute: () => PainelRoute,
+} as any)
+const PainelMarketingRoute = PainelMarketingRouteImport.update({
+  id: '/marketing',
+  path: '/marketing',
   getParentRoute: () => PainelRoute,
 } as any)
 const PainelPersonalizacaoRoute = PainelPersonalizacaoRouteImport.update({
@@ -241,6 +266,11 @@ const PainelClubePresenteRoute = PainelClubePresenteRouteImport.update({
   path: '/presente',
   getParentRoute: () => PainelClubeRoute,
 } as any)
+const ApiPublicAgendaTokenRoute = ApiPublicAgendaTokenRouteImport.update({
+  id: '/api/public/agenda/$token',
+  path: '/api/public/agenda/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicIcsTokenRoute = ApiPublicIcsTokenRouteImport.update({
   id: '/api/public/ics/$token',
   path: '/api/public/ics/$token',
@@ -264,6 +294,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/barbearias': typeof BarbeariasRoute
   '/clinicas-de-estetica': typeof ClinicasDeEsteticaRoute
+  '/equipe': typeof EquipeRoute
   '/instalar': typeof InstalarRoute
   '/manicures': typeof ManicuresRoute
   '/onboarding': typeof OnboardingRoute
@@ -277,6 +308,7 @@ export interface FileRoutesByFullPath {
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/atendente': typeof PainelAtendenteRoute
+  '/painel/caixa': typeof PainelCaixaRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/clube': typeof PainelClubeRouteWithChildren
   '/painel/comissoes': typeof PainelComissoesRoute
@@ -284,6 +316,8 @@ export interface FileRoutesByFullPath {
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/financeiro': typeof PainelFinanceiroRoute
   '/painel/horarios': typeof PainelHorariosRoute
+  '/painel/integracoes': typeof PainelIntegracoesRoute
+  '/painel/marketing': typeof PainelMarketingRoute
   '/painel/personalizacao': typeof PainelPersonalizacaoRoute
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
@@ -297,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/painel/clube/presente': typeof PainelClubePresenteRoute
   '/b/$slug/': typeof BSlugIndexRoute
   '/painel/clube/': typeof PainelClubeIndexRoute
+  '/api/public/agenda/$token': typeof ApiPublicAgendaTokenRoute
   '/api/public/ics/$token': typeof ApiPublicIcsTokenRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/b/$slug/produto/$produtoId': typeof BSlugProdutoProdutoIdRoute
@@ -307,6 +342,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/barbearias': typeof BarbeariasRoute
   '/clinicas-de-estetica': typeof ClinicasDeEsteticaRoute
+  '/equipe': typeof EquipeRoute
   '/instalar': typeof InstalarRoute
   '/manicures': typeof ManicuresRoute
   '/onboarding': typeof OnboardingRoute
@@ -318,12 +354,15 @@ export interface FileRoutesByTo {
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/atendente': typeof PainelAtendenteRoute
+  '/painel/caixa': typeof PainelCaixaRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/comissoes': typeof PainelComissoesRoute
   '/painel/conversas': typeof PainelConversasRoute
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/financeiro': typeof PainelFinanceiroRoute
   '/painel/horarios': typeof PainelHorariosRoute
+  '/painel/integracoes': typeof PainelIntegracoesRoute
+  '/painel/marketing': typeof PainelMarketingRoute
   '/painel/personalizacao': typeof PainelPersonalizacaoRoute
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
@@ -337,6 +376,7 @@ export interface FileRoutesByTo {
   '/painel/clube/presente': typeof PainelClubePresenteRoute
   '/b/$slug': typeof BSlugIndexRoute
   '/painel/clube': typeof PainelClubeIndexRoute
+  '/api/public/agenda/$token': typeof ApiPublicAgendaTokenRoute
   '/api/public/ics/$token': typeof ApiPublicIcsTokenRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/b/$slug/produto/$produtoId': typeof BSlugProdutoProdutoIdRoute
@@ -348,6 +388,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/barbearias': typeof BarbeariasRoute
   '/clinicas-de-estetica': typeof ClinicasDeEsteticaRoute
+  '/equipe': typeof EquipeRoute
   '/instalar': typeof InstalarRoute
   '/manicures': typeof ManicuresRoute
   '/onboarding': typeof OnboardingRoute
@@ -361,6 +402,7 @@ export interface FileRoutesById {
   '/painel/agenda': typeof PainelAgendaRoute
   '/painel/assinatura': typeof PainelAssinaturaRoute
   '/painel/atendente': typeof PainelAtendenteRoute
+  '/painel/caixa': typeof PainelCaixaRoute
   '/painel/clientes': typeof PainelClientesRoute
   '/painel/clube': typeof PainelClubeRouteWithChildren
   '/painel/comissoes': typeof PainelComissoesRoute
@@ -368,6 +410,8 @@ export interface FileRoutesById {
   '/painel/equipe': typeof PainelEquipeRoute
   '/painel/financeiro': typeof PainelFinanceiroRoute
   '/painel/horarios': typeof PainelHorariosRoute
+  '/painel/integracoes': typeof PainelIntegracoesRoute
+  '/painel/marketing': typeof PainelMarketingRoute
   '/painel/personalizacao': typeof PainelPersonalizacaoRoute
   '/painel/produtos': typeof PainelProdutosRoute
   '/painel/servicos': typeof PainelServicosRoute
@@ -381,6 +425,7 @@ export interface FileRoutesById {
   '/painel/clube/presente': typeof PainelClubePresenteRoute
   '/b/$slug/': typeof BSlugIndexRoute
   '/painel/clube/': typeof PainelClubeIndexRoute
+  '/api/public/agenda/$token': typeof ApiPublicAgendaTokenRoute
   '/api/public/ics/$token': typeof ApiPublicIcsTokenRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/b/$slug/produto/$produtoId': typeof BSlugProdutoProdutoIdRoute
@@ -393,6 +438,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/barbearias'
     | '/clinicas-de-estetica'
+    | '/equipe'
     | '/instalar'
     | '/manicures'
     | '/onboarding'
@@ -406,6 +452,7 @@ export interface FileRouteTypes {
     | '/painel/agenda'
     | '/painel/assinatura'
     | '/painel/atendente'
+    | '/painel/caixa'
     | '/painel/clientes'
     | '/painel/clube'
     | '/painel/comissoes'
@@ -413,6 +460,8 @@ export interface FileRouteTypes {
     | '/painel/equipe'
     | '/painel/financeiro'
     | '/painel/horarios'
+    | '/painel/integracoes'
+    | '/painel/marketing'
     | '/painel/personalizacao'
     | '/painel/produtos'
     | '/painel/servicos'
@@ -426,6 +475,7 @@ export interface FileRouteTypes {
     | '/painel/clube/presente'
     | '/b/$slug/'
     | '/painel/clube/'
+    | '/api/public/agenda/$token'
     | '/api/public/ics/$token'
     | '/api/public/payments/webhook'
     | '/b/$slug/produto/$produtoId'
@@ -436,6 +486,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/barbearias'
     | '/clinicas-de-estetica'
+    | '/equipe'
     | '/instalar'
     | '/manicures'
     | '/onboarding'
@@ -447,12 +498,15 @@ export interface FileRouteTypes {
     | '/painel/agenda'
     | '/painel/assinatura'
     | '/painel/atendente'
+    | '/painel/caixa'
     | '/painel/clientes'
     | '/painel/comissoes'
     | '/painel/conversas'
     | '/painel/equipe'
     | '/painel/financeiro'
     | '/painel/horarios'
+    | '/painel/integracoes'
+    | '/painel/marketing'
     | '/painel/personalizacao'
     | '/painel/produtos'
     | '/painel/servicos'
@@ -466,6 +520,7 @@ export interface FileRouteTypes {
     | '/painel/clube/presente'
     | '/b/$slug'
     | '/painel/clube'
+    | '/api/public/agenda/$token'
     | '/api/public/ics/$token'
     | '/api/public/payments/webhook'
     | '/b/$slug/produto/$produtoId'
@@ -476,6 +531,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/barbearias'
     | '/clinicas-de-estetica'
+    | '/equipe'
     | '/instalar'
     | '/manicures'
     | '/onboarding'
@@ -489,6 +545,7 @@ export interface FileRouteTypes {
     | '/painel/agenda'
     | '/painel/assinatura'
     | '/painel/atendente'
+    | '/painel/caixa'
     | '/painel/clientes'
     | '/painel/clube'
     | '/painel/comissoes'
@@ -496,6 +553,8 @@ export interface FileRouteTypes {
     | '/painel/equipe'
     | '/painel/financeiro'
     | '/painel/horarios'
+    | '/painel/integracoes'
+    | '/painel/marketing'
     | '/painel/personalizacao'
     | '/painel/produtos'
     | '/painel/servicos'
@@ -509,6 +568,7 @@ export interface FileRouteTypes {
     | '/painel/clube/presente'
     | '/b/$slug/'
     | '/painel/clube/'
+    | '/api/public/agenda/$token'
     | '/api/public/ics/$token'
     | '/api/public/payments/webhook'
     | '/b/$slug/produto/$produtoId'
@@ -520,6 +580,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   BarbeariasRoute: typeof BarbeariasRoute
   ClinicasDeEsteticaRoute: typeof ClinicasDeEsteticaRoute
+  EquipeRoute: typeof EquipeRoute
   InstalarRoute: typeof InstalarRoute
   ManicuresRoute: typeof ManicuresRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -530,6 +591,7 @@ export interface RootRouteChildren {
   TermosRoute: typeof TermosRoute
   AgendamentoTokenRoute: typeof AgendamentoTokenRoute
   BSlugRoute: typeof BSlugRouteWithChildren
+  ApiPublicAgendaTokenRoute: typeof ApiPublicAgendaTokenRoute
   ApiPublicIcsTokenRoute: typeof ApiPublicIcsTokenRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
@@ -569,6 +631,13 @@ declare module '@tanstack/react-router' {
       path: '/clinicas-de-estetica'
       fullPath: '/clinicas-de-estetica'
       preLoaderRoute: typeof ClinicasDeEsteticaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/equipe': {
+      id: '/equipe'
+      path: '/equipe'
+      fullPath: '/equipe'
+      preLoaderRoute: typeof EquipeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/instalar': {
@@ -669,6 +738,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelAtendenteRouteImport
       parentRoute: typeof PainelRoute
     }
+    '/painel/caixa': {
+      id: '/painel/caixa'
+      path: '/caixa'
+      fullPath: '/painel/caixa'
+      preLoaderRoute: typeof PainelCaixaRouteImport
+      parentRoute: typeof PainelRoute
+    }
     '/painel/clientes': {
       id: '/painel/clientes'
       path: '/clientes'
@@ -716,6 +792,20 @@ declare module '@tanstack/react-router' {
       path: '/horarios'
       fullPath: '/painel/horarios'
       preLoaderRoute: typeof PainelHorariosRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/integracoes': {
+      id: '/painel/integracoes'
+      path: '/integracoes'
+      fullPath: '/painel/integracoes'
+      preLoaderRoute: typeof PainelIntegracoesRouteImport
+      parentRoute: typeof PainelRoute
+    }
+    '/painel/marketing': {
+      id: '/painel/marketing'
+      path: '/marketing'
+      fullPath: '/painel/marketing'
+      preLoaderRoute: typeof PainelMarketingRouteImport
       parentRoute: typeof PainelRoute
     }
     '/painel/personalizacao': {
@@ -802,6 +892,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PainelClubePresenteRouteImport
       parentRoute: typeof PainelClubeRoute
     }
+    '/api/public/agenda/$token': {
+      id: '/api/public/agenda/$token'
+      path: '/api/public/agenda/$token'
+      fullPath: '/api/public/agenda/$token'
+      preLoaderRoute: typeof ApiPublicAgendaTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/ics/$token': {
       id: '/api/public/ics/$token'
       path: '/api/public/ics/$token'
@@ -850,6 +947,7 @@ interface PainelRouteChildren {
   PainelAgendaRoute: typeof PainelAgendaRoute
   PainelAssinaturaRoute: typeof PainelAssinaturaRoute
   PainelAtendenteRoute: typeof PainelAtendenteRoute
+  PainelCaixaRoute: typeof PainelCaixaRoute
   PainelClientesRoute: typeof PainelClientesRoute
   PainelClubeRoute: typeof PainelClubeRouteWithChildren
   PainelComissoesRoute: typeof PainelComissoesRoute
@@ -857,6 +955,8 @@ interface PainelRouteChildren {
   PainelEquipeRoute: typeof PainelEquipeRoute
   PainelFinanceiroRoute: typeof PainelFinanceiroRoute
   PainelHorariosRoute: typeof PainelHorariosRoute
+  PainelIntegracoesRoute: typeof PainelIntegracoesRoute
+  PainelMarketingRoute: typeof PainelMarketingRoute
   PainelPersonalizacaoRoute: typeof PainelPersonalizacaoRoute
   PainelProdutosRoute: typeof PainelProdutosRoute
   PainelServicosRoute: typeof PainelServicosRoute
@@ -867,6 +967,7 @@ const PainelRouteChildren: PainelRouteChildren = {
   PainelAgendaRoute: PainelAgendaRoute,
   PainelAssinaturaRoute: PainelAssinaturaRoute,
   PainelAtendenteRoute: PainelAtendenteRoute,
+  PainelCaixaRoute: PainelCaixaRoute,
   PainelClientesRoute: PainelClientesRoute,
   PainelClubeRoute: PainelClubeRouteWithChildren,
   PainelComissoesRoute: PainelComissoesRoute,
@@ -874,6 +975,8 @@ const PainelRouteChildren: PainelRouteChildren = {
   PainelEquipeRoute: PainelEquipeRoute,
   PainelFinanceiroRoute: PainelFinanceiroRoute,
   PainelHorariosRoute: PainelHorariosRoute,
+  PainelIntegracoesRoute: PainelIntegracoesRoute,
+  PainelMarketingRoute: PainelMarketingRoute,
   PainelPersonalizacaoRoute: PainelPersonalizacaoRoute,
   PainelProdutosRoute: PainelProdutosRoute,
   PainelServicosRoute: PainelServicosRoute,
@@ -907,6 +1010,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   BarbeariasRoute: BarbeariasRoute,
   ClinicasDeEsteticaRoute: ClinicasDeEsteticaRoute,
+  EquipeRoute: EquipeRoute,
   InstalarRoute: InstalarRoute,
   ManicuresRoute: ManicuresRoute,
   OnboardingRoute: OnboardingRoute,
@@ -917,6 +1021,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermosRoute: TermosRoute,
   AgendamentoTokenRoute: AgendamentoTokenRoute,
   BSlugRoute: BSlugRouteWithChildren,
+  ApiPublicAgendaTokenRoute: ApiPublicAgendaTokenRoute,
   ApiPublicIcsTokenRoute: ApiPublicIcsTokenRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }

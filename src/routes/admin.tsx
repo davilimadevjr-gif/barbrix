@@ -8,6 +8,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ClienteDialogo } from "@/components/admin/cliente-dialogo";
 import { ProvedorIA } from "@/components/admin/provedor-ia";
+import { Metricas, Planos, Registros } from "@/components/admin/visao-geral";
 import { Usuarios } from "@/components/admin/usuarios";
 import { supabase } from "@/integrations/supabase/client";
 import { abrirPainelDoCliente, erroAdm, rpcAdm as rpc } from "@/lib/adm";
@@ -129,7 +130,10 @@ function Painel({ meuId }: { meuId: string }) {
         </div>
 
         <Tabs defaultValue="clientes">
-          <TabsList><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="usuarios">Usuários</TabsTrigger><TabsTrigger value="config">Configurações</TabsTrigger></TabsList>
+          <TabsList className="max-w-full justify-start overflow-x-auto"><TabsTrigger value="clientes">Clientes</TabsTrigger><TabsTrigger value="usuarios">Usuários</TabsTrigger><TabsTrigger value="metricas">Métricas</TabsTrigger><TabsTrigger value="planos">Planos</TabsTrigger><TabsTrigger value="registro">Registro</TabsTrigger><TabsTrigger value="config">Configurações</TabsTrigger></TabsList>
+          <TabsContent value="metricas" className="mt-5"><Metricas /></TabsContent>
+          <TabsContent value="planos" className="mt-5"><Planos /></TabsContent>
+          <TabsContent value="registro" className="mt-5"><Registros /></TabsContent>
           <TabsContent value="usuarios" className="mt-5"><Usuarios meuId={meuId} /></TabsContent>
           <TabsContent value="config" className="mt-5 space-y-6">
             <ProvedorIA />

@@ -2,9 +2,11 @@ import { FotoClientePublica } from "@/components/foto-cliente-publica";
 import { guardarTokenCliente } from "@/lib/foto-cliente";
 import { createFileRoute, getRouteApi, Link } from "@tanstack/react-router";
 import { ERRO_TELEFONE, telefoneValido } from "@/lib/telefone";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Cake, Check, CheckCircle2, Clock, Copy, MessageCircle, Sparkles, Star } from "lucide-react";
+import { Cake, CheckCircle2, Copy, MessageCircle, Sparkles, Star } from "lucide-react";
+import { SelecaoServicos } from "@/components/selecao-servicos";
+import { fazTodos, resumoPedido, type ItemPedido } from "@/lib/itens";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -13,6 +15,9 @@ import { Label } from "@/components/ui/label";
 import { agendarPublico, buscarHorariosPublico, salvarAniversarioPublico } from "@/lib/publico.functions";
 import { anivLembrado, lembrarAniv } from "@/lib/aniversario";
 import { CaptchaInvisivel, type CaptchaRef } from "@/components/captcha-invisivel";
+import { ListaEspera } from "@/components/publico/lista-espera";
+import { PromocoesPublicas } from "@/components/publico/vitrine";
+import { previaDesconto } from "@/lib/divulgacao.functions";
 import { brl, dataBR, DIAS_SEMANA, diaDaSemana, diasAPartirDe, hojeISO, prazoTexto } from "@/lib/tipos";
 import { cap, termos } from "@/lib/segmentos";
 import { useTenant } from "@/lib/tenant";
@@ -39,6 +44,7 @@ export const Route = createFileRoute("/b/$slug/")({
       },
     ],
   }),
+  validateSearch: (s: Record<string, unknown>): { servico?: string } => (typeof s["servico"] === "string" ? { servico: s["servico"] } : {}),
   component: Agendar,
 });
 
@@ -53,7 +59,13 @@ function Agendar() {
   );
   const [dia, setDia] = useState(dias[0]!);
   const [barbeiro, setBarbeiro] = useState<string>("qualquer");
-  const [servico, setServico] = useState<string | null>(null);
+  const [itens, setItens] = useState<ItemPedido[]>([]);
+  // "Agendar de novo" chega com ?servico=, e o serviço já vem marcado.
+  useEffect(() => {
+    const pedido = new URLSearchParams(window.location.search).get("servico");
+    if (pedido && servicos.some((s) => s.id === pedido)) setItens((atual) => (atual.length ? atual : [{ servico_id: pedido, adicionais: [] }]));
+  }, [servicos]);
+  const servico = itens[0]?.servico_id ?? null;
   const [produto, setProduto] = useState<string | null>(null);
   const [hora, setHora] = useState<string | null>(null);
   const refServico = useRef<HTMLElement>(null);
@@ -93,20 +105,23 @@ function Agendar() {
     const ids = barbeirosDoServico(id);
     return barbeiro === "qualquer" ? ids.length > 0 : ids.includes(barbeiro);
   };
-  const srvSemBarbeiro = !!servico && !servicoAtendido(servico);
+  const srvSemBarbeiro =
+    itens.length > 0 &&
+    !(barbeiro === "qualquer" ? barbeiros.some((b) => fazTodos(b.id, itens, barbeiroServicos)) : fazTodos(barbeiro, itens, barbeiroServicos));
 
   const {
     data: livresDoDia = [],
     refetch,
     isFetching,
   } = useQuery({
-    queryKey: ["horarios-publicos", barbearia.slug, servico, barbeiro, dia],
+    queryKey: ["horarios-publicos", barbearia.slug, itens, barbeiro, dia],
     enabled: !!servico && !srvSemBarbeiro,
     queryFn: async () => {
       const r = await buscarHorariosPublico({
         data: {
           slug: barbearia.slug,
           servico_id: servico!,
+          itens,
           barbeiro_id: barbeiro === "qualquer" ? null : barbeiro,
           data: dia,
         },
@@ -116,12 +131,21 @@ function Agendar() {
   });
 
   const livres = livresDoDia.length;
-  const srv = servicos.find((s) => s.id === servico);
+  const escolhido = resumoPedido(itens, servicos, barbeiroServicos, barbeiro === "qualquer" ? null : barbeiro);
+  const srv = itens.length ? servicos.find((s) => s.id === servico) : undefined;
   const prd = produtos.find((p) => p.id === produto);
-  const sugeridos = servico
-    ? produtos.filter((p) => p.servicos_relacionados.includes(servico))
-    : [];
-  const total = (srv?.preco ?? 0) + (prd ? Math.max(0, prd.preco - 10) : 0);
+  const sugeridos = produtos.filter((p) => itens.some((i) => p.servicos_relacionados.includes(i.servico_id)));
+  const [cupomDigitado, setCupomDigitado] = useState("");
+  const [cupom, setCupom] = useState("");
+  // Só uma prévia: quem calcula o valor cobrado é o banco, ao confirmar.
+  const { data: previa } = useQuery({
+    queryKey: ["previa-desconto", barbearia.slug, itens, barbeiro, dia, hora, cupom],
+    enabled: !!srv && !!hora,
+    staleTime: 60_000,
+    queryFn: () => previaDesconto({ data: { slug: barbearia.slug, barbeiro_id: barbeiro === "qualquer" ? null : barbeiro, itens, data_hora: `${dia}T${hora}`, cupom } }),
+  });
+  const desconto = previa?.ok ? Number(previa.desconto ?? 0) : 0;
+  const total = escolhido.preco - desconto + (prd ? Math.max(0, prd.preco - 10) : 0);
 
   const confirmar = async () => {
     if (!srv || !hora) return;
@@ -134,6 +158,8 @@ function Agendar() {
           slug: barbearia.slug,
           barbeiro_id: barbeiro === "qualquer" ? null : barbeiro,
           servico_id: srv.id,
+          itens,
+          ...(cupom && previa?.ok ? { cupom } : {}),
           produto_id: prd?.id ?? null,
           data_hora: `${dia}T${hora}`,
           cliente: nome.trim(),
@@ -159,7 +185,7 @@ function Agendar() {
       typeof window !== "undefined" ? `${window.location.origin}/agendamento/${confirmado.token}` : "";
     const prazo = prazoTexto(barbearia.prazo_cancelamento_min ?? 120);
     const quando = `${DIAS_SEMANA[diaDaSemana(confirmado.dia)]}, ${dataBR(confirmado.dia)} às ${confirmado.hora}`;
-    const mensagem = `Meu horário na ${barbearia.nome}: ${quando} (${srv?.nome ?? ""}). Para cancelar ou remarcar (até ${prazo} antes): ${link}`;
+    const mensagem = `Meu horário na ${barbearia.nome}: ${quando} (${escolhido.nome}). Para cancelar ou remarcar (até ${prazo} antes): ${link}`;
     const tel = zap.replace(/\D/g, "");
     const zapCliente = tel.length >= 10 ? (tel.length <= 11 ? `55${tel}` : tel) : "";
     const prof = barbeiros.find((b) => b.id === confirmado.barbeiro);
@@ -169,7 +195,7 @@ function Agendar() {
         nome={nome} dia={confirmado.dia} hora={confirmado.hora} total={confirmado.total} link={link} prazo={prazo}
         mensagem={mensagem} zapCliente={zapCliente} fuso={barbearia.fuso ?? "America/Fortaleza"} slug={barbearia.slug} nomeLoja={barbearia.nome}
         zapLoja={barbearia.whatsapp} endereco={barbearia.localizacao_endereco || barbearia.endereco || null} placeId={barbearia.google_place_id ?? null}
-        servico={srv ? { nome: srv.nome, duracao: srv.duracao } : null} profissionalRotulo={cap(tt.profissional)}
+        servico={srv ? { nome: escolhido.nome, duracao: escolhido.duracao } : null} profissionalRotulo={cap(tt.profissional)}
         profissional={prof ? { nome: prof.nome, foto: prof.foto } : null} produto={prd?.nome ?? null} temLoja={produtos.length > 0}
         mostrarAniv={confirmado.precisaAniv} pularAniv={() => { lembrarAniv(barbearia.slug, "depois"); setConfirmado({ ...confirmado, precisaAniv: false }); }} anivPos={anivPos} setAnivPos={setAnivPos} anivSalvo={anivSalvo}
         salvarAniv={async () => {
@@ -186,6 +212,7 @@ function Agendar() {
 
   return (
     <div className="space-y-8">
+      <PromocoesPublicas />
       <section>
         <Titulo n={1} texto={`Escolha o ${tt.profissional}`} />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -250,30 +277,21 @@ function Agendar() {
           </p>
         )}
         <div className="space-y-3">
-          {servicos.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => {
-                setServico(s.id);
-                setHora(null);
-                irPara(sugeridos.length > 0 ? refCombo : refDia);
-              }}
-              className={`flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-colors ${
-                servico === s.id ? "border-brand bg-brand-soft ring-1 ring-brand" : "border-border bg-card"
-              } ${servicoAtendido(s.id) ? "" : "opacity-60"}`}
-            >
-              <div className="min-w-0 flex-1">
-                <p className="font-medium">{s.nome}</p>
-                <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Clock className="h-3 w-3" /> {s.duracao} min · {s.categoria}
-                  {!servicoAtendido(s.id) &&
-                    (barbeiro === "qualquer" ? " · sem profissional no momento" : " · este profissional não faz")}
-                </p>
-              </div>
-              <span className="font-display font-semibold">{brl(s.preco)}</span>
-              {servico === s.id && <Check className="h-4 w-4" />}
-            </button>
-          ))}
+          {servicos.length > 1 && <p className="text-sm text-muted-foreground">Você pode escolher mais de um.</p>}
+          <SelecaoServicos
+            servicos={servicos}
+            itens={itens}
+            onChange={(novos) => {
+              setItens(novos);
+              setHora(null);
+            }}
+            indisponivel={(id) => (servicoAtendido(id) ? null : barbeiro === "qualquer" ? "sem profissional no momento" : "este profissional não faz")}
+          />
+          {itens.length > 0 && (
+            <Button variant="brand" className="w-full" onClick={() => irPara(sugeridos.length > 0 ? refCombo : refDia)}>
+              Escolher horário · {escolhido.duracao} min · {brl(escolhido.preco)}
+            </Button>
+          )}
           {(() => {
             const p = servico ? (catalogo.planos ?? []).find((pl) => pl.servicos.some((x) => x.servico_id === servico)) : null;
             return p ? (
@@ -357,15 +375,17 @@ function Agendar() {
         ) : srvSemBarbeiro ? (
           <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             {barbeiro === "qualquer"
-              ? "Este serviço está sem profissional disponível no momento. Escolha outro serviço ou fale com o estabelecimento pelo WhatsApp."
-              : "Este profissional não faz este serviço. Escolha \"Qualquer disponível\" ou outro profissional."}
+              ? "Nenhum profissional faz tudo o que você escolheu. Troque os serviços ou fale com o estabelecimento pelo WhatsApp."
+              : "Este profissional não faz tudo o que você escolheu. Escolha \"Qualquer disponível\" ou outro profissional."}
           </p>
         ) : isFetching && livresDoDia.length === 0 ? (
           <p className="p-6 text-center text-sm text-muted-foreground">Buscando horários…</p>
         ) : livresDoDia.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
+          <div className="rounded-2xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
             Nenhum horário livre neste dia. Escolha outra data.
-          </p>
+            <br />
+            {servico && <ListaEspera key={`${dia}-${servico}`} slug={barbearia.slug} servicoId={servico} barbeiroId={barbeiro === "qualquer" ? null : barbeiro} data={dia} siteKey={catalogo.captchaSiteKey} />}
+          </div>
         ) : (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
             {livresDoDia.map((h) => (
@@ -386,7 +406,8 @@ function Agendar() {
       <section ref={refResumo} className="scroll-mt-20 rounded-3xl border border-border bg-card p-6 transition-shadow shadow-[var(--shadow-soft)]">
         <h2 className="font-display text-lg font-semibold">Resumo</h2>
         <div className="mt-4 space-y-2 text-sm">
-          <Linha k="Serviço" v={srv ? `${srv.nome} · ${brl(srv.preco)}` : "Selecione"} />
+          <Linha k={itens.length > 1 ? "Serviços" : "Serviço"} v={srv ? `${escolhido.nome} · ${brl(escolhido.preco)}` : "Selecione"} />
+          {srv && <Linha k="Duração" v={`${escolhido.duracao} min`} />}
           <Linha
             k={cap(tt.profissional)}
             v={
@@ -397,11 +418,18 @@ function Agendar() {
           />
           <Linha k="Horário" v={hora ? `${dataBR(dia)} · ${hora}` : "Selecione"} />
           {prd && <Linha k="Produto" v={`${prd.nome} · ${brl(Math.max(0, prd.preco - 10))}`} />}
+          {desconto > 0 && <Linha k={previa?.ok && previa.nome ? previa.nome : "Desconto"} v={`- ${brl(desconto)}`} />}
           <div className="flex justify-between border-t border-border pt-3 font-display text-lg font-bold">
             <span>Total</span>
             <span>{brl(total)}</span>
           </div>
         </div>
+        <div className="mt-4 flex gap-2">
+          <Input aria-label="Cupom de desconto" placeholder="Cupom (se tiver)" maxLength={20} className="min-h-11 uppercase placeholder:normal-case" value={cupomDigitado} onChange={(e) => { setCupomDigitado(e.target.value); if (!e.target.value.trim()) setCupom(""); }} />
+          <Button type="button" variant="outline" className="min-h-11 rounded-full" disabled={!cupomDigitado.trim() || !hora} onClick={() => setCupom(cupomDigitado.trim().toUpperCase())}>Aplicar</Button>
+        </div>
+        {cupom && previa && !previa.ok && <p role="alert" className="mt-1.5 text-xs text-destructive">{previa.erro}</p>}
+        {cupom && previa?.ok && previa.nome !== `Cupom ${cupom}` && <p className="mt-1.5 text-xs text-muted-foreground">A promoção em vigor já dá um desconto igual ou maior; o cupom não será usado.</p>}
         <div className="mt-5 grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="ag-nome">Seu nome</Label>

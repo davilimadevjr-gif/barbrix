@@ -5,6 +5,7 @@ import {
   useMemo,
   type ReactNode,
 } from "react";
+import type { ItemPedido } from "@/lib/itens";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { termos } from "./segmentos";
@@ -95,6 +96,7 @@ interface TenantValue {
   criarAgendamento: (dados: {
     barbeiro_id: string | null;
     servico_id: string;
+    itens?: ItemPedido[];
     produto_id?: string | null;
     data_hora: string;
     cliente: string;
@@ -304,6 +306,7 @@ export function TenantProvider({
           _whatsapp: dados.cliente_whatsapp ?? "",
           _encaixe: dados.encaixe ?? false,
           _status: dados.status ?? "confirmado",
+          ...(dados.itens ? { _itens: dados.itens } : {}),
         });
         await recarregar();
         return r;

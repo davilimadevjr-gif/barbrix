@@ -126,6 +126,7 @@ function PaginaAgendamento() {
             fuso={d.barbearia.fuso}
             maxDias={d.barbearia.antecedencia_max_dias}
             servicoId={d.servico.id}
+            agendamentoId={d.id}
             barbeiroId={d.barbeiro.id}
             enviando={enviando}
             onCancelar={() => setRemarcando(false)}
@@ -173,6 +174,7 @@ function Remarcar({
   fuso,
   maxDias,
   servicoId,
+  agendamentoId,
   barbeiroId,
   enviando,
   onCancelar,
@@ -182,6 +184,7 @@ function Remarcar({
   fuso: string;
   maxDias: number;
   servicoId: string;
+  agendamentoId: string;
   barbeiroId: string | null;
   enviando: boolean;
   onCancelar: () => void;
@@ -190,9 +193,9 @@ function Remarcar({
   const dias = useMemo(() => diasAPartirDe(hojeISO(fuso), Math.min(14, maxDias + 1)), [fuso, maxDias]);
   const [dia, setDia] = useState(dias[0]!);
   const { data: horas = [], isFetching } = useQuery({
-    queryKey: ["remarcar", slug, servicoId, barbeiroId, dia],
+    queryKey: ["remarcar", slug, servicoId, barbeiroId, dia, agendamentoId],
     queryFn: async () =>
-      (await buscarHorariosPublico({ data: { slug, servico_id: servicoId, barbeiro_id: barbeiroId, data: dia } }))
+      (await buscarHorariosPublico({ data: { slug, servico_id: servicoId, barbeiro_id: barbeiroId, data: dia, agendamento: agendamentoId } }))
         .horarios.map((h) => h.horario),
   });
   return (

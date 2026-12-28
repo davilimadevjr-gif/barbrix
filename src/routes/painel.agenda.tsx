@@ -20,6 +20,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useGradeDia, useHorariosLivres } from "@/lib/agenda-painel";
+import { useOpcoesServicos } from "@/lib/opcoes-servicos";
+import { resumoPedido, type ItemPedido } from "@/lib/itens";
+import { SelecaoServicos } from "@/components/selecao-servicos";
 import {
   agoraNoFuso,
   brl,
@@ -477,12 +480,19 @@ function NovoAgendamento({
   onFechar: () => void;
   onSalvo: (id: string | undefined, dia: string, profissional: string | undefined) => Promise<void>;
 }) {
-  const { barbearia, barbeiros, servicos, criarAgendamento } = useTenant();
+  const { barbearia, barbeiros, servicos, barbeiroServicos, criarAgendamento } = useTenant();
   const tt = useTermos();
   const [cliente, setCliente] = useState(clienteInicial ?? "");
   const [zap, setZap] = useState(zapInicial ?? "");
   const [barbeiro, setBarbeiro] = useState<string>(barbeiroInicial ?? "qualquer");
-  const [servico, setServico] = useState(servicoInicial ?? servicos[0]?.id ?? "");
+  const extras = useOpcoesServicos(barbearia.id, servicos);
+  const ofertados = extras.servicos.filter((s) => s.ativo !== false);
+  const [itens, setItens] = useState<ItemPedido[]>(() => {
+    const inicial = servicoInicial ?? servicos.find((s) => s.ativo !== false)?.id;
+    return inicial ? [{ servico_id: inicial, variacao_id: null, adicionais: [] }] : [];
+  });
+  const servico = itens[0]?.servico_id ?? "";
+  const escolhido = resumoPedido(itens, ofertados, barbeiroServicos, barbeiro === "qualquer" ? null : barbeiro);
   const [dia, setDia] = useState(diaInicial);
   const [hora, setHora] = useState(horaInicial);
   const [encaixe, setEncaixe] = useState(false);
@@ -495,6 +505,7 @@ function NovoAgendamento({
     barbeiro === "qualquer" ? null : barbeiro,
     dia,
     !encaixe,
+    { itens },
   );
 
   const salvar = async () => {
@@ -508,6 +519,7 @@ function NovoAgendamento({
         cliente_whatsapp: zap,
         barbeiro_id: barbeiro === "qualquer" ? null : barbeiro,
         servico_id: servico,
+        itens,
         data_hora: `${dia}T${hora}`,
         encaixe,
         status: "confirmado",
@@ -574,22 +586,19 @@ function NovoAgendamento({
                 ))}
               </select>
             </Campo>
-            <Campo label="Serviço">
-              <select
-                value={servico}
-                onChange={(e) => {
-                  setServico(e.target.value);
+          </div>
+          <div>
+            <p className="mb-2 text-sm font-medium">Serviços{itens.length > 0 && ` · ${escolhido.duracao} min · ${brl(escolhido.preco)}`}</p>
+            <div className="max-h-72 overflow-y-auto rounded-xl border border-border p-2">
+              <SelecaoServicos
+                servicos={ofertados}
+                itens={itens}
+                onChange={(novos) => {
+                  setItens(novos);
                   if (!encaixe) setHora("");
                 }}
-                className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm"
-              >
-                {servicos.map((s) => (
-                  <option key={s.id} value={s.id}>
-                    {s.nome} · {s.duracao} min · {brl(s.preco)}
-                  </option>
-                ))}
-              </select>
-            </Campo>
+              />
+            </div>
           </div>
           <Campo label="Dia">
             <Input type="date" value={dia} onChange={(e) => setDia(e.target.value || diaInicial)} />
@@ -645,7 +654,7 @@ function RemarcarDialog({
   const [dia, setDia] = useState(ag.data_hora.slice(0, 10));
   const [hora, setHora] = useState("");
   const [encaixe, setEncaixe] = useState(false);
-  const { data: livres = [], isFetching } = useHorariosLivres(barbearia.id, ag.servico_id, ag.barbeiro_id, dia, !encaixe);
+  const { data: livres = [], isFetching } = useHorariosLivres(barbearia.id, ag.servico_id, ag.barbeiro_id, dia, !encaixe, { agendamento: ag.id });
   return (
     <Dialog open onOpenChange={(v) => !v && onFechar()}>
       <DialogContent className="sm:max-w-lg">

@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAnivSemana } from "@/components/painel/aniversariantes";
+import { HistoricoAgendamento, NotaInterna } from "@/components/painel/agenda/nota-historico";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -605,7 +606,7 @@ export function GradeAgenda({
                   <button
                     key={a.id}
                     data-agendamento-id={a.id}
-                    title={`${a.data_hora.slice(11, 16)} - ${hhmm(ini + dur)} · ${a.cliente} · ${srv?.nome ?? ""}`}
+                    title={`${a.data_hora.slice(11, 16)} - ${hhmm(ini + dur)} · ${a.cliente} · ${a.resumo || srv?.nome || ""}`}
                     draggable
                     onDragStart={() => (arrastando.current = a)}
                     onDragEnd={() => {
@@ -636,12 +637,12 @@ export function GradeAgenda({
                     {h >= 52 && (
                       <span className="block sm:hidden">
                         <b className="block truncate">{a.cliente}{anivSemana.has(a.cliente_whatsapp ?? "") && <span role="img" aria-label="Aniversário esta semana"> 🎂</span>}</b>
-                        <span className="block truncate opacity-80">{srv?.nome}</span>
+                        <span className="block truncate opacity-80">{a.resumo || srv?.nome}</span>
                       </span>
                     )}
                     <span className={`${h >= 52 ? "hidden sm:block" : "block"} pr-12 ${h > 60 ? "" : "truncate"}`}>
                       <b className={h > 60 ? "mt-1 block uppercase" : ""}>{a.cliente}{anivSemana.has(a.cliente_whatsapp ?? "") && <span role="img" aria-label="Aniversário esta semana"> 🎂</span>}</b>
-                      {h > 60 ? <span className="block opacity-80">{srv?.nome}</span> : <> · {srv?.nome}</>}
+                      {h > 60 ? <span className="block opacity-80">{a.resumo || srv?.nome}</span> : <> · {a.resumo || srv?.nome}</>}
                     </span>
                     {a.encaixe && h > 60 && <span className="mt-1 inline-block rounded bg-card/60 px-1.5 text-[10px]">encaixe</span>}
                   </button>
@@ -789,7 +790,7 @@ export function DetalheAgendamento({
   const [aba, setAba] = useState<"agendamento" | "info">("agendamento");
   const [forma, setForma] = useState<string>("");
   const [mensagem, setMensagem] = useState("");
-  const { clientes } = useTenant();
+  const { clientes, barbearia } = useTenant();
   const caminhoFoto = ag?.cliente_whatsapp
     ? clientes.find((c) => c.whatsapp === ag.cliente_whatsapp)?.foto ?? null
     : null;
@@ -878,7 +879,7 @@ export function DetalheAgendamento({
 
               <div className="flex items-center rounded-lg border border-border bg-card p-4" style={{ borderLeft: `4px solid ${corServico(ag.servico_id, servicos)}` }}>
                 <div className="flex-1">
-                  <p className="font-medium">{srv?.nome ?? "Serviço"}</p>
+                  <p className="font-medium">{ag.resumo || srv?.nome || "Serviço"}</p>
                   <p className="text-sm text-muted-foreground">{dur}min</p>
                 </div>
                 <p className="font-semibold">{brl(ag.total)}</p>
@@ -956,12 +957,7 @@ export function DetalheAgendamento({
           ) : (
             <div className="space-y-4">
               <div className="flex gap-3">
-                <Textarea
-                  value={extra.nota ?? ""}
-                  onChange={(e) => onExtra(ag.id, { nota: e.target.value })}
-                  placeholder="Nota interna (visível apenas para a equipe neste aparelho)"
-                  className="min-h-36 flex-1 rounded-xl"
-                />
+                <NotaInterna ag={ag} notaAntiga={extra.nota} />
                 <button
                   onClick={() => onExtra(ag.id, { favorito: !extra.favorito })}
                   aria-label="Favoritar"
@@ -980,6 +976,7 @@ export function DetalheAgendamento({
               >
                 <MessageCircle className="mr-2 h-4 w-4" /> Enviar pelo WhatsApp
               </Button>
+              <HistoricoAgendamento ag={ag} servicos={servicos} barbeiros={barbeiros} fuso={barbearia.fuso || "America/Fortaleza"} />
             </div>
           )}
         </div>

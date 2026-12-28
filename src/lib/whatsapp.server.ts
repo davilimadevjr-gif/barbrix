@@ -301,12 +301,15 @@ export async function enviarLembretes() {
 /** Rodado pelo worker a cada 5 min: lembretes, automações, fidelidade e retenção. Uma falha não derruba as outras. */
 export async function rodarAgendador() {
   const { processarAutomacoes, processarFidelidade, processarLembretesProgramados } = await import("./automacoes.server");
+  const { processarCampanhas, processarListaEspera } = await import("./divulgacao.server");
   const db = await admin();
   for (const [nome, tarefa] of Object.entries({
     lembretes: enviarLembretes,
     automacoes: () => processarAutomacoes(),
     fidelidade: () => processarFidelidade(),
     programados: () => processarLembretesProgramados(),
+    espera: () => processarListaEspera(),
+    campanhas: () => processarCampanhas(),
     retencao: async () => { const { error } = await db.rpc("wa_limpar_retencao"); if (error) throw new Error(error.message); },
   })) await tarefa().catch((e) => console.error(`agendador/${nome}`, e));
 }

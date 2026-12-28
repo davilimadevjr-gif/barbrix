@@ -262,7 +262,7 @@ export function Notificacoes() {
   });
   for (const a of naoLidos) itens.push({
     id: `a-${a.id}`, tipo: "agenda", titulo: `Novo agendamento · ${a.cliente}`,
-    detalhe: `${dataBR(a.data_hora)} às ${a.data_hora.slice(11, 16)} · ${nomeServico(a.servico_id)} · ${brl(a.total)}`,
+    detalhe: `${dataBR(a.data_hora)} às ${a.data_hora.slice(11, 16)} · ${(a.resumo || nomeServico(a.servico_id))} · ${brl(a.total)}`,
     em: a.created_at ?? null, icone: CalendarDays, abrir: ir("/painel/agenda"),
     acao: a.status === "pendente" ? { rotulo: "Confirmar", fazer: executar(async () => { await atualizarStatus(a.id, "confirmado"); await marcarLidos([a.id]); }, "Agendamento confirmado.") } : undefined,
     dispensar: () => marcarLidos([a.id]),

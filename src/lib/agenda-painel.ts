@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import type { ItemPedido } from "@/lib/itens";
 
 export interface CelulaGrade {
   horario: string;
@@ -30,9 +31,10 @@ export function useHorariosLivres(
   barbeiro: string | null,
   dia: string,
   ativo: boolean,
+  extra: { itens?: ItemPedido[]; agendamento?: string } = {},
 ) {
   return useQuery({
-    queryKey: ["livres-painel", barbeariaId, servico, barbeiro, dia],
+    queryKey: ["livres-painel", barbeariaId, servico, barbeiro, dia, extra],
     enabled: ativo && !!servico,
     queryFn: async () => {
       const { data, error } = await supabase.rpc("buscar_horarios", {
@@ -40,7 +42,9 @@ export function useHorariosLivres(
         _servico_id: servico,
         _barbeiro_id: barbeiro as string,
         _data: dia,
-      });
+        ...(extra.itens ? { _itens: extra.itens } : {}),
+        ...(extra.agendamento ? { _agendamento: extra.agendamento } : {}),
+      } as never);
       if (error) throw error;
       return ((data ?? []) as { horario: string }[]).map((h) => h.horario);
     },

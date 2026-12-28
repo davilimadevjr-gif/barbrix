@@ -6,6 +6,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
 import { termos } from "@/lib/segmentos";
 import { PageHeader } from "@/components/painel/page-header";
+import { AcessoDialog } from "@/components/painel/equipe/acesso-dialog";
+import { MetasEquipe } from "@/components/painel/equipe/metas";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSituacao } from "@/lib/assinatura";
 import { BotaoUpgrade } from "@/components/painel/aviso-assinatura";
@@ -134,6 +136,7 @@ function Equipe() {
               <Button variant="outline" className="flex-1 rounded-full" onClick={() => abrir(b)}>
                 <Pencil className="mr-1.5 h-4 w-4" /> Editar
               </Button>
+              <AcessoDialog barbeiroId={b.id} nome={b.nome} />
               <Button
                 size="icon"
                 variant="ghost"
@@ -146,6 +149,8 @@ function Equipe() {
           </div>
         ))}
       </div>
+
+      <MetasEquipe />
 
       <FormDialog
         open={aberto}

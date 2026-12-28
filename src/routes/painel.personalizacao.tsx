@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { Bot, CalendarClock, Check, CircleAlert, Copy, CreditCard, ExternalLink, Eye, Gift, Globe, MapPin, Palette, Percent, Share2, ShoppingBag, Store, Wallet, MessagesSquare } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { GaleriaForm } from "@/components/painel/personalizacao/galeria-form";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { PreviaPagina } from "@/components/painel/personalizacao/previa";
@@ -77,11 +79,12 @@ function Personalizacao() {
         nome: barbearia.nome, slug: barbearia.slug, logo: barbearia.logo, banner: barbearia.banner, endereco: barbearia.endereco,
         google_place_id: barbearia.google_place_id ?? "", localizacao_endereco: barbearia.localizacao_endereco ?? "",
         whatsapp: barbearia.whatsapp, cor_destaque: barbearia.cor_destaque, fuso: barbearia.fuso ?? FUSO_PADRAO,
-        segmento: barbearia.segmento ?? "barbearia", segmento_outro: barbearia.segmento_outro ?? "",
+        segmento: barbearia.segmento ?? "barbearia", segmento_outro: barbearia.segmento_outro ?? "", descricao: barbearia.descricao ?? "",
       },
       redes: { ...ini, outro: ini.outro ?? { nome: "", url: "" } } as RedesSociais,
       modulos: modulosAtivos(barbearia.segmento, barbearia.modulos) as string[],
       maxAbertos: barbearia.max_agendamentos_abertos ?? 2,
+      galeria: barbearia.galeria ?? [],
     };
   };
   const [base, setBase] = useState(montar);
@@ -89,10 +92,11 @@ function Personalizacao() {
   const [redes, setRedes] = useState<RedesSociais>(base.redes);
   const [modulos, setModulos] = useState<string[]>(base.modulos);
   const [maxAbertos, setMaxAbertos] = useState(base.maxAbertos);
+  const [galeria, setGaleria] = useState<string[]>(base.galeria);
   const { redes: redesOk, erros: errosRedes } = normalizarRedes(redes);
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
 
-  const alterado = useMemo(() => JSON.stringify({ form, redes, modulos: [...modulos].sort(), maxAbertos }) !== JSON.stringify({ ...base, modulos: [...base.modulos].sort() }), [form, redes, modulos, maxAbertos, base]);
+  const alterado = useMemo(() => JSON.stringify({ form, redes, modulos: [...modulos].sort(), maxAbertos, galeria }) !== JSON.stringify({ ...base, modulos: [...base.modulos].sort() }), [form, redes, modulos, maxAbertos, galeria, base]);
   useEffect(() => {
     if (!alterado) return;
     const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ""; };
@@ -107,7 +111,7 @@ function Personalizacao() {
     return () => clearTimeout(t);
   }, [slugLimpo, barbearia.slug]);
 
-  const descartar = () => { setForm(base.form); setRedes(base.redes); setModulos(base.modulos); setMaxAbertos(base.maxAbertos); setLocalizacaoErro(""); };
+  const descartar = () => { setForm(base.form); setRedes(base.redes); setModulos(base.modulos); setMaxAbertos(base.maxAbertos); setGaleria(base.galeria); setLocalizacaoErro(""); };
   const salvar = async () => {
     try {
       if (Object.keys(errosRedes).length) { setAba("redes"); toast.error("Corrija os links das redes sociais antes de salvar."); return; }
@@ -119,12 +123,12 @@ function Personalizacao() {
         catch (e) { setLocalizacaoErro(e instanceof Error ? e.message : "Não foi possível confirmar o endereço no mapa."); local = { google_place_id: null, localizacao_endereco: null }; }
       } else if (!form.endereco.trim()) local = { google_place_id: null, localizacao_endereco: null };
       await salvarBarbearia({
-        ...form, ...local, endereco: form.endereco.trim(), redes_sociais: redesOk, modulos,
+        ...form, ...local, endereco: form.endereco.trim(), redes_sociais: redesOk, modulos, galeria, descricao: form.descricao.trim(),
         segmento_outro: form.segmento === "outros" && form.segmento_outro.trim() ? form.segmento_outro.trim() : null,
         max_agendamentos_abertos: Math.min(20, Math.max(1, maxAbertos)), slug: slugLimpo,
       });
       const novoForm = { ...form, slug: slugLimpo, endereco: form.endereco.trim(), google_place_id: local.google_place_id ?? "", localizacao_endereco: local.localizacao_endereco ?? "" };
-      setForm(novoForm); setBase({ form: novoForm, redes, modulos, maxAbertos }); setSlugLivre(null);
+      setForm(novoForm); setBase({ form: novoForm, redes, modulos, maxAbertos, galeria }); setSlugLivre(null);
       toast.success("Personalização salva");
     } catch (e) {
       const m = e instanceof Error ? e.message : "";
@@ -199,6 +203,7 @@ function Personalizacao() {
                   <label className="flex items-center gap-3 text-xs text-muted-foreground">Sem logo, mostramos as iniciais: <Input aria-label="Iniciais da logo" className="w-20 text-center font-semibold" maxLength={3} value={form.logo} onChange={(e) => set("logo", e.target.value.toUpperCase())} /></label>
                 )}
               </div>
+              <GaleriaForm fotos={galeria} onChange={setGaleria} />
               <div className="space-y-3">
                 <Label>Cor da página</Label>
                 <div className="grid grid-cols-4 gap-x-2 gap-y-3 sm:grid-cols-6">
@@ -223,6 +228,9 @@ function Personalizacao() {
 
             <TabsContent value="dados" className="mt-0 space-y-5">
               <Campo label="Nome exibido"><Input value={form.nome} maxLength={80} onChange={(e) => set("nome", e.target.value)} /></Campo>
+              <Campo label="Sobre o estabelecimento">
+                <Textarea aria-label="Sobre o estabelecimento" rows={4} maxLength={1500} placeholder="Conte o que o cliente encontra aqui." value={form.descricao} onChange={(e) => set("descricao", e.target.value)} />
+              </Campo>
               <Campo label="Link público">
                 <div className="flex min-w-0 items-center gap-2">
                   <span className="hidden shrink-0 text-sm text-muted-foreground sm:inline">/b/</span>

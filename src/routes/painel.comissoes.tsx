@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { BadgePercent, CheckCircle2, Download } from "lucide-react";
 import { Bar, CartesianGrid, ComposedChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ConfirmDialog } from "@/components/painel/form-dialog";
+import { ComissaoPorServico } from "@/components/painel/comissoes/por-servico";
 import { ATALHOS, montarSerie, periodoDoAtalho, type Atalho, type PontoSerie } from "@/lib/comissoes-periodo";
 import { toast } from "sonner";
 import { PageHeader } from "@/components/painel/page-header";
@@ -140,12 +141,13 @@ function Comissoes() {
       )}
 
       <Tabs defaultValue="equipe">
-        <TabsList><TabsTrigger value="equipe">{dono ? "Equipe e percentuais" : "Resumo"}</TabsTrigger><TabsTrigger value="historico">Atendimentos</TabsTrigger><TabsTrigger value="pagamentos">Pagamentos</TabsTrigger></TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto"><TabsTrigger value="equipe">{dono ? "Equipe e percentuais" : "Resumo"}</TabsTrigger>{dono && <TabsTrigger value="servicos">Por serviço</TabsTrigger>}<TabsTrigger value="historico">Atendimentos</TabsTrigger><TabsTrigger value="pagamentos">Pagamentos</TabsTrigger></TabsList>
         <TabsContent value="equipe" className="mt-4 space-y-3">
           {(rel?.por_barbeiro ?? []).length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Nenhum profissional cadastrado.</p>}
           {(rel?.por_barbeiro ?? []).map((b) => <CartaoBarbeiro key={b.id} b={b} dono={dono} inicio={inicio} fim={fim} barbeariaId={barbearia.id} aoMudar={recarregar} />)}
           <p className="text-xs text-muted-foreground">A comissão é calculada sobre o valor cobrado pelo serviço (sem produtos) quando o atendimento é concluído e tem forma de pagamento. Mudar o percentual vale só para os próximos atendimentos.</p>
         </TabsContent>
+        {dono && <TabsContent value="servicos" className="mt-4"><ComissaoPorServico /></TabsContent>}
         <TabsContent value="historico" className="mt-4">
           <Historico itens={rel?.historico ?? []} fuso={barbearia.fuso ?? "America/Fortaleza"} />
         </TabsContent>

@@ -68,22 +68,6 @@ async function hash(valor: string) {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-async function captchaValido(token: string, ip: string) {
-  const segredo = process.env["TURNSTILE_SECRET_KEY"];
-  if (!segredo) return true; // captcha ainda não configurado
-  if (!token) return false;
-  const corpo = new FormData();
-  corpo.set("secret", segredo);
-  corpo.set("response", token);
-  if (ip) corpo.set("remoteip", ip);
-  const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-    method: "POST",
-    body: corpo,
-  });
-  const j = (await r.json()) as { success?: boolean };
-  return j.success === true;
-}
-
 /** Segredo do link assinado. Só existe no servidor; nunca é logado nem devolvido. */
 function segredoToken() {
   const s = process.env["AGENDA_TOKEN_SECRET"];
@@ -99,6 +83,11 @@ function resposta(r: unknown) {
   return { ...res, ok: true as const };
 }
 
+const itensPedido = z
+  .array(z.object({ servico_id: z.string().uuid(), variacao_id: z.string().uuid().nullable().optional(), adicionais: z.array(z.string().uuid()).max(10).default([]) }))
+  .min(1)
+  .max(5);
+
 const dataHora = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
 
 /** Horários livres da página pública (o banco calcula tudo: expediente, folgas, duração, antecedência, fuso). */
@@ -110,6 +99,9 @@ export const buscarHorariosPublico = createServerFn({ method: "GET" })
         servico_id: z.string().uuid(),
         barbeiro_id: z.string().uuid().nullable(),
         data: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+        itens: itensPedido.optional(),
+        /** Remarcação: vale a duração já reservada. */
+        agendamento: z.string().uuid().optional(),
       })
       .parse(input),
   )
@@ -119,7 +111,9 @@ export const buscarHorariosPublico = createServerFn({ method: "GET" })
       _servico_id: data.servico_id,
       _barbeiro_id: data.barbeiro_id as string,
       _data: data.data,
-    });
+      ...(data.itens ? { _itens: data.itens } : {}),
+      ...(data.agendamento ? { _agendamento: data.agendamento } : {}),
+    } as never);
     if (error) return { ok: false as const, horarios: [] as { horario: string; inicio: string }[] };
     return {
       ok: true as const,
@@ -142,6 +136,8 @@ export const agendarPublico = createServerFn({ method: "POST" })
         barbeiro_id: z.string().uuid().nullable(),
         servico_id: z.string().uuid(),
         produto_id: z.string().uuid().nullable(),
+        itens: itensPedido.optional(),
+        cupom: z.string().max(20).optional(),
         data_hora: dataHora,
         cliente: z.string().trim().min(1).max(120),
         whatsapp: z.string().trim().max(30),
@@ -152,7 +148,7 @@ export const agendarPublico = createServerFn({ method: "POST" })
   )
   .handler(async ({ data }) => {
     const ip = ipDoCliente();
-    if (!(await captchaValido(data.captcha, ip))) {
+    if (!(await (await import("./captcha.server")).captchaValido(data.captcha, ip))) {
       return { ok: false as const, codigo: "captcha", erro: "Não conseguimos confirmar que você não é um robô. Tente de novo." };
     }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -166,7 +162,9 @@ export const agendarPublico = createServerFn({ method: "POST" })
       _whatsapp: data.whatsapp,
       _chave_ip: await hash(ip),
       _segredo: segredoToken(),
-    });
+      ...(data.itens ? { _itens: data.itens } : {}),
+      ...(data.cupom ? { _cupom: data.cupom } : {}),
+    } as never);
     if (error) return FALHA;
     const res = resposta(r);
     if (!res.ok) return res;

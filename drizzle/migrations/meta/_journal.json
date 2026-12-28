@@ -274,6 +274,55 @@
       "when": 1798311956887,
       "tag": "0037_provedor_ia",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798464707387,
+      "tag": "0038_fase1_plataforma",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798466335443,
+      "tag": "0039_servicos_compostos",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798467355549,
+      "tag": "0040_pagina_e_conta_cliente",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1798468625525,
+      "tag": "0041_equipe_comissao_metas",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1798469651281,
+      "tag": "0042_promocoes_cupons_avaliacoes_espera",
+      "breakpoints": true
+    },
+    {
+      "idx": 44,
+      "version": "7",
+      "when": 1798469651281,
+      "tag": "0043_disparos",
+      "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "7",
+      "when": 1798471276990,
+      "tag": "0044_caixa_admin_agenda",
+      "breakpoints": true
     }
   ]
 }

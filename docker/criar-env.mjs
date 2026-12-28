@@ -17,7 +17,7 @@ const publica = chave("anon");
 const valores = {
   DOMINIO: new URL(url).hostname, VITE_APP_URL: url, VITE_SUPABASE_URL: url, SUPABASE_URL: url,
   VITE_SUPABASE_PUBLISHABLE_KEY: publica, SUPABASE_PUBLISHABLE_KEY: publica, SUPABASE_SERVICE_ROLE_KEY: chave("service_role"),
-  POSTGRES_PASSWORD: segredo(), JWT_SECRET: jwtSecret, WHATSAPP_WORKER_SECRET: segredo(),
+  POSTGRES_PASSWORD: segredo(), JWT_SECRET: jwtSecret, WHATSAPP_WORKER_SECRET: segredo(), AGENDA_TOKEN_SECRET: segredo(),
 };
 let env = readFileSync(".env.example", "utf8");
 for (const [k, v] of Object.entries(valores)) {

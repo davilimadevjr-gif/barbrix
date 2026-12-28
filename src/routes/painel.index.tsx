@@ -100,7 +100,7 @@ function Dashboard() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">{a.cliente}</p>
                     <p className="truncate text-xs text-muted-foreground">
-                      {s?.nome} · {b?.nome}
+                      {a.resumo || s?.nome} · {b?.nome}
                     </p>
                   </div>
                   <StatusBadge status={a.status} />

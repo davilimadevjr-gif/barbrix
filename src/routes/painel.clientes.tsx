@@ -14,6 +14,7 @@ import { FidelidadeCliente } from "@/components/painel/clientes/fidelidade-clien
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { formatarTelefone, telefoneCanonico, telefoneValido, ERRO_TELEFONE } from "@/lib/telefone";
@@ -126,7 +127,7 @@ function Clientes() {
     const dig = busca.replace(/\D/g, "");
     return clientes
       .map((c) => ({ c, m: metricas?.get(c.id) }))
-      .filter(({ c }) => !q || c.nome.toLowerCase().includes(q) || (dig !== "" && c.whatsapp.includes(telefoneCanonico(busca).slice(-8) || dig)))
+      .filter(({ c }) => !q || c.nome.toLowerCase().includes(q) || (c.tags ?? []).some((t) => t.toLowerCase().includes(q)) || (dig !== "" && c.whatsapp.includes(telefoneCanonico(busca).slice(-8) || dig)))
       .filter(({ c, m }) => fStatus === "todos" || (fStatus === "aniversario" ? !!c.aniversario && c.aniversario.slice(5, 7) === hoje.slice(5, 7) : (m?.status_recencia ?? "sem_visitas") === fStatus))
       .filter(({ m }) => fBarbeiro === "todos" || (m?.barbeiros ?? []).includes(fBarbeiro))
       .filter(({ m }) => {
@@ -217,7 +218,7 @@ function Clientes() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome ou WhatsApp..." className="w-full sm:max-w-xs" />
+            <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por nome, WhatsApp ou etiqueta..." className="w-full sm:max-w-xs" />
             <Button variant="outline" size="icon" className="shrink-0 rounded-full md:hidden" aria-label="Filtros" onClick={() => setFiltrosAbertos(true)}><SlidersHorizontal className="h-4 w-4" /></Button>
             <div className="hidden flex-wrap items-center gap-3 md:flex">
               <select aria-label={cap(tt.profissional)} className="h-11 w-full rounded-lg border border-input bg-card px-3.5 text-sm sm:w-auto" value={fBarbeiro} onChange={(e) => setFBarbeiro(e.target.value)}>
@@ -382,6 +383,18 @@ function Clientes() {
                   <span className={`mt-1 inline-block rounded-full px-2.5 py-0.5 text-xs ${ROTULO[m?.status_recencia ?? "sem_visitas"]!.c}`}>{ROTULO[m?.status_recencia ?? "sem_visitas"]!.t}</span>
                 </div>
               </div>
+              {(!!ficha.tags?.length || ficha.bloqueado_online) && (
+                <div className="flex flex-wrap gap-1.5">
+                  {ficha.bloqueado_online && <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-xs text-destructive">Bloqueado na reserva online</span>}
+                  {ficha.tags?.map((t) => <span key={t} className="rounded-full border border-border px-2.5 py-0.5 text-xs">{t}</span>)}
+                </div>
+              )}
+              {ficha.observacoes && (
+                <div className="rounded-xl border border-border p-3">
+                  <p className="text-xs text-muted-foreground">Observações internas</p>
+                  <p className="mt-0.5 whitespace-pre-wrap">{ficha.observacoes}</p>
+                </div>
+              )}
               <div className="grid grid-cols-3 gap-2">
                 <Button variant="outline" size="sm" className="rounded-full" asChild><a href={`https://wa.me/${telefoneCanonico(ficha.whatsapp)}`} target="_blank" rel="noopener noreferrer"><MessageCircle className="mr-1 h-4 w-4" /> WhatsApp</a></Button>
                 <Button variant="outline" size="sm" className="rounded-full" asChild><Link to="/painel/agenda">Agendar</Link></Button>
@@ -437,9 +450,15 @@ function Clientes() {
           const zap = String(f.get("whatsapp") ?? "");
           if (zap.trim() && !telefoneValido(zap)) { toast.error(ERRO_TELEFONE); return; }
           const aniv = String(f.get("aniversario") ?? "");
+          const tags = [...new Set(String(f.get("tags") ?? "").split(",").map((t) => t.trim().slice(0, 30)).filter(Boolean))].slice(0, 20);
+          const observacoes = String(f.get("observacoes") ?? "").trim();
+          const bloqueado_online = f.get("bloqueado_online") === "on";
           try {
             await salvarCliente({
               id: editando?.id,
+              tags,
+              observacoes,
+              bloqueado_online,
               nome: String(f.get("nome") ?? "").trim() || "Sem nome",
               whatsapp: zap.trim() ? telefoneCanonico(zap) : "",
               visitas: editando?.visitas ?? 0,
@@ -454,12 +473,18 @@ function Clientes() {
             return;
           }
           setAberto(false);
+          setFicha((atual) => (atual && atual.id === editando?.id ? { ...atual, tags, observacoes, bloqueado_online } : atual));
           toast.success(editando ? "Cliente atualizado" : "Cliente cadastrado");
         }}
       >
         <Campo label="Nome"><Input name="nome" defaultValue={editando?.nome} required /></Campo>
         <Campo label="WhatsApp"><Input name="whatsapp" defaultValue={formatarTelefone(editando?.whatsapp)} placeholder="(85) 99999-0000" /></Campo>
         <Campo label="Aniversário"><Input name="aniversario" type="date" defaultValue={editando?.aniversario ?? ""} /></Campo>
+        <Campo label="Etiquetas (separadas por vírgula)"><Input name="tags" defaultValue={editando?.tags?.join(", ")} placeholder="VIP, barba, indicação" /></Campo>
+        <Campo label="Observações internas (o cliente não vê)"><Textarea name="observacoes" defaultValue={editando?.observacoes} maxLength={4000} /></Campo>
+        <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" name="bloqueado_online" defaultChecked={editando?.bloqueado_online ?? false} /> Bloquear reserva pelo site e pelo atendente
+        </label>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" name="optout" defaultChecked={editando?.optout ?? false} /> Não enviar mensagens automáticas
         </label>

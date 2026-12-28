@@ -129,7 +129,7 @@ async function executar(db: Admin, t: Turno, tel: string, conversaId: string, no
       };
     }
     case "listar_servicos": {
-      const { data, error } = await db.from("servicos").select("id, nome, preco, duracao, categoria").eq("barbearia_id", b).order("nome");
+      const { data, error } = await db.from("servicos").select("id, nome, preco, duracao, categoria").eq("barbearia_id", b).eq("ativo" as never, true as never).eq("online" as never, true as never).order("nome");
       if (error) throw error;
       return data;
     }

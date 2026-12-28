@@ -21,6 +21,9 @@ import {
   MessagesSquare,
   Wallet,
   BadgePercent,
+  Megaphone,
+  Banknote,
+  Plug,
   Menu,
   Grid2x2,
   Download,
@@ -37,6 +40,7 @@ import { registrarServiceWorker } from "@/lib/pwa";
 import { useSituacao } from "@/lib/assinatura";
 import { useLocation } from "@tanstack/react-router";
 import { modulosAtivos } from "@/lib/modulos";
+import { chamarEquipe, lerConvite, type AcessoEquipe } from "@/lib/equipe";
 
 function ExigirPagamento({ barbeariaId }: { barbeariaId: string }) {
   const { data } = useSituacao(barbeariaId);
@@ -63,10 +67,13 @@ const nav = [
   { grupo: "Negócio", to: "/painel/servicos", label: "Serviços", icon: Scissors },
   { grupo: "Negócio", to: "/painel/equipe", label: "Equipe", icon: Users },
   { grupo: "Negócio", to: "/painel/horarios", label: "Horários", icon: Clock },
+  { grupo: "Negócio", to: "/painel/marketing", label: "Marketing", icon: Megaphone },
   { grupo: "Negócio", modulo: "produtos", to: "/painel/produtos", label: "Produtos", icon: Package },
   { grupo: "Negócio", modulo: "clube", to: "/painel/clube", label: "Cartões e pacotes", icon: IdCard },
+  { grupo: "Dinheiro", to: "/painel/caixa", label: "Caixa", icon: Banknote },
   { grupo: "Dinheiro", modulo: "financeiro", to: "/painel/financeiro", label: "Financeiro", icon: Wallet },
   { grupo: "Dinheiro", modulo: "comissoes", to: "/painel/comissoes", label: "Comissões", icon: BadgePercent },
+  { grupo: "Conta", to: "/painel/integracoes", label: "Integrações", icon: Plug },
   { grupo: "Conta", to: "/painel/personalizacao", label: "Personalização", icon: Palette },
   { grupo: "Conta", to: "/painel/assinatura", label: "Assinatura", icon: CreditCard },
 ] as const;
@@ -88,9 +95,17 @@ function PainelLayout() {
   }, [carregando, user, navigate]);
 
   useEffect(() => {
+    if (user && lerConvite()) {
+      navigate({ to: "/equipe", replace: true });
+      return;
+    }
     if (user && !isPending && ehAdm !== undefined && barbearia === null) {
-      // o adm da plataforma pode não ter estabelecimento próprio
-      navigate({ to: ehAdm ? "/admin" : "/onboarding", replace: true });
+      // o adm da plataforma e o profissional convidado podem não ter estabelecimento próprio
+      if (ehAdm) navigate({ to: "/admin", replace: true });
+      else
+        chamarEquipe<AcessoEquipe[]>("equipe_meus_acessos")
+          .catch(() => [])
+          .then((a) => navigate({ to: a.length ? "/equipe" : "/onboarding", replace: true }));
     }
   }, [user, isPending, ehAdm, barbearia, navigate]);
 

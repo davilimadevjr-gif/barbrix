@@ -13,7 +13,7 @@ for f in "$dir"/supabase/*.sql "$dir"/drizzle/*.sql; do
   { echo "SET client_min_messages = warning;"; cat "$f"; printf "\n;INSERT INTO migracoes.aplicadas (nome) VALUES ('%s');\n" "$nome"; } | q -1 >/dev/null
 done
 q -c "INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types) VALUES
-    ('midia', 'midia', false, 10485760, NULL),
+    ('midia', 'midia', false, 8388608, '{image/jpeg,image/png,image/webp,image/gif,image/avif}'),
     ('clientes-fotos', 'clientes-fotos', false, 5242880, '{image/jpeg,image/png,image/webp}')
   ON CONFLICT (id) DO NOTHING;
   NOTIFY pgrst, 'reload schema'"
